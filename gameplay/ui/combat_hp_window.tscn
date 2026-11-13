@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/ui/combat_hp_window.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cpbjyilm7puv7" path="res://resources/ui_theme.tres" id="2_theme"]
+
+[node name="CombatHpWindow" type="HBoxContainer"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -76.0
+offset_right = 200.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 0
+script = ExtResource("1_script")
+
+[node name="Left" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"UnitPanelPlayer"
+
+[node name="Rows" type="VBoxContainer" parent="Left"]
+layout_mode = 2
+
+[node name="LeftName" type="Label" parent="Left/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Lyn"
+clip_text = true
+
+[node name="Numbers" type="HBoxContainer" parent="Left/Rows"]
+layout_mode = 2
+
+[node name="LeftHp" type="Label" parent="Left/Rows/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HP 16"
+
+[node name="LeftTag" type="Label" parent="Left/Rows/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-7"
+horizontal_alignment = 2
+
+[node name="LeftBar" type="ProgressBar" parent="Left/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_type_variation = &"HpBar"
+max_value = 16.0
+value = 16.0
+show_percentage = false
+
+[node name="Right" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"UnitPanelEnemy"
+
+[node name="Rows" type="VBoxContainer" parent="Right"]
+layout_mode = 2
+
+[node name="RightName" type="Label" parent="Right/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bandit"
+clip_text = true
+
+[node name="Numbers" type="HBoxContainer" parent="Right/Rows"]
+layout_mode = 2
+
+[node name="RightHp" type="Label" parent="Right/Rows/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HP 16"
+
+[node name="RightTag" type="Label" parent="Right/Rows/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-7"
+horizontal_alignment = 2
+
+[node name="RightBar" type="ProgressBar" parent="Right/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_type_variation = &"HpBar"
+max_value = 16.0
+value = 16.0
+show_percentage = false

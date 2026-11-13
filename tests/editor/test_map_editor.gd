@@ -1004,6 +1004,7 @@ func test_a_saved_reinforcement_waits_then_arrives_in_play() -> void:
 	var battle: Battle = (load("res://gameplay/battle.tscn") as PackedScene).instantiate()
 	(battle.get_node("Level") as Level).level_path = EVENTS_SAVE
 	battle.show_banners = false
+	battle.show_combat_hp = false
 	add_child_autofree(battle)
 	DirAccess.remove_absolute(EVENTS_SAVE)
 	assert_false(battle.level.level_state.level_units.has("brigand"), "waits off the map")

@@ -68,6 +68,8 @@ const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.w
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
+@onready var combat_hp: CombatHpWindow = %CombatHp
+@onready var objective_panel: ObjectivePanel = %ObjectivePanel
 @onready var turn_loop: TurnLoop = $TurnLoop
 @onready var music: AudioStreamPlayer = $Music
 @onready var sound_effects: AudioStreamPlayer = $SoundEffects
@@ -75,6 +77,9 @@ const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.w
 ## Play the "Player Phase" / "Enemy Phase" banners. Tests turn this off before
 ## adding the scene, so phases change instantly.
 @export var show_banners := true
+## Show the HP window during fights. Tests that don't care turn it off so
+## fights resolve without waiting for the HP to count down.
+@export var show_combat_hp := true
 
 var state := State.FREE
 ## cell -> true; where the selected unit may move. Empty when nothing is selected.
@@ -101,6 +106,8 @@ var last_hovered: LevelUnit
 ## 0-99 for Combat.resolve; replace it to script a fight.
 var roll: Callable = _random_roll
 var rng := RandomNumberGenerator.new()
+## The unit on the HP window's left (the one that started the current fight).
+var _combat_left: LevelUnitState
 
 
 func _ready() -> void:
@@ -577,9 +584,7 @@ func _fight(target: LevelUnitState) -> void:
 	_update_panels()
 	# Keep the state, not the node: a fallen attacker's node is gone by the end.
 	var attacker := level.selected.state
-	var strikes := Combat.resolve(attacker, target, level.level_state, roll)
-	for strike in strikes:
-		await _play_strike(strike)
+	var strikes := await _run_fight(attacker, target)
 	await award_experience(attacker, target, strikes)
 	if attacker.is_alive():
 		attacker.has_moved = true
@@ -595,9 +600,7 @@ func _fight(target: LevelUnitState) -> void:
 func execute_enemy_attack(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	state = State.COMBAT
 	_update_panels()
-	var strikes := Combat.resolve(attacker, target, level.level_state, roll)
-	for strike in strikes:
-		await _play_strike(strike)
+	var strikes := await _run_fight(attacker, target)
 	await award_experience(attacker, target, strikes)
 	if attacker.is_alive():
 		attacker.has_moved = true
@@ -605,17 +608,36 @@ func execute_enemy_attack(attacker: LevelUnitState, target: LevelUnitState) -> v
 	_enter_free_state()
 
 
-func _play_strike(strike: Combat.Strike) -> void:
+## Resolves the fight and plays it strike by strike, with the HP window up
+## when show_combat_hp is on. Shared by player and enemy attacks.
+func _run_fight(attacker: LevelUnitState, target: LevelUnitState) -> Array[Combat.Strike]:
+	var strikes := Combat.resolve(attacker, target, level.level_state, roll)
+	if show_combat_hp:
+		# Built before any strike: a fallen unit's node is freed mid-fight.
+		_combat_left = attacker
+		combat_hp.open(UnitInfo.from_level_unit(level.unit_nodes[attacker.unit_ref.id]),
+				UnitInfo.from_level_unit(level.unit_nodes[target.unit_ref.id]))
+	for strike in strikes:
+		await _play_strike(strike)
+	if show_combat_hp:
+		await combat_hp.close()
+		_combat_left = null
+	return strikes
 
+
+func _play_strike(strike: Combat.Strike) -> void:
 	var striker: LevelUnit = level.unit_nodes[strike.attacker.unit_ref.id]
 	var target: LevelUnit = level.unit_nodes[strike.defender.unit_ref.id]
 	play_strike_sound_effect(strike)
 	await striker.play_once("attack", strike_direction(strike.defender.cell - strike.attacker.cell))
+	if show_combat_hp:
+		var side := CombatHpWindow.LEFT if strike.defender == _combat_left else CombatHpWindow.RIGHT
+		await combat_hp.play_strike(side, strike.damage, strike.hp_after)
 	strike.defender.current_hp = strike.hp_after
-	
 	if not strike.defender.is_alive():
 		await level.fade_out_unit(target)
-		
+
+
 func play_strike_sound_effect(strike: Combat.Strike) -> void:
 	if strike.hit:
 		match strike.attacker.unit.equipped_weapon().weapon_type:
@@ -815,10 +837,16 @@ func _update_panels() -> void:
 	if _banner_up():
 		terrain_panel.hide()
 		unit_panel.hide()
+		objective_panel.hide()
 		return
 	terrain_panel.visible = _cursor_is_free()
 	if terrain_panel.visible:
 		terrain_panel.set_terrain(terrain_info_at(cursor.cell))
+	# Rebuilt on every update, so kills, new turns and set_objective show at once.
+	objective_panel.visible = terrain_panel.visible
+	if objective_panel.visible:
+		objective_panel.set_objective(ObjectiveInfo.from_objective(level.level_state.objective,
+				level.level_state))
 	if _cursor_is_free():
 		var hovered := level.unit_at(cursor.cell)
 		if hovered != null:

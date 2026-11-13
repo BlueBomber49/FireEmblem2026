@@ -51,15 +51,24 @@ func _confirm() -> void:
 	popup._unhandled_input(event)
 
 
-func test_each_screen_waits_for_the_player() -> void:
+func test_a_plain_gain_closes_by_itself() -> void:
 	popup.wait_for_player = true
+	popup.hold_time = 0.05
+	popup.play("Lyn", 10, 20, [] as Array[Dictionary], 30)  # not awaited
+	await get_tree().process_frame
+	assert_true(popup.visible)
+	await wait_until(func() -> bool: return not popup.visible, 1.0)
+	assert_false(popup.visible, "no press needed")
+
+
+func test_the_exp_screen_moves_on_but_the_level_up_waits() -> void:
+	popup.wait_for_player = true
+	popup.hold_time = 0.05
 	popup.play("Lyn", 80, 50, [{&"hp": 1}] as Array[Dictionary], 30)  # not awaited
+	await wait_until(func() -> bool: return popup.get_node("%Gains").visible, 1.0)
+	assert_string_contains(popup.get_node("%Title").text, "LEVEL UP!", "reached without a press")
 	await wait_seconds(0.3)
-	assert_true(popup.visible, "the EXP screen waits")
-	_confirm()
-	await wait_seconds(0.3)
-	assert_true(popup.visible, "now the level-up screen waits")
-	assert_string_contains(popup.get_node("%Title").text, "LEVEL UP!")
+	assert_true(popup.visible, "the level-up screen waits")
 	_confirm()
 	await wait_until(func() -> bool: return not popup.visible, 1.0)
 	assert_false(popup.visible)
@@ -68,6 +77,7 @@ func test_each_screen_waits_for_the_player() -> void:
 func test_a_press_during_the_fill_finishes_it_and_the_next_moves_on() -> void:
 	popup.wait_for_player = true
 	popup.fill_time = 5.0
+	popup.hold_time = 0.3
 	popup.play("Lyn", 10, 20, [] as Array[Dictionary], 30)  # not awaited
 	await get_tree().process_frame
 	_confirm()
@@ -75,8 +85,7 @@ func test_a_press_during_the_fill_finishes_it_and_the_next_moves_on() -> void:
 	await get_tree().process_frame
 	assert_eq(popup.get_node("%Bar").value, 30.0, "the fill jumps to its end")
 	assert_null(popup._tween, "no fill left running")
-	assert_true(popup.visible, "and the screen still waits")
-	_confirm()
+	assert_true(popup.visible, "and the screen holds")
 	await wait_until(func() -> bool: return not popup.visible, 1.0)
 	assert_false(popup.visible)
 

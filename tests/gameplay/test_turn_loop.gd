@@ -14,6 +14,7 @@ func before_each() -> void:
 	_battle = BattleScene.instantiate()
 	(_battle.get_node("Level") as Level).level_path = LEVEL_PATH
 	_battle.show_banners = false
+	_battle.show_combat_hp = false
 	add_child_autofree(_battle)
 	_loop = _battle.turn_loop
 	# Keep enemy actions instantaneous and predictable in phase-transition tests.
@@ -281,6 +282,7 @@ func _battle_with(edits: Dictionary, events := {}) -> Battle:
 	var battle: Battle = BattleScene.instantiate()
 	(battle.get_node("Level") as Level).level_path = STRATEGY_LEVEL
 	battle.show_banners = false
+	battle.show_combat_hp = false
 	add_child_autofree(battle)
 	DirAccess.remove_absolute(STRATEGY_LEVEL)
 	return battle

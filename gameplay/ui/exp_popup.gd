@@ -2,8 +2,9 @@ class_name ExpPopup
 extends PanelContainer
 ## A placeholder shown after a fight: "Lyn  EXP +33" with the bar filling from the
 ## old value, then on a level-up "LEVEL UP!" and the stats that rose. Battle
-## awaits [method play]. Each screen waits for confirm or a click; one during the
-## fill finishes it at once.
+## awaits [method play]. The EXP screen holds for hold_time and moves on by
+## itself; each level-up screen waits for confirm or a click. A press during a
+## fill finishes it at once, and one during the hold moves on early.
 
 ## FE's short stat names, for the level-up lines.
 const SHORT_NAMES := {
@@ -15,8 +16,8 @@ const GAINS_PER_LINE := 4
 
 ## Seconds for the bar to fill.
 @export var fill_time := 0.6
-## Wait for confirm or a click on each screen. Off (tests), each just holds
-## for hold_time seconds instead.
+## Wait for confirm or a click on each level-up screen. Off (tests), those
+## just hold for hold_time seconds too, like the EXP screen always does.
 @export var wait_for_player := true
 @export var hold_time := 0.8
 
@@ -47,7 +48,7 @@ func play(unit_name: String, start_exp: int, amount: int, level_ups: Array[Dicti
 	# Up to 100 on a level-up; the leftover is shown after the last one.
 	var levelled := not level_ups.is_empty()
 	await _fill(float(Experience.PER_LEVEL if levelled else end_exp))
-	await _next()
+	await _next(false)
 	for i in level_ups.size():
 		_bar.value = 0
 		_title.text = "%s   LEVEL UP!" % unit_name
@@ -55,7 +56,7 @@ func play(unit_name: String, start_exp: int, amount: int, level_ups: Array[Dicti
 		_gains.show()
 		if i == level_ups.size() - 1:
 			await _fill(float(end_exp))
-		await _next()
+		await _next(wait_for_player)
 	_stop_tween()
 	hide()
 
@@ -95,11 +96,11 @@ func _stop_tween() -> void:
 		_tween = null
 
 
-## Waits for the player to move on (or hold_time, when wait_for_player is off).
-func _next() -> void:
+## Waits for a press, or, when `wait` is off, at most hold_time seconds.
+func _next(wait: bool) -> void:
 	_pressed = false
 	var left := hold_time
-	while not _pressed and (wait_for_player or left > 0.0):
+	while not _pressed and (wait or left > 0.0):
 		await get_tree().process_frame
 		left -= get_process_delta_time()
 	_pressed = false

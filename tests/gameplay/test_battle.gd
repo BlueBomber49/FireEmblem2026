@@ -15,6 +15,7 @@ func before_each() -> void:
 	battle = BattleScene.instantiate()
 	(battle.get_node("Level") as Level).level_path = LEVEL_PATH
 	battle.show_banners = false
+	battle.show_combat_hp = false
 	add_child_autofree(battle)
 	lyn = battle.level.level_state.level_units["lyn"]
 	bandit = battle.level.level_state.level_units["bandit"]
@@ -1331,3 +1332,32 @@ func test_the_popup_ends_on_the_units_real_exp_at_level_twenty() -> void:
 	await battle._fight(bandit)
 	assert_eq(lyn.unit.level, 20)
 	assert_eq(battle.exp_popup.get_node("%Bar").value, 0.0, "level 20: no leftover EXP")
+
+
+# --- Objective panel -----------------------------------------------------------
+
+
+func test_the_objective_panel_shows_the_goal_while_the_cursor_is_free() -> void:
+	assert_true(battle.objective_panel.visible)
+	assert_eq(battle.objective_panel.get_node("%Goal").text, "Rout the enemy")
+	assert_eq(battle.objective_panel.get_node("%Progress").text, "Enemies left: 1")
+
+
+func test_the_objective_panel_hides_in_the_unit_menu() -> void:
+	_select_lyn()
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_false(battle.objective_panel.visible)
+
+
+func test_the_objective_panel_hides_during_a_fight() -> void:
+	bandit.cell = LYN_CELL + Vector2i.RIGHT
+	battle.roll = _always(99)
+	_select_lyn()
+	battle.confirm()
+	battle.unit_menu.option_selected.emit(&"attack")
+	battle.forecast.close()
+	battle.forecast.confirmed.emit()
+	assert_false(battle.objective_panel.visible)
+	await wait_until(func() -> bool: return battle.state == Battle.State.FREE, FIGHT_TIME)
+	assert_true(battle.objective_panel.visible, "back once the fight is over")
