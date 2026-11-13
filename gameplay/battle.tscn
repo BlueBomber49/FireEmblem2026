@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/ui/exp_popup.tscn" id="18_exp_popup"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/combat_hp_window.tscn" id="19_combat_hp"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/objective_panel.tscn" id="20_objective_panel"]
+[ext_resource type="PackedScene" path="res://gameplay/ui/level_up_screen.tscn" id="21_level_up"]
 
 [node name="Battle" type="Node2D" unique_id=1245554179]
 script = ExtResource("1_battle")
@@ -56,7 +57,7 @@ grow_horizontal = 2
 grow_vertical = 0
 theme = ExtResource("8_theme")
 theme_override_font_sizes/font_size = 22
-text = "Arrows / mouse: cursor    Z: confirm    X: cancel    A: act in place    R: status"
+text = "Arrows / mouse: cursor    Z: confirm    X: cancel    A: act in place    R: status    D: danger zone"
 
 [node name="MapMenu" parent="UI" unique_id=273969409 instance=ExtResource("4_map_menu")]
 unique_name_in_owner = true
@@ -102,6 +103,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="ExpPopup" parent="UI" unique_id=256821876 instance=ExtResource("18_exp_popup")]
+unique_name_in_owner = true
+
+[node name="LevelUpScreen" parent="UI" instance=ExtResource("21_level_up")]
 unique_name_in_owner = true
 
 [node name="EndScreen" parent="UI" unique_id=653238110 instance=ExtResource("17_end_screen")]

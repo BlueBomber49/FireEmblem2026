@@ -68,6 +68,7 @@ const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.w
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
+@onready var level_up_screen: LevelUpScreen = %LevelUpScreen
 @onready var combat_hp: CombatHpWindow = %CombatHp
 @onready var objective_panel: ObjectivePanel = %ObjectivePanel
 @onready var turn_loop: TurnLoop = $TurnLoop
@@ -663,8 +664,8 @@ static func strike_direction(offset: Vector2i) -> Vector2i:
 
 
 ## After a fight: the player unit in it gains EXP (attacking or defending), if it
-## survived and isn't at level 20. Shows the popup when show_banners is on, and
-## returns once it's gone. Allies and enemies never gain EXP.
+## survived and isn't at level 20. Shows the EXP popup when show_banners is on,
+## then the level-up screen once per level gained, and returns once they're gone. Allies and enemies never gain EXP.
 func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Combat.Strike]) -> void:
 	for pair: Array[LevelUnitState] in [[a, b], [b, a]] as Array[Array]:
 		var me := pair[0]
@@ -682,7 +683,12 @@ func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Comba
 		var level_ups := Experience.gain(me.unit, amount, roll)
 		experience_gained.emit(me.unit_ref.id, amount, level_ups)
 		if show_banners:
-			await exp_popup.play(me.unit_ref.display_name(), start, amount, level_ups, me.unit.experience)
+			await exp_popup.play(me.unit_ref.display_name(), start, amount, level_ups.size(),
+					me.unit.experience)
+			if not level_ups.is_empty():
+				var info := UnitInfo.from_level_unit(level.unit_nodes[me.unit_ref.id])
+				for stage in LevelUpInfo.stages(info, level_ups):
+					await level_up_screen.play(stage)
 
 
 func _random_roll() -> int:

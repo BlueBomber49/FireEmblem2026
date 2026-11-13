@@ -1324,15 +1324,41 @@ func test_the_popup_ends_on_the_units_real_exp_at_level_twenty() -> void:
 	bandit.current_hp = 1
 	battle.roll = _always(10)
 	battle.show_banners = true
-	battle.exp_popup.fill_time = 0.01
-	battle.exp_popup.wait_for_player = false
-	battle.exp_popup.hold_time = 0.0
+	_speed_up_exp_screens()
 	_lyn_in_unit_menu()
 	battle.unit_menu.option_selected.emit(&"attack")
 	await battle._fight(bandit)
 	assert_eq(lyn.unit.level, 20)
 	assert_eq(battle.exp_popup.get_node("%Bar").value, 0.0, "level 20: no leftover EXP")
 
+
+func _speed_up_exp_screens() -> void:
+	battle.exp_popup.fill_time = 0.01
+	battle.exp_popup.hold_time = 0.0
+	battle.level_up_screen.step_time = 0.01
+	battle.level_up_screen.wait_for_player = false
+	battle.level_up_screen.hold_time = 0.0
+
+
+func test_a_level_up_plays_the_level_up_screen_with_the_new_stats() -> void:
+	lyn.unit.experience = 99
+	bandit.cell = LYN_CELL + Vector2i.RIGHT
+	bandit.current_hp = 1
+	battle.roll = _always(0)  # kills, and every growth roll succeeds
+	battle.show_banners = true
+	_speed_up_exp_screens()
+	var level_before := lyn.unit.level
+	_lyn_in_unit_menu()
+	battle.unit_menu.option_selected.emit(&"attack")
+	battle._fight(bandit)  # not awaited
+	await wait_until(func() -> bool: return battle.level_up_screen.visible, 3.0)
+	assert_true(battle.level_up_screen.visible, "the level-up screen opens")
+	assert_false(battle.exp_popup.visible, "after the EXP popup has closed")
+	await wait_until(func() -> bool: return battle.state == Battle.State.FREE, 5.0)
+	assert_eq(lyn.unit.level, level_before + 1)
+	assert_eq(battle.level_up_screen.get_node("%Level").text, str(level_before + 1))
+	assert_eq(battle.level_up_screen.value_text(&"strength"), str(lyn.unit.stats.strength))
+	assert_eq(battle.level_up_screen.value_text(&"hp"), str(lyn.unit.max_hp()))
 
 # --- Objective panel -----------------------------------------------------------
 

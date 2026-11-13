@@ -32,9 +32,3 @@ custom_minimum_size = Vector2(240, 12)
 layout_mode = 2
 theme_type_variation = &"HpBar"
 show_percentage = false
-
-[node name="Gains" type="Label" parent="Rows"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "HP +1  Str +1"
