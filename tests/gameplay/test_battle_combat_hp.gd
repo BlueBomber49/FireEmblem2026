@@ -66,6 +66,10 @@ func test_a_player_fight_shows_the_window_then_closes_it() -> void:
 
 
 func test_hp_is_set_only_after_the_window_counts_it_down() -> void:
+	# Slow enough that the 7-point drop spans several frames: at the sped-up
+	# default it can finish within the frame the tag first shows, and the check
+	# below would race it.
+	window.tick_time = 0.05
 	battle.roll = _always(10)
 	_attack_bandit()
 	await wait_until(func() -> bool: return window.get_node("%RightTag").text == "-7", FIGHT_TIME)

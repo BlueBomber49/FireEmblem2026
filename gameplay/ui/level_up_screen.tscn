@@ -35,12 +35,12 @@ mouse_filter = 2
 [node name="Layout" type="VBoxContainer" parent="Center"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Banner" type="TextureRect" parent="Center/Layout"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(720, 96)
+custom_minimum_size = Vector2(480, 64)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -51,12 +51,12 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="Panels" type="VBoxContainer" parent="Center/Layout/Body"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Strip" type="PanelContainer" parent="Center/Layout/Body/Panels"]
 unique_name_in_owner = true
@@ -67,7 +67,7 @@ theme_type_variation = &"LevelUpStrip"
 [node name="Line" type="HBoxContainer" parent="Center/Layout/Body/Panels/Strip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="ClassName" type="Label" parent="Center/Layout/Body/Panels/Strip/Line"]
 unique_name_in_owner = true
@@ -81,7 +81,7 @@ text = "Lv"
 
 [node name="Level" type="Label" parent="Center/Layout/Body/Panels/Strip/Line"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
+custom_minimum_size = Vector2(16, 0)
 layout_mode = 2
 text = "2"
 horizontal_alignment = 2
@@ -95,7 +95,7 @@ theme_type_variation = &"LevelUpPanel"
 [node name="Columns" type="HBoxContainer" parent="Center/Layout/Body/Panels/Stats"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="LeftColumn" type="VBoxContainer" parent="Center/Layout/Body/Panels/Stats/Columns"]
 unique_name_in_owner = true
@@ -110,7 +110,7 @@ mouse_filter = 2
 [node name="Portrait" type="TextureRect" parent="Center/Layout/Body"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(288, 240)
+custom_minimum_size = Vector2(144, 120)
 layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2

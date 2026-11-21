@@ -37,8 +37,8 @@ func test_it_is_pinned_top_right() -> void:
 	var screen := panel.get_viewport_rect().size
 	assert_eq(panel.anchor_left, 1.0)
 	assert_eq(panel.anchor_top, 0.0)
-	assert_almost_eq(panel.get_global_rect().end.x, screen.x - ObjectivePanel.MARGIN, 0.5)
-	assert_almost_eq(panel.get_global_rect().position.y, float(ObjectivePanel.MARGIN), 0.5)
+	assert_almost_eq(panel.get_global_rect().end.x, screen.x - UiLayout.MARGIN, 0.5)
+	assert_almost_eq(panel.get_global_rect().position.y, float(UiLayout.MARGIN), 0.5)
 
 
 func test_it_lets_the_mouse_through() -> void:

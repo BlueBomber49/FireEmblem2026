@@ -6,7 +6,6 @@ extends PanelContainer
 ## It only displays what it's given through [method set_unit]. Whoever owns
 ## the cursor decides when to show or hide it.
 
-const MARGIN := 8
 ## Faction -> the panel's theme type variation.
 const FACTION_VARIATIONS := {
 	UnitReference.Faction.PLAYER: &"UnitPanelPlayer",
@@ -24,7 +23,7 @@ const FACTION_VARIATIONS := {
 
 func _ready() -> void:
 	# It sits over map tiles, so the cursor must keep following the mouse under it.
-	TerrainPanel.ignore_mouse(self)
+	UiLayout.ignore_mouse(self)
 
 
 func set_unit(info: UnitInfo) -> void:
@@ -35,10 +34,8 @@ func set_unit(info: UnitInfo) -> void:
 	_level.text = "Lv %d" % info.level
 	_hp.text = "%d/%d" % [info.hp, info.max_hp]
 	show_hp(_hp_bar, info.hp, info.max_hp)
-	# Size first, then pin by that size, as in TerrainPanel.set_side. Long names
-	# clip instead of widening the panel.
-	reset_size()
-	set_anchors_and_offsets_preset(PRESET_TOP_LEFT, PRESET_MODE_KEEP_SIZE, MARGIN)
+	# Long names clip instead of widening the panel.
+	UiLayout.pin(self, PRESET_TOP_LEFT)
 
 
 ## Fills [param bar] to [param current] / [param maximum] in UnitInfo.hp_color.

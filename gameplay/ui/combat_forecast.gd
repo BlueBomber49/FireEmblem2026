@@ -16,7 +16,6 @@ signal weapon_step(step: int)
 
 enum ScreenSide { LEFT, RIGHT }
 
-const MARGIN := 8
 const ADVANTAGE_COLOR := Color(0.45, 1, 0.45)
 const DISADVANTAGE_COLOR := Color(1, 0.45, 0.45)
 
@@ -32,7 +31,7 @@ func _ready() -> void:
 	hide()
 	# Display only: hovering and clicks go through to the map under it (a click
 	# anywhere attacks), except on the weapon arrows, which take their clicks.
-	TerrainPanel.ignore_mouse(self)
+	UiLayout.ignore_mouse(self)
 	for button: Button in [_weapon_left, _weapon_right]:
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_weapon_left.pressed.connect(func() -> void: weapon_step.emit(-1))
@@ -61,7 +60,7 @@ func close() -> void:
 func set_side(side: ScreenSide) -> void:
 	_side = side
 	var preset := PRESET_TOP_LEFT if side == ScreenSide.LEFT else PRESET_TOP_RIGHT
-	set_anchors_and_offsets_preset(preset, PRESET_MODE_MINSIZE, MARGIN)
+	set_anchors_and_offsets_preset(preset, PRESET_MODE_MINSIZE, UiLayout.MARGIN)
 
 
 func _unhandled_input(event: InputEvent) -> void:

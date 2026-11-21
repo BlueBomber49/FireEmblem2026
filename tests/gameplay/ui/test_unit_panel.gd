@@ -65,5 +65,5 @@ func test_pinned_top_left_and_lets_the_mouse_through() -> void:
 	_panel.set_unit(_info())
 	assert_eq(_panel.anchor_left, 0.0)
 	assert_eq(_panel.anchor_top, 0.0)
-	assert_eq(_panel.position, Vector2(UnitPanel.MARGIN, UnitPanel.MARGIN))
+	assert_eq(_panel.position, Vector2(UiLayout.MARGIN, UiLayout.MARGIN))
 	assert_eq(_panel.mouse_filter, Control.MOUSE_FILTER_IGNORE)

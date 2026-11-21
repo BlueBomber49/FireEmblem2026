@@ -8,8 +8,6 @@ extends PanelContainer
 
 enum ScreenSide { LEFT, RIGHT }
 
-const MARGIN := 8
-
 var _side := ScreenSide.LEFT
 
 @onready var _terrain_name: Label = %TerrainName
@@ -21,16 +19,7 @@ var _side := ScreenSide.LEFT
 
 func _ready() -> void:
 	# It sits over map tiles, so the cursor must keep following the mouse under it.
-	ignore_mouse(self)
-
-
-## Lets mouse hovers and clicks pass through `control` and everything in it.
-## Panels and containers stop or catch the mouse by default.
-static func ignore_mouse(control: Control) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in control.get_children():
-		if child is Control:
-			ignore_mouse(child)
+	UiLayout.ignore_mouse(self)
 
 
 func set_terrain(info: TerrainInfo) -> void:
@@ -44,13 +33,8 @@ func set_terrain(info: TerrainInfo) -> void:
 	set_side(_side)
 
 
-## Pins the panel to the bottom-left or bottom-right corner.
+## Pins the panel to the bottom-left or bottom-right corner, above the hint.
 func set_side(side: ScreenSide) -> void:
 	_side = side
 	var preset := PRESET_BOTTOM_LEFT if side == ScreenSide.LEFT else PRESET_BOTTOM_RIGHT
-	# Size first, then pin by that size. MINSIZE mode would place it by its
-	# content alone, ignoring the scene's fixed width, and the panel would then
-	# grow past the corner. reset_size() also shrinks it back if a long name
-	# ever stretched it.
-	reset_size()
-	set_anchors_and_offsets_preset(preset, PRESET_MODE_KEEP_SIZE, MARGIN)
+	UiLayout.pin(self, preset)

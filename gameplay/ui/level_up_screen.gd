@@ -195,30 +195,30 @@ func _build_row(label_text: String, field: StringName) -> MarginContainer:
 	row.add_child(flash)
 	var line := HBoxContainer.new()
 	line.name = "Line"
-	line.add_theme_constant_override(&"separation", 6)
+	line.add_theme_constant_override(&"separation", 3)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
 	var stat_name := Label.new()
 	stat_name.name = "StatName"
 	stat_name.text = label_text
-	stat_name.custom_minimum_size.x = 44
+	stat_name.custom_minimum_size.x = 24
 	line.add_child(stat_name)
 	var value := Label.new()
 	value.name = "Value"
-	value.custom_minimum_size.x = 48  # wide enough for two digits, so every "+N" lines up
+	value.custom_minimum_size.x = 20  # wide enough for two digits, so every "+N" lines up
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(value)
 	var gain := Label.new()
 	gain.name = "Gain"
 	gain.theme_type_variation = &"LevelUpGain"
-	gain.custom_minimum_size.x = 32
+	gain.custom_minimum_size.x = 20
 	gain.text = "+1"
 	line.add_child(gain)
 	var arrow := TextureRect.new()
 	arrow.name = "Arrow"
 	arrow.texture = ARROW_ART
 	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	arrow.custom_minimum_size = Vector2(16, 16)
+	arrow.custom_minimum_size = Vector2(8, 8)
 	arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER

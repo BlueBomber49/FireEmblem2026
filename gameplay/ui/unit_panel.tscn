@@ -4,7 +4,7 @@
 [ext_resource type="Theme" uid="uid://cpbjyilm7puv7" path="res://resources/ui_theme.tres" id="2_theme"]
 
 [node name="UnitPanel" type="PanelContainer"]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(160, 0)
 theme = ExtResource("2_theme")
 theme_type_variation = &"UnitPanelPlayer"
 script = ExtResource("1_script")
@@ -16,7 +16,7 @@ theme_override_constants/separation = 5
 [node name="Portrait" type="TextureRect" parent="Columns"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(96, 80)
+custom_minimum_size = Vector2(48, 40)
 layout_mode = 2
 size_flags_vertical = 4
 expand_mode = 1

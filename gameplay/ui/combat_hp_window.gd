@@ -1,6 +1,6 @@
 class_name CombatHpWindow
 extends HBoxContainer
-## The HP window pinned bottom-centre during a fight: the attacker's name and HP
+## The HP window pinned bottom-centre (above the hint) during a fight: the attacker's name and HP
 ## bar on the left, the defender's on the right. Each strike shows its damage
 ## ("-7", or "0" on a miss) and counts the defender's HP down.
 ##
@@ -10,7 +10,6 @@ extends HBoxContainer
 
 const LEFT := 0
 const RIGHT := 1
-const MARGIN := 16
 ## How much faster everything runs while confirm is held.
 const FAST_SPEED := 4.0
 
@@ -38,7 +37,7 @@ var _bar_color: Array[Color] = [Color.TRANSPARENT, Color.TRANSPARENT]
 func _ready() -> void:
 	hide()
 	# It sits over map tiles, so the cursor must keep following the mouse under it.
-	TerrainPanel.ignore_mouse(self)
+	UiLayout.ignore_mouse(self)
 
 
 ## Fills both halves (left: the unit that started the fight) and shows the window.
@@ -52,8 +51,7 @@ func open(left: UnitInfo, right: UnitInfo) -> void:
 		_tags[side].text = ""
 		_set_hp(side, info.hp)
 	show()
-	reset_size()
-	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_KEEP_SIZE, MARGIN)
+	UiLayout.pin(self, PRESET_CENTER_BOTTOM)
 
 
 ## Shows [param damage] on [param side] (the unit being hit), counts its HP down
