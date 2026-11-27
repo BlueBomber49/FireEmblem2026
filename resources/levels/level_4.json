@@ -3,22 +3,7 @@
 
 	},
 	"map_data": {
-		"chests": [
-			{
-				"cell": [
-					3,
-					12
-				],
-				"item": "hand_axe"
-			},
-			{
-				"cell": [
-					20,
-					16
-				],
-				"item": "elixir"
-			}
-		],
+		"chests": [],
 		"doors": [
 			[
 				19,

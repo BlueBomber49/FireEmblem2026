@@ -41,7 +41,15 @@
 		}
 	},
 	"map_data": {
-		"chests": [],
+		"chests": [
+			{
+				"cell": [
+					10,
+					7
+				],
+				"item": "wind_axe"
+			}
+		],
 		"doors": [],
 		"forts": [
 			{

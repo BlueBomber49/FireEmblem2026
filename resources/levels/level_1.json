@@ -62,7 +62,15 @@
 	"map_data": {
 		"chests": [],
 		"doors": [],
-		"forts": [],
+		"forts": [
+			{
+				"cell": [
+					3,
+					7
+				],
+				"variant": 0
+			}
+		],
 		"layers": {
 			"dirt": {
 				"terrain": "dirt",
@@ -510,6 +518,30 @@
 					[
 						-10,
 						12
+					],
+					[
+						3,
+						9
+					],
+					[
+						3,
+						8
+					],
+					[
+						4,
+						6
+					],
+					[
+						4,
+						7
+					],
+					[
+						3,
+						7
+					],
+					[
+						4,
+						8
 					]
 				],
 				"z": 2
@@ -3624,6 +3656,54 @@
 					[
 						21,
 						10
+					],
+					[
+						6,
+						7
+					],
+					[
+						6,
+						8
+					],
+					[
+						7,
+						8
+					],
+					[
+						8,
+						8
+					],
+					[
+						8,
+						7
+					],
+					[
+						9,
+						7
+					],
+					[
+						10,
+						7
+					],
+					[
+						11,
+						7
+					],
+					[
+						10,
+						8
+					],
+					[
+						9,
+						8
+					],
+					[
+						7,
+						7
+					],
+					[
+						9,
+						9
 					]
 				],
 				"z": 3
@@ -5315,6 +5395,25 @@
 					21,
 					6
 				]
+			},
+			"fighter_5": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_axe"
+				],
+				"level": 1,
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					10,
+					8
+				],
+				"strategy": "defensive",
+				"team": "team1"
 			},
 			"leora": {
 				"character": "leora",

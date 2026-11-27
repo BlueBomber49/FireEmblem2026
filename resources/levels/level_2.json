@@ -24,6 +24,20 @@
 					19,
 					1
 				],
+				"item": "damping_robe"
+			},
+			{
+				"cell": [
+					8,
+					6
+				],
+				"item": "invigorating_herbs"
+			},
+			{
+				"cell": [
+					18,
+					11
+				],
 				"item": "vulnerary"
 			}
 		],
@@ -62,6 +76,10 @@
 			],
 			[
 				20,
+				9
+			],
+			[
+				9,
 				9
 			]
 		],
@@ -989,6 +1007,90 @@
 					[
 						12,
 						18
+					],
+					[
+						9,
+						12
+					],
+					[
+						8,
+						12
+					],
+					[
+						7,
+						12
+					],
+					[
+						7,
+						11
+					],
+					[
+						7,
+						10
+					],
+					[
+						7,
+						9
+					],
+					[
+						7,
+						8
+					],
+					[
+						8,
+						8
+					],
+					[
+						8,
+						7
+					],
+					[
+						8,
+						9
+					],
+					[
+						9,
+						9
+					],
+					[
+						9,
+						10
+					],
+					[
+						9,
+						11
+					],
+					[
+						8,
+						10
+					],
+					[
+						8,
+						11
+					],
+					[
+						9,
+						7
+					],
+					[
+						9,
+						8
+					],
+					[
+						9,
+						6
+					],
+					[
+						8,
+						6
+					],
+					[
+						7,
+						7
+					],
+					[
+						7,
+						6
 					]
 				],
 				"z": 3
@@ -5489,6 +5591,28 @@
 				],
 				"strategy": "defensive"
 			},
+			"fighter_3": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"hand_axe"
+				],
+				"level": 1,
+				"name": "Fighter",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					11,
+					7
+				],
+				"stats": {
+					"skill": 4
+				},
+				"strategy": "defensive"
+			},
 			"gerrard": {
 				"character": "gerrard",
 				"facing": [
@@ -5590,6 +5714,25 @@
 					4
 				]
 			},
+			"myrmidon_2": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_sword"
+				],
+				"level": 1,
+				"name": "Myrmidon",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					7,
+					8
+				],
+				"strategy": "defensive"
+			},
 			"soldier_1": {
 				"class": "soldier",
 				"facing": [
@@ -5653,22 +5796,6 @@
 			[
 				9,
 				6
-			],
-			[
-				9,
-				7
-			],
-			[
-				9,
-				8
-			],
-			[
-				9,
-				9
-			],
-			[
-				9,
-				10
 			],
 			[
 				9,
@@ -6001,6 +6128,66 @@
 			[
 				16,
 				3
+			],
+			[
+				8,
+				5
+			],
+			[
+				7,
+				5
+			],
+			[
+				6,
+				5
+			],
+			[
+				6,
+				6
+			],
+			[
+				6,
+				7
+			],
+			[
+				6,
+				8
+			],
+			[
+				6,
+				9
+			],
+			[
+				6,
+				10
+			],
+			[
+				6,
+				11
+			],
+			[
+				6,
+				12
+			],
+			[
+				7,
+				12
+			],
+			[
+				8,
+				12
+			],
+			[
+				9,
+				10
+			],
+			[
+				9,
+				8
+			],
+			[
+				9,
+				7
 			]
 		]
 	},
