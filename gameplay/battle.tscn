@@ -32,7 +32,7 @@ script = ExtResource("9_arrow")
 
 [node name="Level" type="Node2D" parent="." unique_id=1705077647]
 script = ExtResource("2_level")
-level_path = "res://resources/levels/level_1.json"
+level_path = "res://resources/levels/level_3.json"
 holds_reinforcements = true
 
 [node name="TurnLoop" type="Node" parent="." unique_id=1980547913]
@@ -95,7 +95,7 @@ unique_name_in_owner = true
 [node name="PhaseBanner" parent="UI" unique_id=363991679 instance=ExtResource("16_phase_banner")]
 unique_name_in_owner = true
 
-[node name="TradeMenu" parent="UI" instance=ExtResource("19_trade_menu")]
+[node name="TradeMenu" parent="UI" unique_id=1363894866 instance=ExtResource("19_trade_menu")]
 unique_name_in_owner = true
 
 [node name="ExpPopup" parent="UI" unique_id=256821876 instance=ExtResource("18_exp_popup")]

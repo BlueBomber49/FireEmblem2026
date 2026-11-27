@@ -7604,7 +7604,7 @@
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Blue1.png",
 				"start_cell": [
 					23,
-					1
+					2
 				]
 			},
 			"gerrard": {
