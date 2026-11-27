@@ -247,16 +247,18 @@ static func _build_weapon(r: _Reader) -> WeaponData:
 
 
 static func _build_consumable(r: _Reader) -> ConsumableData:
-	r.allow_keys(["id", "name", "max_uses", "heal"])
+	r.allow_keys(["id", "name", "max_uses", "heal", "stat_boosts"])
 	var c := ConsumableData.new()
 	c.id = StringName(r.string("id"))
 	c.display_name = r.string("name")
 	c.max_uses = r.integer("max_uses")
-	# "heal" is a number of HP, or "full".
+	# "heal" is a number of HP, or "full". Optional; validate() requires heal or stat_boosts.
 	if r.data.get("heal") is String and r.data["heal"] == "full":
 		c.heal_amount = ConsumableData.FULL_HEAL
 	else:
-		c.heal_amount = r.integer("heal")
+		c.heal_amount = r.integer("heal", false)
+	if r.data.has("stat_boosts"):
+		c.stat_boosts = r.stats("stat_boosts", false)
 	return c
 
 

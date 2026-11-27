@@ -35,6 +35,8 @@ class ItemInfo:
 	var max_range := 0
 	## HP a consumable restores, or ConsumableData.FULL_HEAL. Zero for weapons.
 	var heal_amount := 0
+	## A consumable's permanent stat increases, or null.
+	var stat_boosts: Stats = null
 
 	## "1", or "1-2" for a weapon that reaches more than one distance.
 	func range_text() -> String:
@@ -42,11 +44,20 @@ class ItemInfo:
 			return str(min_range)
 		return "%d-%d" % [min_range, max_range]
 
-	## What a consumable does, e.g. "Restores 10 HP".
+	## What a consumable does, e.g. "Restores 10 HP" or "Strength +2".
 	func effect_text() -> String:
+		var parts := PackedStringArray()
 		if heal_amount == ConsumableData.FULL_HEAL:
-			return "Restores all HP"
-		return "Restores %d HP" % heal_amount
+			parts.append("Restores all HP")
+		elif heal_amount > 0:
+			parts.append("Restores %d HP" % heal_amount)
+		if stat_boosts != null:
+			for field in Stats.FIELDS:
+				var amount := int(stat_boosts.get(field))
+				if amount > 0:
+					var label := "Max HP" if field == &"hp" else String(field).capitalize()
+					parts.append("%s +%d" % [label, amount])
+		return ", ".join(parts)
 
 
 var unit_name: String = ""
@@ -134,6 +145,7 @@ static func from_unit(unit: Unit) -> UnitInfo:
 			item.uses_left = entry.uses_left
 			item.max_uses = consumable.max_uses
 			item.heal_amount = consumable.heal_amount
-			item.usable = unit.current_hp < unit.max_hp()
+			item.stat_boosts = consumable.stat_boosts
+			item.usable = unit.can_use_item(i)
 		info.items.append(item)
 	return info

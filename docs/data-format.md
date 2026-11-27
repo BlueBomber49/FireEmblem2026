@@ -51,7 +51,10 @@ Strength and Magic are separate: physical units use `strength`, magic users use 
 |---|---|
 | `id`, `name` | |
 | `max_uses` | Uses when new |
-| `heal` | HP restored per use, or `"full"` |
+| `heal` | Optional. HP restored per use, or `"full"` |
+| `stat_boosts` | Optional. Permanent stat increases per use, e.g. `{"strength": 2}`; clamped to class caps |
+
+Each use applies every effect. A consumable needs `heal`, `stat_boosts`, or both. It can be used only when one of its effects would do something: the unit is hurt, or a boosted stat is below its cap.
 
 ## Characters: `resources/characters/<id>.json`
 
