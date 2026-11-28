@@ -7565,8 +7565,8 @@
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
-					18,
-					-3
+					20,
+					-2
 				]
 			},
 			"fortuna": {
@@ -7642,8 +7642,8 @@
 				"name": "Mage",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [
-					10,
-					13
+					24,
+					6
 				]
 			},
 			"mage_3": {

@@ -5574,7 +5574,8 @@
 					23,
 					1
 				],
-				"strategy": "stationary"
+				"strategy": "stationary",
+				"drops": [{"item": "strength_tonic", "chance": 25}]
 			},
 			"fighter_1": {
 				"class": "fighter",
