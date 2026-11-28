@@ -47,10 +47,6 @@
 				-1
 			],
 			[
-				23,
-				7
-			],
-			[
 				16,
 				7
 			],
@@ -90,6 +86,20 @@
 					17
 				],
 				"variant": 0
+			},
+			{
+				"cell": [
+					16,
+					10
+				],
+				"variant": 1
+			},
+			{
+				"cell": [
+					18,
+					10
+				],
+				"variant": 1
 			}
 		],
 		"layers": {
@@ -5503,7 +5513,8 @@
 				"items": [
 					"iron_bow"
 				],
-				"level": 1,
+				"level": 3,
+				"name": "Archer",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
 					15,
@@ -5522,7 +5533,8 @@
 				"items": [
 					"iron_bow"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Archer",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
 					16,
@@ -5530,6 +5542,23 @@
 				],
 				"strategy": "defensive",
 				"team": "archer"
+			},
+			"archer_3": {
+				"class": "archer",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_bow"
+				],
+				"level": 1,
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					18,
+					10
+				]
 			},
 			"bandit_lord": {
 				"character": "bandit_lord",
@@ -5583,7 +5612,8 @@
 				"items": [
 					"iron_axe"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Fighter",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
 					12,
@@ -5605,12 +5635,48 @@
 				"name": "Fighter",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
-					11,
-					7
+					10,
+					8
 				],
 				"stats": {
 					"skill": 4
 				},
+				"strategy": "defensive"
+			},
+			"fighter_4": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_axe"
+				],
+				"level": 1,
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					12,
+					8
+				]
+			},
+			"fighter_5": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_sword"
+				],
+				"level": 1,
+				"name": "Fighter",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					7,
+					8
+				],
 				"strategy": "defensive"
 			},
 			"gerrard": {
@@ -5644,7 +5710,9 @@
 					4
 				],
 				"stats": {
-					"defense": 8
+					"defense": 7,
+					"hp": 20,
+					"skill": 3
 				},
 				"strategy": "defensive"
 			},
@@ -5679,6 +5747,23 @@
 				],
 				"strategy": "defensive"
 			},
+			"mage_2": {
+				"class": "mage",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"fire"
+				],
+				"level": 1,
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					11,
+					6
+				]
+			},
 			"mercenary_1": {
 				"class": "mercenary",
 				"facing": [
@@ -5689,7 +5774,8 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Mercenary",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
 				"start_cell": [
 					22,
@@ -5713,25 +5799,6 @@
 					3,
 					4
 				]
-			},
-			"myrmidon_2": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 1,
-				"name": "Myrmidon",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					7,
-					8
-				],
-				"strategy": "defensive"
 			},
 			"soldier_1": {
 				"class": "soldier",
@@ -5770,6 +5837,24 @@
 				],
 				"strategy": "defensive",
 				"team": "soldiers"
+			},
+			"soldier_3": {
+				"class": "soldier",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_lance"
+				],
+				"level": 2,
+				"name": "Soldier",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					14,
+					1
+				]
 			}
 		},
 		"walls": [
@@ -5986,10 +6071,6 @@
 				10
 			],
 			[
-				24,
-				7
-			],
-			[
 				25,
 				7
 			],
@@ -6188,6 +6269,34 @@
 			[
 				9,
 				7
+			],
+			[
+				23,
+				5
+			],
+			[
+				24,
+				5
+			],
+			[
+				22,
+				5
+			],
+			[
+				23,
+				7
+			],
+			[
+				21,
+				3
+			],
+			[
+				22,
+				3
+			],
+			[
+				23,
+				3
 			]
 		]
 	},

@@ -7494,7 +7494,8 @@
 				"items": [
 					"iron_bow"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Archer",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
 					0,
@@ -7757,7 +7758,8 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Thief",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
 				"start_cell": [
 					-2,
@@ -7775,7 +7777,8 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Thief",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
 				"start_cell": [
 					2,

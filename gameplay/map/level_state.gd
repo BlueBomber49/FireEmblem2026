@@ -44,6 +44,9 @@ static func fromJson(d: Dictionary) -> LevelState:
 		push_warning("Objective: %s" % problem)
 	for problem in state.map_data.chest_problems():
 		push_warning("Chests: %s" % problem)
+	for ref: UnitReference in state.map_data.units.values():
+		for problem in ref.drop_problems():
+			push_warning("Drops: %s" % problem)
 	state.turn = maxi(SaveUtil.read_int(d, "turn", 1), 1) if d.has("turn") else 1
 	state.seized = d.get("seized", false) == true
 	state.escaped = d.get("escaped", false) == true

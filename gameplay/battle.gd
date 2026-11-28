@@ -23,6 +23,8 @@ signal ended(won: bool)
 ## A player unit gained EXP after a fight: [param level_ups] holds one entry per
 ## level gained (stat -> amount), from Experience.gain. A hook for UI.
 signal experience_gained(unit_id: String, amount: int, level_ups: Array[Dictionary])
+## A player unit took an item a fallen enemy dropped. A hook for UI and tests.
+signal item_dropped(unit_id: String, item_id: StringName)
 ## A dialogue (an event step or a quote) went up over the map.
 signal dialogue_shown(dialogue_id: StringName)
 ## A battle or death quote's turn came (emitted even with banners off, for tests).
@@ -768,6 +770,7 @@ func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	for strike in strikes:
 		await _play_strike(strike)
 	await award_experience(attacker, target, strikes)
+	await award_drops(strikes)
 	_apply_area_heals(strikes)
 	if attacker.is_alive():
 		attacker.has_moved = true
@@ -846,6 +849,41 @@ func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Comba
 		experience_gained.emit(me.unit_ref.id, amount, level_ups)
 		if show_banners:
 			await exp_popup.play(me.unit_ref.display_name(), start, amount, level_ups, me.unit.experience)
+
+
+# --- Drops -------------------------------------------------------------------
+
+
+## After a fight: when the last strike killed its target and the striker is a
+## player unit, the striker gets each of the fallen unit's drops that rolls in.
+## A drop is lost when the inventory is full. The killer isn't always the
+## attacker: on enemy phase it's the defender's counter.
+func award_drops(strikes: Array[Combat.Strike]) -> void:
+	if strikes.is_empty():
+		return
+	var last: Combat.Strike = strikes.back()
+	var killer := last.attacker
+	if last.defender.is_alive() or killer.unit_ref.faction != UnitReference.Faction.PLAYER:
+		return
+	for item in rolled_drops(last.defender.unit_ref, roll):
+		if not killer.unit.inventory.add(item):
+			continue  # full: the drop is lost
+		item_dropped.emit(killer.unit_ref.id, item.id)
+		if show_banners:
+			await item_popup.play(item.display_name)
+
+
+## The items `ref`'s drops give on this kill. `roll` returns 0-99, like
+## Combat.resolve's. Unknown item ids are skipped (the level loader warns).
+static func rolled_drops(ref: UnitReference, roll: Callable) -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	for drop in ref.drops:
+		var item := GameData.get_item(StringName(drop["item"]))
+		if item == null:
+			continue
+		if roll.call() < drop.get("chance"):
+			out.append(item)
+	return out
 
 
 func _random_roll() -> int:
