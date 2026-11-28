@@ -9,7 +9,7 @@
 					-2,
 					2
 				],
-				"item": "lucky_clover"
+				"item": "physic"
 			}
 		],
 		"doors": [],
@@ -3029,7 +3029,7 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 4,
+				"level": 3,
 				"name": "Myrmidon",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
 				"start_cell": [
@@ -3047,7 +3047,7 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 4,
+				"level": 3,
 				"name": "Myrmidon",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
 				"start_cell": [
@@ -3072,7 +3072,8 @@
 					11,
 					2
 				],
-				"strategy": "defensive"
+				"strategy": "defensive",
+				"team": "1"
 			},
 			"nomad_2": {
 				"class": "nomad",
@@ -3117,7 +3118,7 @@
 				"items": [
 					"javelin"
 				],
-				"level": 7,
+				"level": 6,
 				"name": "Soldier",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
@@ -3136,7 +3137,7 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 5,
+				"level": 4,
 				"name": "Thief",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
 				"start_cell": [

@@ -1786,3 +1786,61 @@ func test_a_quote_whose_file_is_missing_doesnt_stop_the_fight() -> void:
 	await _lyn_fights_bandit()
 	assert_push_warning("no_such_quote")
 	assert_lt(bandit.current_hp, hp, "the fight went on")
+
+
+# --- Staves ------------------------------------------------------------------
+
+
+## Wil as a player Mage holding only Heal, standing next to Lyn.
+func _make_wil_a_healer() -> LevelUnitState:
+	var wil: LevelUnitState = battle.level.level_state.level_units["wil"]
+	wil.unit.data = UnitReference.fromJson("w", {"class": "mage", "items": []}).build_unit_data()
+	wil.unit.inventory = Inventory.new()
+	wil.unit.inventory.add(GameData.get_item(&"heal"))
+	wil.cell = LYN_CELL + Vector2i.DOWN
+	return wil
+
+
+func test_staff_is_offered_only_with_a_hurt_ally_in_reach() -> void:
+	var wil := _make_wil_a_healer()
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	assert_false(battle.unit_menu.options.has(&"staff"), "Lyn is at full HP")
+	battle.cancel()
+	battle.cancel()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	assert_true(battle.unit_menu.options.has(&"staff"))
+	assert_false(battle.unit_menu.options.has(&"attack"), "a staff can't attack")
+
+
+func test_healing_restores_hp_gives_exp_and_spends_the_healer() -> void:
+	var wil := _make_wil_a_healer()
+	lyn.current_hp = 1
+	var expected := mini(1 + 10 + wil.unit.stats.magic, lyn.unit.max_hp())
+	var exp_before := wil.unit.experience
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	battle.unit_menu.option_selected.emit(&"staff")
+	assert_eq(battle.state, Battle.State.STAFF_TARGETING)
+	assert_true(battle.heal_forecast.visible)
+	assert_eq(battle.cursor.cell, LYN_CELL, "the cursor is on the target")
+	assert_true(battle.staff_cells.has(LYN_CELL), "green reach")
+	await battle._on_heal_confirmed()
+	assert_eq(lyn.current_hp, expected)
+	assert_eq(wil.unit.experience, exp_before + 11)
+	assert_true(wil.has_acted)
+	assert_eq(battle.state, Battle.State.FREE)
+
+
+func test_cancelling_the_heal_forecast_goes_back_to_the_unit_menu() -> void:
+	var wil := _make_wil_a_healer()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	battle.unit_menu.option_selected.emit(&"staff")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_false(battle.heal_forecast.visible)
+	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")

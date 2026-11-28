@@ -117,3 +117,13 @@ func test_a_unit_that_stays_put_threatens_from_its_own_cell() -> void:
 	assert_eq(ranges.attack_cells.size(), 4, "a sword's four neighbours")
 	for offset in Pathfinding.NEIGHBOURS:
 		assert_true(ranges.attack_cells.has(lyn.cell + offset))
+
+
+func test_staff_reach_is_a_separate_green_fringe() -> void:
+	lyn.unit.data = UnitReference.fromJson("m", {"class": "mage", "items": []}).build_unit_data()
+	_arm(lyn, [&"heal"])
+	var ranges := UnitRanges.compute(pathfinding, lyn, bounds)
+	assert_true(ranges.threat_cells.is_empty(), "a staff threatens nothing")
+	assert_false(ranges.staff_cells.is_empty())
+	for cell: Vector2i in ranges.staff_cells:
+		assert_false(ranges.move_cells.has(cell), "outside the blue")

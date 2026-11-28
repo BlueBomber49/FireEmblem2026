@@ -1,7 +1,5 @@
 {
-	"events": {
-
-	},
+	"events": {},
 	"map_data": {
 		"chests": [],
 		"doors": [],
@@ -2434,10 +2432,47 @@
 				"z": 0
 			}
 		},
-		"structures": {
-
-		},
+		"structures": {},
 		"units": {
+			"lyn": {
+				"character": "lyn",
+				"facing": [
+					1,
+					0
+				],
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
+				"start_cell": [
+					5,
+					10
+				]
+			},
+			"wil": {
+				"character": "wil",
+				"facing": [
+					1,
+					0
+				],
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Blue1.png",
+				"start_cell": [
+					4,
+					11
+				]
+			},
+			"kent": {
+				"character": "kent",
+				"facing": [
+					1,
+					0
+				],
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Blue1.png",
+				"start_cell": [
+					6,
+					11
+				]
+			},
 			"bandit": {
 				"class": "fighter",
 				"facing": [
@@ -2495,45 +2530,6 @@
 					"speed": 2,
 					"strength": 9
 				}
-			},
-			"kent": {
-				"character": "kent",
-				"facing": [
-					1,
-					0
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Blue1.png",
-				"start_cell": [
-					6,
-					11
-				]
-			},
-			"lyn": {
-				"character": "lyn",
-				"facing": [
-					1,
-					0
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
-				"start_cell": [
-					5,
-					10
-				]
-			},
-			"wil": {
-				"character": "wil",
-				"facing": [
-					1,
-					0
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Blue1.png",
-				"start_cell": [
-					4,
-					11
-				]
 			}
 		},
 		"walls": []

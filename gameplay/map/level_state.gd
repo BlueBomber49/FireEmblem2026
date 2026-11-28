@@ -166,5 +166,7 @@ func save_file(path: String, include_state := true) -> Error:
 	if file == null:
 		push_error("Could not write level '%s': %s" % [path, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(toJson(include_state), "\t"))
+	# sort_keys false: Godot sorts by default, which would reorder units (and with
+	# them the editor's "map order" and the order enemies act) on every save.
+	file.store_string(JSON.stringify(toJson(include_state), "\t", false))
 	return OK

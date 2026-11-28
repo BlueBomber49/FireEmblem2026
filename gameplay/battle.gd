@@ -31,7 +31,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -71,6 +71,7 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var item_menu: ItemMenu = %ItemMenu
 @onready var trade_menu: TradeMenu = %TradeMenu
 @onready var forecast: CombatForecast = %Forecast
+@onready var heal_forecast: HealForecast = %HealForecast
 @onready var terrain_panel: TerrainPanel = %TerrainPanel
 @onready var unit_panel: UnitPanel = %UnitPanel
 @onready var status_screen: StatusScreen = %StatusScreen
@@ -93,8 +94,10 @@ var state := State.FREE
 var reachable: Dictionary = {}
 ## cell -> true; the selected unit's attack range while picking a target.
 var attack_cells: Dictionary = {}
-## cell -> true; the compared weapon's heal area while picking a target.
-var heal_cells: Dictionary = {}
+## cell -> true; the compared weapon's on-hit heal area (Lifedrinker) while picking a target.
+var on_hit_heal_cells: Dictionary = {}
+## cell -> true; the compared staff's reach while picking whom to heal.
+var staff_cells: Dictionary = {}
 ## cell -> true; what the selected unit could attack after moving (its red fringe
 ## while choosing a destination). Separate from attack_cells, the targeting cells.
 var selected_fringe: Dictionary = {}
@@ -118,6 +121,11 @@ var _cursor_cell := Vector2i(-1, -1)
 ## Hostile units next to the selected unit while picking an attack target.
 var targets: Array[LevelUnitState] = []
 var target_index := 0
+## Units the selected unit can heal while picking a staff target.
+var heal_targets: Array[LevelUnitState] = []
+var heal_target_index := 0
+## Inventory index of the staff the heal forecast shows; -1 when not healing.
+var staff_preview := -1
 ## The state to go back to when the status screen closes.
 var status_return_state := State.FREE
 ## The unit the status screen shows.
@@ -140,6 +148,8 @@ func _ready() -> void:
 	forecast.confirmed.connect(_on_forecast_confirmed)
 	forecast.cancelled.connect(_on_forecast_cancelled)
 	forecast.weapon_step.connect(cycle_weapon)
+	heal_forecast.confirmed.connect(_on_heal_confirmed)
+	heal_forecast.cancelled.connect(_on_heal_cancelled)
 	status_screen.cycle_requested.connect(_on_status_cycle)
 	status_screen.closed.connect(_on_status_closed)
 	cursor.moved.connect(_on_cursor_moved)
@@ -193,6 +203,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			cursor.set_cell(level.cell_at(get_global_mouse_position()))
 		elif state == State.TARGETING:
 			point_at_target(level.cell_at(get_global_mouse_position()))
+		elif state == State.STAFF_TARGETING:
+			point_at_heal_target(level.cell_at(get_global_mouse_position()))
 		elif state == State.TRADE_PICK:
 			_point_at_partner(level.cell_at(get_global_mouse_position()))
 		return
@@ -210,6 +222,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			forecast.close()
 			_on_forecast_confirmed()
+		elif click.button_index == MOUSE_BUTTON_LEFT and state == State.STAFF_TARGETING:
+			get_viewport().set_input_as_handled()
+			heal_forecast.close()
+			_on_heal_confirmed()
 		elif click.button_index == MOUSE_BUTTON_LEFT and state == State.TRADE_PICK:
 			get_viewport().set_input_as_handled()
 			_point_at_partner(level.cell_at(get_global_mouse_position()))
@@ -244,6 +260,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.is_action_pressed(action):
 				get_viewport().set_input_as_handled()
 				cycle_weapon(WEAPON_STEPS[action])
+				return
+		return
+
+	if state == State.STAFF_TARGETING:
+		for action: StringName in TARGET_STEPS:
+			if event.is_action_pressed(action):
+				get_viewport().set_input_as_handled()
+				_cycle_heal_target(TARGET_STEPS[action])
+				return
+		for action: StringName in WEAPON_STEPS:
+			if event.is_action_pressed(action):
+				get_viewport().set_input_as_handled()
+				cycle_staff(WEAPON_STEPS[action])
 				return
 		return
 
@@ -335,6 +364,9 @@ func cancel() -> void:
 		State.TARGETING:
 			forecast.close()
 			_on_forecast_cancelled()
+		State.STAFF_TARGETING:
+			heal_forecast.close()
+			_on_heal_cancelled()
 		State.TRADE_PICK:
 			_open_unit_menu()
 		State.TRADING:
@@ -397,8 +429,10 @@ func _deselect() -> void:
 	level.select(null)
 	reachable = {}
 	attack_cells = {}
+	staff_cells = {}
 	selected_fringe = {}
 	targets = []
+	heal_targets = []
 	_redraw_selection()
 	arrow.set_path([])
 
@@ -439,6 +473,9 @@ func _open_unit_menu() -> void:
 		options.push_front(&"open")
 	if can_open_chest(level.selected.state):
 		options.push_front(&"chest")
+	heal_targets = Healing.heal_targets(level.selected.state, level.level_state)
+	if not heal_targets.is_empty():
+		options.push_front(&"staff")
 	if not targets.is_empty():
 		options.push_front(&"attack")
 	# Seize and Escape come first, as in FE: on that cell it's what the player came for.
@@ -462,6 +499,10 @@ func _on_unit_menu_option(option_id: StringName) -> void:
 			state = State.TARGETING
 			target_index = 0
 			_show_forecast()  # also draws the red cells for the weapon shown
+		&"staff":
+			state = State.STAFF_TARGETING
+			heal_target_index = 0
+			_show_heal_forecast()
 		&"item":
 			state = State.ITEM_MENU
 			item_menu.open(selected_unit_items())
@@ -698,7 +739,7 @@ func _show_forecast() -> void:
 		unit.weapon_preview = choices[0]
 	# The red cells show the compared weapon's reach.
 	attack_cells = _cells_in_attack_range(level.selected.state)
-	heal_cells = _cells_in_heal_range(level.selected.state)
+	on_hit_heal_cells = _cells_in_on_hit_heal_range(level.selected.state)
 	_redraw_selection()
 	forecast.weapon_arrows = choices.size() > 1
 	var sides := Combat.forecast(level.selected.state, target, level.level_state)
@@ -740,7 +781,7 @@ func _on_forecast_confirmed() -> void:
 func _fight(target: LevelUnitState) -> void:
 	state = State.COMBAT
 	attack_cells = {}
-	heal_cells = {}
+	on_hit_heal_cells = {}
 	selected_fringe = {}
 	_redraw_selection()
 	_update_panels()
@@ -849,6 +890,109 @@ func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Comba
 		experience_gained.emit(me.unit_ref.id, amount, level_ups)
 		if show_banners:
 			await exp_popup.play(me.unit_ref.display_name(), start, amount, level_ups, me.unit.experience)
+
+
+# --- Staff heals -------------------------------------------------------------
+
+
+## Shows the heal forecast for the current heal target with the compared staff:
+## the one already compared if it reaches, otherwise the first that does.
+func _show_heal_forecast() -> void:
+	var healer := level.selected.state
+	var target := heal_targets[heal_target_index]
+	cursor.set_cell(target.cell)
+	var choices := Healing.staves_reaching(healer.unit, Combat.distance(healer, target))
+	if not choices.has(staff_preview):
+		staff_preview = choices[0]
+	var staff := healer.unit.inventory.get_item(staff_preview).data as StaffData
+	staff_cells = _cells_in_staff_range(healer, staff)
+	_redraw_selection()
+	var amount := Healing.heal_amount(healer.unit, staff, target.unit)
+	heal_forecast.open(healer.unit_ref.display_name(), staff.display_name,
+			target.unit_ref.display_name(), target.current_hp, target.current_hp + amount,
+			target.unit.max_hp(), choices.size() > 1)
+	_update_panels()
+
+
+func _cycle_heal_target(step: int) -> void:
+	heal_target_index = wrapi(heal_target_index + step, 0, heal_targets.size())
+	_show_heal_forecast()
+
+
+## Switches the forecast to the next (`step` 1) or previous (-1) staff that
+## reaches the current heal target.
+func cycle_staff(step: int) -> void:
+	if state != State.STAFF_TARGETING:
+		return
+	var healer := level.selected.state
+	var choices := Healing.staves_reaching(healer.unit,
+			Combat.distance(healer, heal_targets[heal_target_index]))
+	if choices.size() < 2:
+		return
+	var at := maxi(choices.find(staff_preview), 0)
+	staff_preview = choices[wrapi(at + step, 0, choices.size())]
+	_show_heal_forecast()
+
+
+## Mouse hover while picking whom to heal: switch to the unit on `cell`, if it's
+## one of the heal targets.
+func point_at_heal_target(cell: Vector2i) -> void:
+	if state != State.STAFF_TARGETING:
+		return
+	for i in heal_targets.size():
+		if heal_targets[i].cell == cell and i != heal_target_index:
+			heal_target_index = i
+			_show_heal_forecast()
+			return
+
+
+## Heals the target with the compared staff (staves always hit), awards the
+## staff's EXP, then spends the healer's action.
+func _on_heal_confirmed() -> void:
+	state = State.COMBAT
+	staff_cells = {}
+	_redraw_selection()
+	_update_panels()
+	var healer := level.selected.state
+	var target := heal_targets[heal_target_index]
+	var staff := healer.unit.inventory.get_item(staff_preview).data as StaffData
+	staff_preview = -1
+	target.unit.heal(Healing.heal_amount(healer.unit, staff, target.unit))
+	await award_staff_experience(healer, staff)
+	_finish_action()
+
+
+func _on_heal_cancelled() -> void:
+	staff_preview = -1
+	staff_cells = {}
+	_open_unit_menu()
+
+
+## After a heal: the healer gains the staff's fixed EXP, like award_experience
+## for a fight. Only player units heal, but the faction check keeps that explicit.
+func award_staff_experience(healer: LevelUnitState, staff: StaffData) -> void:
+	if healer.unit_ref.faction != UnitReference.Faction.PLAYER \
+			or healer.unit.level >= UnitData.MAX_LEVEL:
+		return
+	var amount := Experience.for_staff(staff)
+	var start := healer.unit.experience
+	var level_ups := Experience.gain(healer.unit, amount, roll)
+	experience_gained.emit(healer.unit_ref.id, amount, level_ups)
+	if show_banners:
+		await exp_popup.play(healer.unit_ref.display_name(), start, amount, level_ups,
+				healer.unit.experience)
+
+
+## Cells `staff` reaches from where `unit` stands (its min-max range).
+func _cells_in_staff_range(unit: LevelUnitState, staff: StaffData) -> Dictionary:
+	var cells := {}
+	var bounds := level.level_state.map_data.bounds()
+	for dx in range(-staff.max_range, staff.max_range + 1):
+		for dy in range(-staff.max_range, staff.max_range + 1):
+			var cell := unit.cell + Vector2i(dx, dy)
+			if staff.in_range(absi(dx) + absi(dy)) and bounds.has_point(cell):
+				cells[cell] = true
+	return cells
 
 
 # --- Drops -------------------------------------------------------------------
@@ -1155,7 +1299,7 @@ func _is_left_half(cell: Vector2i) -> bool:
 
 ## Cells on the map that `unit`'s equipped weapon heals when it attacks from
 ## where it stands. Empty for a weapon that doesn't heal, or without a weapon.
-func _cells_in_heal_range(unit: LevelUnitState) -> Dictionary:
+func _cells_in_on_hit_heal_range(unit: LevelUnitState) -> Dictionary:
 	var cells := {}
 	var weapon := unit.unit.equipped_weapon()
 	if weapon == null or weapon.heal_amount <= 0:
@@ -1238,7 +1382,9 @@ func _redraw_selection() -> void:
 		State.UNIT_SELECTED:
 			range_overlay.set_cells(reachable, selected_fringe)
 		State.TARGETING:
-			range_overlay.set_cells(reachable, attack_cells, heal_cells)
+			range_overlay.set_cells(reachable, attack_cells, on_hit_heal_cells)
+		State.STAFF_TARGETING:
+			range_overlay.set_cells(reachable, {}, staff_cells)
 		State.TRADE_PICK, State.TRADING:
 			range_overlay.set_cells({}, {})
 		_:
@@ -1264,7 +1410,9 @@ func _update_hover_for(phase: TurnLoop.Phase) -> void:
 		range_overlay.set_cells({}, {})
 		return
 	var ranges := _ranges_for(unit.state)
-	range_overlay.set_cells(ranges.move_cells, ranges.attack_cells)
+	var staff_fringe := ranges.staff_cells \
+			if unit.reference.faction == UnitReference.Faction.PLAYER else {}
+	range_overlay.set_cells(ranges.move_cells, ranges.attack_cells, staff_fringe)
 
 
 func _refresh_danger_zone() -> void:

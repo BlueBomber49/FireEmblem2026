@@ -16,6 +16,6 @@
 		"movement": 5
 	},
 	"items": [
-		"fire"
+		"fire", "heal"
 	]
 }

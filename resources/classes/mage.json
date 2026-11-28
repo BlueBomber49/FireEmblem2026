@@ -3,7 +3,8 @@
 	"name": "Mage",
 	"movement_type": "mage",
 	"weapon_types": [
-		"anima"
+		"anima",
+		"staff"
 	],
 	"base_stats": {
 		"hp": 16,

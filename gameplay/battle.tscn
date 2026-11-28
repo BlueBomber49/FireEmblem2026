@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/ui/exp_popup.tscn" id="18_exp_popup"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/trade_menu.tscn" id="19_trade_menu"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/item_popup.tscn" id="20_item_popup"]
+[ext_resource type="PackedScene" path="res://gameplay/ui/heal_forecast.tscn" id="21_heal_forecast"]
 
 [node name="Battle" type="Node2D" unique_id=1245554179]
 script = ExtResource("1_battle")
@@ -80,6 +81,9 @@ offset_right = 8.0
 offset_bottom = 8.0
 
 [node name="Forecast" parent="UI" unique_id=803896535 instance=ExtResource("6_forecast")]
+unique_name_in_owner = true
+
+[node name="HealForecast" parent="UI" instance=ExtResource("21_heal_forecast")]
 unique_name_in_owner = true
 
 [node name="TerrainPanel" parent="UI" unique_id=717328038 instance=ExtResource("7_terrain_panel")]

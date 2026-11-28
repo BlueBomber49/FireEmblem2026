@@ -45,6 +45,18 @@ Strength and Magic are separate: physical units use `strength`, magic users use 
 | `min_range`, `max_range` | Distance in tiles it can attack at: 1–1 melee, 2–2 bows, 1–2 javelins and tomes |
 | `effective_against` | Optional. Class tags it deals ×2 might against, e.g. `["flier"]` for bows |
 
+### Staves
+
+Staves live in `resources/weapons/` too (weapons and items share one id space), with `"type": "staff"`. They are a separate kind of item (`StaffData`): they never attack, counter or count as equipped, always hit, and never run out. A class can use them when `staff` is in its `weapon_types`. Only player units use them.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | |
+| `type` | Always `staff` |
+| `heal` | Base HP restored; the heal is `heal` + the user's Magic, capped at the target's missing HP (FE7: Heal 10, Mend 20) |
+| `min_range`, `max_range` | Distance in tiles it reaches |
+| `experience` | Fixed EXP per use (FE7: Heal 11, Mend 12) |
+
 ## Consumables: `resources/consumables/<id>.json`
 
 | Field | Meaning |

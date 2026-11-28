@@ -31,6 +31,11 @@ static func for_fight(me: Unit, enemy: Unit, dealt_damage: bool, killed: bool,
 	return mini(MAX_GAIN, damage_exp + maxi(0, bonus))
 
 
+## EXP for one use of `staff`: its fixed value, never above a single gain's cap.
+static func for_staff(staff: StaffData) -> int:
+	return mini(MAX_GAIN, staff.experience)
+
+
 static func is_thief(klass: ClassData) -> bool:
 	return klass != null and klass.has_tag(THIEF_TAG)
 

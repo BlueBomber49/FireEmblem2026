@@ -180,6 +180,9 @@ static func _build(dir: String, r: _Reader) -> Resource:
 		"classes":
 			return _build_class(r)
 		"weapons":
+			# Staves share the folder (and the id space) with weapons; "type" decides.
+			if r.data.get("type") == Enums.weapon_type_name(Enums.WeaponType.STAFF):
+				return _build_staff(r)
 			return _build_weapon(r)
 		"consumables":
 			return _build_consumable(r)
@@ -244,6 +247,18 @@ static func _build_weapon(r: _Reader) -> WeaponData:
 		effective.append(StringName(tag))
 	w.effective_against = effective
 	return w
+
+
+static func _build_staff(r: _Reader) -> StaffData:
+	r.allow_keys(["id", "name", "type", "heal", "min_range", "max_range", "experience"])
+	var s := StaffData.new()
+	s.id = StringName(r.string("id"))
+	s.display_name = r.string("name")
+	s.heal = r.integer("heal")
+	s.min_range = r.integer("min_range")
+	s.max_range = r.integer("max_range")
+	s.experience = r.integer("experience")
+	return s
 
 
 static func _build_consumable(r: _Reader) -> ConsumableData:

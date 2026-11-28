@@ -94,6 +94,17 @@ func usable_weapon_indices() -> Array[int]:
 	return found
 
 
+## Indices of the staves this unit's class can use, in inventory order.
+func usable_staff_indices() -> Array[int]:
+	var found: Array[int] = []
+	var klass := class_data()
+	for i in inventory.size():
+		var staff := inventory.get_item(i).data as StaffData
+		if staff != null and klass.can_use_staff(staff):
+			found.append(i)
+	return found
+
+
 ## The first weapon in the inventory this unit's class can use, or null. While a
 ## weapon is being compared (weapon_preview), that one instead.
 func equipped_weapon() -> WeaponData:

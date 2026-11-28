@@ -1,0 +1,9 @@
+{
+	"id": "mend",
+	"name": "Mend",
+	"type": "staff",
+	"heal": 20,
+	"min_range": 1,
+	"max_range": 1,
+	"experience": 12
+}

@@ -29,6 +29,11 @@ func can_wield(weapon: WeaponData) -> bool:
 	return weapon != null and weapon.weapon_type in usable_weapon_types
 
 
+## Staves aren't WeaponData, so they're checked here rather than by can_wield.
+func can_use_staff(staff: StaffData) -> bool:
+	return staff != null and Enums.WeaponType.STAFF in usable_weapon_types
+
+
 func has_tag(tag: StringName) -> bool:
 	return tag in tags
 
