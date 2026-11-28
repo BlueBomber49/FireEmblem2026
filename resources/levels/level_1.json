@@ -5254,8 +5254,8 @@
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
-					-10,
-					12
+					-6,
+					2
 				]
 			},
 			"archer_2": {
@@ -5292,6 +5292,25 @@
 				"start_cell": [
 					4,
 					0
+				]
+			},
+			"cavalier_1": {
+				"class": "cavalier",
+				"event": "wave_1",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_lance"
+				],
+				"level": 1,
+				"name": "Cavalier",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
+				"start_cell": [
+					-8,
+					2
 				]
 			},
 			"fighter_1": {
@@ -5379,6 +5398,7 @@
 					"iron_axe"
 				],
 				"level": 1,
+				"name": "Fighter",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
 					10,
@@ -5410,7 +5430,8 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Mercenary",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
 				"start_cell": [
 					20,
@@ -5428,7 +5449,8 @@
 				"items": [
 					"iron_lance"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Soldier",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
 					3,
@@ -5450,8 +5472,8 @@
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
 				"start_cell": [
-					-9,
-					13
+					-7,
+					3
 				]
 			}
 		},

@@ -63,10 +63,6 @@
 				5
 			],
 			[
-				15,
-				1
-			],
-			[
 				19,
 				3
 			],
@@ -5617,9 +5613,10 @@
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
 					12,
-					1
+					2
 				],
-				"strategy": "defensive"
+				"strategy": "defensive",
+				"team": "top"
 			},
 			"fighter_3": {
 				"class": "fighter",
@@ -5668,15 +5665,19 @@
 				],
 				"faction": "enemy",
 				"items": [
-					"iron_sword"
+					"steel_axe"
 				],
-				"level": 1,
+				"level": 2,
 				"name": "Fighter",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
 					7,
 					8
 				],
+				"stats": {
+					"constitution": 12,
+					"skill": 3
+				},
 				"strategy": "defensive"
 			},
 			"gerrard": {
@@ -5710,9 +5711,8 @@
 					4
 				],
 				"stats": {
-					"defense": 7,
-					"hp": 20,
-					"skill": 3
+					"defense": 8,
+					"hp": 20
 				},
 				"strategy": "defensive"
 			},
@@ -5745,7 +5745,8 @@
 					17,
 					1
 				],
-				"strategy": "defensive"
+				"strategy": "defensive",
+				"team": "top"
 			},
 			"mage_2": {
 				"class": "mage",
@@ -5852,9 +5853,11 @@
 				"name": "Soldier",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
-					14,
-					1
-				]
+					15,
+					0
+				],
+				"strategy": "defensive",
+				"team": "top"
 			}
 		},
 		"walls": [
@@ -6171,14 +6174,6 @@
 				9
 			],
 			[
-				15,
-				0
-			],
-			[
-				15,
-				2
-			],
-			[
 				18,
 				3
 			],
@@ -6297,6 +6292,46 @@
 			[
 				23,
 				3
+			],
+			[
+				15,
+				2
+			],
+			[
+				15,
+				1
+			],
+			[
+				16,
+				1
+			],
+			[
+				16,
+				2
+			],
+			[
+				12,
+				0
+			],
+			[
+				12,
+				1
+			],
+			[
+				11,
+				1
+			],
+			[
+				11,
+				0
+			],
+			[
+				10,
+				1
+			],
+			[
+				10,
+				0
 			]
 		]
 	},

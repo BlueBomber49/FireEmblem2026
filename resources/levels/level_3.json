@@ -7517,6 +7517,24 @@
 					13
 				]
 			},
+			"cavalier_1": {
+				"class": "cavalier",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_sword"
+				],
+				"level": 1,
+				"name": "Cavalier",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
+				"start_cell": [
+					5,
+					-3
+				]
+			},
 			"fighter_1": {
 				"class": "fighter",
 				"facing": [
@@ -7532,57 +7550,6 @@
 				"start_cell": [
 					4,
 					9
-				]
-			},
-			"fighter_2": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					10,
-					13
-				]
-			},
-			"fighter_3": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					13,
-					13
-				]
-			},
-			"fighter_4": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					7,
-					-3
 				]
 			},
 			"fighter_5": {
@@ -7653,10 +7620,47 @@
 				"items": [
 					"fire"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Mage",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [
-					28,
+					27,
+					12
+				]
+			},
+			"mage_2": {
+				"class": "mage",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"thunder"
+				],
+				"level": 1,
+				"name": "Mage",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					10,
+					13
+				]
+			},
+			"mage_3": {
+				"class": "mage",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"fire"
+				],
+				"level": 2,
+				"name": "Mage",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					13,
 					13
 				]
 			},
@@ -7724,8 +7728,8 @@
 				"name": "Soldier",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
-					27,
-					15
+					25,
+					14
 				]
 			},
 			"soldier_2": {
