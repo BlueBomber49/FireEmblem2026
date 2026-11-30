@@ -1,105 +1,9 @@
 {
-	"events": {
-		"wave_1": {
-			"actions": [
-				{
-					"type": "spawn"
-				},
-				{
-					"dialogue": "level_2_dialogue_1",
-					"type": "dialogue"
-				}
-			],
-			"trigger": {
-				"phase": "player",
-				"turn": 1.0,
-				"type": "turn_start"
-			}
-		}
-	},
+	"version": 1,
 	"map_data": {
-		"chests": [
-			{
-				"cell": [
-					19,
-					1
-				],
-				"item": "damping_robe"
-			},
-			{
-				"cell": [
-					8,
-					6
-				],
-				"item": "invigorating_herbs"
-			},
-			{
-				"cell": [
-					18,
-					11
-				],
-				"item": "vulnerary"
-			}
-		],
-		"doors": [
-			[
-				23,
-				-1
-			],
-			[
-				16,
-				7
-			],
-			[
-				11,
-				3
-			],
-			[
-				11,
-				12
-			],
-			[
-				13,
-				5
-			],
-			[
-				19,
-				3
-			],
-			[
-				20,
-				9
-			],
-			[
-				9,
-				9
-			]
-		],
-		"forts": [
-			{
-				"cell": [
-					11,
-					17
-				],
-				"variant": 0
-			},
-			{
-				"cell": [
-					16,
-					10
-				],
-				"variant": 1
-			},
-			{
-				"cell": [
-					18,
-					10
-				],
-				"variant": 1
-			}
-		],
 		"layers": {
 			"dirt": {
+				"z": 3,
 				"terrain": "dirt",
 				"verts": [
 					[
@@ -1098,10 +1002,10 @@
 						7,
 						6
 					]
-				],
-				"z": 3
+				]
 			},
 			"grass": {
+				"z": 2,
 				"terrain": "grass",
 				"verts": [
 					[
@@ -3352,10 +3256,10 @@
 						0,
 						22
 					]
-				],
-				"z": 2
+				]
 			},
 			"sand": {
+				"z": 1,
 				"terrain": "sand",
 				"verts": [
 					[
@@ -3642,10 +3546,10 @@
 						22,
 						17
 					]
-				],
-				"z": 1
+				]
 			},
 			"trees": {
+				"z": 4,
 				"terrain": "trees",
 				"verts": [
 					[
@@ -3784,10 +3688,10 @@
 						21,
 						15
 					]
-				],
-				"z": 4
+				]
 			},
 			"water": {
+				"z": 0,
 				"terrain": "water",
 				"verts": [
 					[
@@ -5478,387 +5382,7 @@
 						25,
 						14
 					]
-				],
-				"z": 0
-			}
-		},
-		"structures": {
-
-		},
-		"units": {
-			"adelard": {
-				"character": "adelard",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
-				"start_cell": [
-					4,
-					18
 				]
-			},
-			"archer_1": {
-				"class": "archer",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_bow"
-				],
-				"level": 3,
-				"name": "Archer",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
-				"start_cell": [
-					15,
-					5
-				],
-				"strategy": "defensive",
-				"team": "archer"
-			},
-			"archer_2": {
-				"class": "archer",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_bow"
-				],
-				"level": 2,
-				"name": "Archer",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
-				"start_cell": [
-					16,
-					10
-				],
-				"strategy": "defensive",
-				"team": "archer"
-			},
-			"archer_3": {
-				"class": "archer",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_bow"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
-				"start_cell": [
-					18,
-					10
-				]
-			},
-			"bandit_lord": {
-				"character": "bandit_lord",
-				"death_quote": "level_2_dialogue_3",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"quotes": [
-					{
-						"dialogue": "level_2_dialogue_4"
-					}
-				],
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					23,
-					1
-				],
-				"strategy": "stationary",
-				"drops": [{"item": "strength_tonic", "chance": 25}]
-			},
-			"fighter_1": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"hand_axe"
-				],
-				"level": 2,
-				"name": "Fighter",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					19,
-					6
-				],
-				"stats": {
-					"skill": 3
-				},
-				"strategy": "defensive"
-			},
-			"fighter_2": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 2,
-				"name": "Fighter",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					12,
-					2
-				],
-				"strategy": "defensive",
-				"team": "top"
-			},
-			"fighter_3": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"hand_axe"
-				],
-				"level": 1,
-				"name": "Fighter",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					10,
-					8
-				],
-				"stats": {
-					"skill": 4
-				},
-				"strategy": "defensive"
-			},
-			"fighter_4": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					12,
-					8
-				]
-			},
-			"fighter_5": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"steel_axe"
-				],
-				"level": 2,
-				"name": "Fighter",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					7,
-					8
-				],
-				"stats": {
-					"constitution": 12,
-					"skill": 3
-				},
-				"strategy": "defensive"
-			},
-			"gerrard": {
-				"character": "gerrard",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Blue.png",
-				"start_cell": [
-					3,
-					17
-				]
-			},
-			"knight_1": {
-				"class": "knight",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 2,
-				"name": "Knight",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Red.png",
-				"start_cell": [
-					23,
-					4
-				],
-				"stats": {
-					"defense": 8,
-					"hp": 20
-				},
-				"strategy": "defensive"
-			},
-			"leora": {
-				"character": "leora",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Blue1.png",
-				"start_cell": [
-					2,
-					19
-				]
-			},
-			"mage_1": {
-				"class": "mage",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"fire"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
-				"start_cell": [
-					17,
-					1
-				],
-				"strategy": "defensive",
-				"team": "top"
-			},
-			"mage_2": {
-				"class": "mage",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"fire"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
-				"start_cell": [
-					11,
-					6
-				]
-			},
-			"mercenary_1": {
-				"class": "mercenary",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 2,
-				"name": "Mercenary",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
-				"start_cell": [
-					22,
-					9
-				],
-				"strategy": "defensive"
-			},
-			"myrmidon_1": {
-				"class": "myrmidon",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
-				"start_cell": [
-					3,
-					4
-				]
-			},
-			"soldier_1": {
-				"class": "soldier",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
-				"start_cell": [
-					10,
-					13
-				],
-				"strategy": "defensive",
-				"team": "soldiers"
-			},
-			"soldier_2": {
-				"class": "soldier",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
-				"start_cell": [
-					12,
-					13
-				],
-				"strategy": "defensive",
-				"team": "soldiers"
-			},
-			"soldier_3": {
-				"class": "soldier",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 2,
-				"name": "Soldier",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
-				"start_cell": [
-					15,
-					0
-				],
-				"strategy": "defensive",
-				"team": "top"
 			}
 		},
 		"walls": [
@@ -6063,14 +5587,6 @@
 				7
 			],
 			[
-				21,
-				7
-			],
-			[
-				22,
-				7
-			],
-			[
 				25,
 				10
 			],
@@ -6267,34 +5783,6 @@
 				7
 			],
 			[
-				23,
-				5
-			],
-			[
-				24,
-				5
-			],
-			[
-				22,
-				5
-			],
-			[
-				23,
-				7
-			],
-			[
-				21,
-				3
-			],
-			[
-				22,
-				3
-			],
-			[
-				23,
-				3
-			],
-			[
 				15,
 				2
 			],
@@ -6334,25 +5822,506 @@
 				10,
 				0
 			]
-		]
-	},
-	"objective": {
-		"lose": [],
-		"win": [
+		],
+		"doors": [
+			[
+				23,
+				-1
+			],
+			[
+				16,
+				7
+			],
+			[
+				11,
+				3
+			],
+			[
+				11,
+				12
+			],
+			[
+				13,
+				5
+			],
+			[
+				19,
+				3
+			],
+			[
+				20,
+				9
+			],
+			[
+				9,
+				9
+			]
+		],
+		"forts": [
 			{
-				"faction": "enemy",
-				"type": "faction_defeated"
+				"cell": [
+					11,
+					17
+				],
+				"variant": 0
 			},
 			{
+				"cell": [
+					16,
+					10
+				],
+				"variant": 1
+			},
+			{
+				"cell": [
+					18,
+					10
+				],
+				"variant": 1
+			}
+		],
+		"chests": [
+			{
+				"cell": [
+					19,
+					1
+				],
+				"item": "damping_robe"
+			},
+			{
+				"cell": [
+					8,
+					6
+				],
+				"item": "invigorating_herbs"
+			},
+			{
+				"cell": [
+					18,
+					11
+				],
+				"item": "vulnerary"
+			}
+		],
+		"structures": {
+
+		},
+		"units": {
+			"adelard": {
+				"character": "adelard",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
+				"start_cell": [
+					4,
+					18
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"archer_1": {
+				"class": "archer",
+				"name": "Archer",
+				"level": 3,
+				"items": [
+					"iron_bow"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					15,
+					5
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "archer"
+			},
+			"archer_2": {
+				"class": "archer",
+				"name": "Archer",
+				"level": 2,
+				"items": [
+					"iron_bow"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					16,
+					10
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "archer"
+			},
+			"archer_3": {
+				"class": "archer",
+				"level": 1,
+				"items": [
+					"iron_bow"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					18,
+					10
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"bandit_lord": {
+				"character": "bandit_lord",
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					23,
+					1
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "stationary",
+				"quotes": [
+					{
+						"dialogue": "level_2_dialogue_4"
+					}
+				],
+				"death_quote": "level_2_dialogue_3",
+				"drops": [
+					{
+						"item": "strength_tonic",
+						"chance": 25
+					}
+				]
+			},
+			"fighter_1": {
+				"class": "fighter",
+				"name": "Fighter",
+				"level": 2,
+				"items": [
+					"hand_axe"
+				],
+				"stats": {
+					"skill": 3
+				},
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					19,
+					6
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
+			},
+			"fighter_2": {
+				"class": "fighter",
+				"name": "Fighter",
+				"level": 2,
+				"items": [
+					"iron_axe"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					12,
+					2
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "top"
+			},
+			"fighter_3": {
+				"class": "fighter",
+				"name": "Fighter",
+				"level": 1,
+				"items": [
+					"hand_axe"
+				],
+				"stats": {
+					"skill": 4
+				},
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					10,
+					8
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
+			},
+			"fighter_4": {
+				"class": "fighter",
+				"level": 1,
+				"items": [
+					"iron_axe"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					12,
+					8
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"fighter_5": {
+				"class": "fighter",
+				"name": "Fighter",
+				"level": 2,
+				"items": [
+					"steel_axe"
+				],
+				"stats": {
+					"constitution": 12,
+					"skill": 3
+				},
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					7,
+					8
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
+			},
+			"gerrard": {
+				"character": "gerrard",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Blue.png",
+				"start_cell": [
+					3,
+					17
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"knight_1": {
+				"class": "knight",
+				"name": "Knight",
+				"level": 2,
+				"items": [
+					"iron_lance"
+				],
+				"stats": {
+					"defense": 8,
+					"hp": 20
+				},
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Red.png",
+				"start_cell": [
+					23,
+					4
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
+			},
+			"leora": {
+				"character": "leora",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Blue1.png",
+				"start_cell": [
+					2,
+					19
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"mage_1": {
+				"class": "mage",
+				"level": 1,
+				"items": [
+					"fire"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					17,
+					1
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "top"
+			},
+			"mage_2": {
+				"class": "mage",
+				"level": 1,
+				"items": [
+					"fire"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					11,
+					6
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"mercenary_1": {
+				"class": "mercenary",
+				"name": "Mercenary",
+				"level": 2,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
+				"start_cell": [
+					22,
+					9
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
+			},
+			"myrmidon_1": {
+				"class": "myrmidon",
+				"level": 1,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
+				"start_cell": [
+					3,
+					4
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"soldier_1": {
+				"class": "soldier",
+				"level": 1,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					10,
+					13
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "soldiers"
+			},
+			"soldier_2": {
+				"class": "soldier",
+				"level": 1,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					12,
+					13
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "soldiers"
+			},
+			"soldier_3": {
+				"class": "soldier",
+				"name": "Soldier",
+				"level": 2,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					15,
+					0
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "top"
+			}
+		}
+	},
+	"events": {
+		"wave_1": {
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"dialogue": "level_2_dialogue_1",
+					"type": "dialogue"
+				}
+			],
+			"trigger": {
+				"phase": "player",
+				"turn": 1.0,
+				"type": "turn_start"
+			}
+		}
+	},
+	"objective": {
+		"win": [
+			{
+				"type": "faction_defeated",
+				"faction": "enemy"
+			},
+			{
+				"type": "seize",
 				"cells": [
 					[
 						23,
 						1
 					]
-				],
-				"type": "seize"
+				]
 			}
-		]
-	},
-	"version": 1
+		],
+		"lose": []
+	}
 }
