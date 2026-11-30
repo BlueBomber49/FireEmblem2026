@@ -99,7 +99,10 @@ func _start() -> void:
 	_backdrop.texture = load(backdrop_path) if ResourceLoader.exists(backdrop_path) else null
 	var music_path = DialogueData.music_path(dialogue.music)
 	music.stream = load(music_path) if ResourceLoader.exists(music_path) else null
-	music.play()
+	if(dialogue.music == "victorious_cutscene"):
+		music.play(1.8)
+	else:
+		music.play()
 	if dialogue.lines.is_empty():
 		_finish()
 	else:
