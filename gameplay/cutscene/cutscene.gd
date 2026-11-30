@@ -114,7 +114,9 @@ func _show_line(index: int) -> void:
 		_place(line, line.side, line.face_outside)
 	for side: StringName in _slots:
 		var lit := not narration and side == line.side
-		(_slots[side] as TextureRect).modulate = Color.WHITE if lit else DIM_TINT
+		var slot := _slots[side] as TextureRect
+		slot.modulate = Color.WHITE if lit else DIM_TINT
+		slot.z_index = 1 if lit else 0
 	# Empty keeps whatever is showing.
 	if line.background == DialogueData.NO_BACKGROUND:
 		_backdrop.texture = null

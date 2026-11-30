@@ -4,6 +4,6 @@
 	"music": "determined_cutscene",
 	"lines": [
 		{ "speaker": "adelard", "side": "right", "text":"Placeholder text" },
-		
+		{"speaker":"", "text":"Meanwhile...", "background":"cutscene_background_2"}		
 	]
 }
