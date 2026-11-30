@@ -29,8 +29,27 @@ func can_wield(weapon: WeaponData) -> bool:
 	return weapon != null and weapon.weapon_type in usable_weapon_types
 
 
+## Staves aren't WeaponData, so they're checked here rather than by can_wield.
+func can_use_staff(staff: StaffData) -> bool:
+	return staff != null and Enums.WeaponType.STAFF in usable_weapon_types
+
+
 func has_tag(tag: StringName) -> bool:
 	return tag in tags
+
+
+## The stats a generic unit of this class has at `level`: base stats plus the
+## average gain from (level - 1) level-ups, never above the caps. Deterministic, so
+## a placement builds the same unit every time (editor preview, load, reload).
+func stats_at_level(level: int) -> Stats:
+	var result := base_stats.copy()
+	var gained_levels := clampi(level, UnitData.MIN_LEVEL, UnitData.MAX_LEVEL) - 1
+	for field: StringName in Stats.FIELDS:
+		# Same rule as Experience._level_up: these never grow.
+		if field == &"movement" or field == &"constitution":
+			continue
+		result.set(field, result.get(field) + roundi(growths.get(field) * gained_levels / 100.0))
+	return result.clamped(caps)
 
 
 ## Returns a list of problems with this class; empty when it's valid.

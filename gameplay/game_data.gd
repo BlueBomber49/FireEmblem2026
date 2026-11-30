@@ -180,6 +180,9 @@ static func _build(dir: String, r: _Reader) -> Resource:
 		"classes":
 			return _build_class(r)
 		"weapons":
+			# Staves share the folder (and the id space) with weapons; "type" decides.
+			if r.data.get("type") == Enums.weapon_type_name(Enums.WeaponType.STAFF):
+				return _build_staff(r)
 			return _build_weapon(r)
 		"consumables":
 			return _build_consumable(r)
@@ -246,17 +249,31 @@ static func _build_weapon(r: _Reader) -> WeaponData:
 	return w
 
 
+static func _build_staff(r: _Reader) -> StaffData:
+	r.allow_keys(["id", "name", "type", "heal", "min_range", "max_range", "experience"])
+	var s := StaffData.new()
+	s.id = StringName(r.string("id"))
+	s.display_name = r.string("name")
+	s.heal = r.integer("heal")
+	s.min_range = r.integer("min_range")
+	s.max_range = r.integer("max_range")
+	s.experience = r.integer("experience")
+	return s
+
+
 static func _build_consumable(r: _Reader) -> ConsumableData:
-	r.allow_keys(["id", "name", "max_uses", "heal"])
+	r.allow_keys(["id", "name", "max_uses", "heal", "stat_boosts"])
 	var c := ConsumableData.new()
 	c.id = StringName(r.string("id"))
 	c.display_name = r.string("name")
 	c.max_uses = r.integer("max_uses")
-	# "heal" is a number of HP, or "full".
+	# "heal" is a number of HP, or "full". Optional; validate() requires heal or stat_boosts.
 	if r.data.get("heal") is String and r.data["heal"] == "full":
 		c.heal_amount = ConsumableData.FULL_HEAL
 	else:
-		c.heal_amount = r.integer("heal")
+		c.heal_amount = r.integer("heal", false)
+	if r.data.has("stat_boosts"):
+		c.stat_boosts = r.stats("stat_boosts", false)
 	return c
 
 

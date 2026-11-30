@@ -1,6 +1,9 @@
 {
 	"id": "level_3_dialogue_1",
 	"lines": [
-		{ "speaker": "", "text":"Help! " }
+		{ "speaker": "fortuna", "text":"Help!" },
+		{ "name": "Bandit", "side":"right", "text":"Don't let her get away!", "portrait": "bandit"},
+		{ "speaker":"gerrard", "side":"right", "text":"Fortuna!  She's free!"},
+		{ "speaker":"adelard", "side":"left", "text":"She won't be for long, if we don't get over there!"},
 	]
 }

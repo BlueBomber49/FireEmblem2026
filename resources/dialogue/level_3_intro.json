@@ -1,8 +1,14 @@
 {
 	"id": "level_3_intro",
-	"background": "cutscene_background_1",
+	"background": "cutscene_background_3",
 	"music": "tense_cutscene",
 	"lines": [
-		{ "speaker": "adelard", "side": "back_right", "face_outside": true, "text":"Placeholder text" }
-	]
+		{ "speaker": "adelard", "side": "back_right", "face_outside": true, "text":"I see smoke, is that their camp?" },
+		{ "speaker": "rowland", "side": "right", "face_outside": true, "text":"I think so.  But Adelard, I'm tired.  I don't think I could take another step without some rest." },
+		{ "speaker": "leora", "side": "left", "text":"I thought you were tougher than that, Rowland?" },
+		{ "speaker": "rowland", "side": "right", "face_outside": false, "text":"Look, Leora, I've hardly slept for the past 3 days.  And it's not like we were eating well in there, either." },
+		{ "speaker": "gerrard", "side": "right", "face_outside": false, "text":"He's probably right.  If they've made camp for the night, we can probably get some rest, too." },
+		{"speaker": "", "text": "Early the next morning...", "background": "cutscene_background_1"},
+		{"name":"Bandit","portrait":"bandit","text":"Wake up, you fools!  We have you surrounded!"},
+		]
 }

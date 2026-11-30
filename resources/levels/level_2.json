@@ -24,6 +24,20 @@
 					19,
 					1
 				],
+				"item": "damping_robe"
+			},
+			{
+				"cell": [
+					8,
+					6
+				],
+				"item": "invigorating_herbs"
+			},
+			{
+				"cell": [
+					18,
+					11
+				],
 				"item": "vulnerary"
 			}
 		],
@@ -31,10 +45,6 @@
 			[
 				23,
 				-1
-			],
-			[
-				23,
-				7
 			],
 			[
 				16,
@@ -53,15 +63,15 @@
 				5
 			],
 			[
-				15,
-				1
-			],
-			[
 				19,
 				3
 			],
 			[
 				20,
+				9
+			],
+			[
+				9,
 				9
 			]
 		],
@@ -72,6 +82,20 @@
 					17
 				],
 				"variant": 0
+			},
+			{
+				"cell": [
+					16,
+					10
+				],
+				"variant": 1
+			},
+			{
+				"cell": [
+					18,
+					10
+				],
+				"variant": 1
 			}
 		],
 		"layers": {
@@ -989,6 +1013,90 @@
 					[
 						12,
 						18
+					],
+					[
+						9,
+						12
+					],
+					[
+						8,
+						12
+					],
+					[
+						7,
+						12
+					],
+					[
+						7,
+						11
+					],
+					[
+						7,
+						10
+					],
+					[
+						7,
+						9
+					],
+					[
+						7,
+						8
+					],
+					[
+						8,
+						8
+					],
+					[
+						8,
+						7
+					],
+					[
+						8,
+						9
+					],
+					[
+						9,
+						9
+					],
+					[
+						9,
+						10
+					],
+					[
+						9,
+						11
+					],
+					[
+						8,
+						10
+					],
+					[
+						8,
+						11
+					],
+					[
+						9,
+						7
+					],
+					[
+						9,
+						8
+					],
+					[
+						9,
+						6
+					],
+					[
+						8,
+						6
+					],
+					[
+						7,
+						7
+					],
+					[
+						7,
+						6
 					]
 				],
 				"z": 3
@@ -5401,11 +5509,12 @@
 				"items": [
 					"iron_bow"
 				],
-				"level": 1,
+				"level": 3,
+				"name": "Archer",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
 					15,
-					11
+					5
 				],
 				"strategy": "defensive",
 				"team": "archer"
@@ -5420,14 +5529,32 @@
 				"items": [
 					"iron_bow"
 				],
+				"level": 2,
+				"name": "Archer",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					16,
+					10
+				],
+				"strategy": "defensive",
+				"team": "archer"
+			},
+			"archer_3": {
+				"class": "archer",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_bow"
+				],
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
 					18,
-					11
-				],
-				"strategy": "defensive",
-				"team": "archer"
+					10
+				]
 			},
 			"bandit_lord": {
 				"character": "bandit_lord",
@@ -5447,7 +5574,8 @@
 					23,
 					1
 				],
-				"strategy": "stationary"
+				"strategy": "stationary",
+				"drops": [{"item": "strength_tonic", "chance": 25}]
 			},
 			"fighter_1": {
 				"class": "fighter",
@@ -5463,14 +5591,57 @@
 				"name": "Fighter",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
-					18,
+					19,
 					6
 				],
 				"stats": {
 					"skill": 3
-				}
+				},
+				"strategy": "defensive"
 			},
 			"fighter_2": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_axe"
+				],
+				"level": 2,
+				"name": "Fighter",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					12,
+					2
+				],
+				"strategy": "defensive",
+				"team": "top"
+			},
+			"fighter_3": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"hand_axe"
+				],
+				"level": 1,
+				"name": "Fighter",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					10,
+					8
+				],
+				"stats": {
+					"skill": 4
+				},
+				"strategy": "defensive"
+			},
+			"fighter_4": {
 				"class": "fighter",
 				"facing": [
 					0,
@@ -5483,9 +5654,32 @@
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
-					11,
-					1
+					12,
+					8
 				]
+			},
+			"fighter_5": {
+				"class": "fighter",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"steel_axe"
+				],
+				"level": 2,
+				"name": "Fighter",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					7,
+					8
+				],
+				"stats": {
+					"constitution": 12,
+					"skill": 3
+				},
+				"strategy": "defensive"
 			},
 			"gerrard": {
 				"character": "gerrard",
@@ -5518,7 +5712,8 @@
 					4
 				],
 				"stats": {
-					"defense": 8
+					"defense": 8,
+					"hp": 20
 				},
 				"strategy": "defensive"
 			},
@@ -5548,8 +5743,27 @@
 				"level": 1,
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [
-					13,
+					17,
 					1
+				],
+				"strategy": "defensive",
+				"team": "top"
+			},
+			"mage_2": {
+				"class": "mage",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"fire"
+				],
+				"level": 1,
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					11,
+					6
 				]
 			},
 			"mercenary_1": {
@@ -5562,7 +5776,8 @@
 				"items": [
 					"iron_sword"
 				],
-				"level": 1,
+				"level": 2,
+				"name": "Mercenary",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
 				"start_cell": [
 					22,
@@ -5624,6 +5839,26 @@
 				],
 				"strategy": "defensive",
 				"team": "soldiers"
+			},
+			"soldier_3": {
+				"class": "soldier",
+				"facing": [
+					0,
+					1
+				],
+				"faction": "enemy",
+				"items": [
+					"iron_lance"
+				],
+				"level": 2,
+				"name": "Soldier",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					15,
+					0
+				],
+				"strategy": "defensive",
+				"team": "top"
 			}
 		},
 		"walls": [
@@ -5650,22 +5885,6 @@
 			[
 				9,
 				6
-			],
-			[
-				9,
-				7
-			],
-			[
-				9,
-				8
-			],
-			[
-				9,
-				9
-			],
-			[
-				9,
-				10
 			],
 			[
 				9,
@@ -5856,10 +6075,6 @@
 				10
 			],
 			[
-				24,
-				7
-			],
-			[
 				25,
 				7
 			],
@@ -5960,14 +6175,6 @@
 				9
 			],
 			[
-				15,
-				0
-			],
-			[
-				15,
-				2
-			],
-			[
 				18,
 				3
 			],
@@ -5998,6 +6205,134 @@
 			[
 				16,
 				3
+			],
+			[
+				8,
+				5
+			],
+			[
+				7,
+				5
+			],
+			[
+				6,
+				5
+			],
+			[
+				6,
+				6
+			],
+			[
+				6,
+				7
+			],
+			[
+				6,
+				8
+			],
+			[
+				6,
+				9
+			],
+			[
+				6,
+				10
+			],
+			[
+				6,
+				11
+			],
+			[
+				6,
+				12
+			],
+			[
+				7,
+				12
+			],
+			[
+				8,
+				12
+			],
+			[
+				9,
+				10
+			],
+			[
+				9,
+				8
+			],
+			[
+				9,
+				7
+			],
+			[
+				23,
+				5
+			],
+			[
+				24,
+				5
+			],
+			[
+				22,
+				5
+			],
+			[
+				23,
+				7
+			],
+			[
+				21,
+				3
+			],
+			[
+				22,
+				3
+			],
+			[
+				23,
+				3
+			],
+			[
+				15,
+				2
+			],
+			[
+				15,
+				1
+			],
+			[
+				16,
+				1
+			],
+			[
+				16,
+				2
+			],
+			[
+				12,
+				0
+			],
+			[
+				12,
+				1
+			],
+			[
+				11,
+				1
+			],
+			[
+				11,
+				0
+			],
+			[
+				10,
+				1
+			],
+			[
+				10,
+				0
 			]
 		]
 	},

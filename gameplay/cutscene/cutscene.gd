@@ -99,7 +99,10 @@ func _start() -> void:
 	_backdrop.texture = load(backdrop_path) if ResourceLoader.exists(backdrop_path) else null
 	var music_path = DialogueData.music_path(dialogue.music)
 	music.stream = load(music_path) if ResourceLoader.exists(music_path) else null
-	music.play()
+	if(dialogue.music == "victorious_cutscene"):
+		music.play(1.8)
+	else:
+		music.play()
 	if dialogue.lines.is_empty():
 		_finish()
 	else:
@@ -114,7 +117,9 @@ func _show_line(index: int) -> void:
 		_place(line, line.side, line.face_outside)
 	for side: StringName in _slots:
 		var lit := not narration and side == line.side
-		(_slots[side] as TextureRect).modulate = Color.WHITE if lit else DIM_TINT
+		var slot := _slots[side] as TextureRect
+		slot.modulate = Color.WHITE if lit else DIM_TINT
+		slot.z_index = 1 if lit else 0
 	# Empty keeps whatever is showing.
 	if line.background == DialogueData.NO_BACKGROUND:
 		_backdrop.texture = null

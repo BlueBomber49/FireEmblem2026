@@ -44,6 +44,9 @@ static func fromJson(d: Dictionary) -> LevelState:
 		push_warning("Objective: %s" % problem)
 	for problem in state.map_data.chest_problems():
 		push_warning("Chests: %s" % problem)
+	for ref: UnitReference in state.map_data.units.values():
+		for problem in ref.drop_problems():
+			push_warning("Drops: %s" % problem)
 	state.turn = maxi(SaveUtil.read_int(d, "turn", 1), 1) if d.has("turn") else 1
 	state.seized = d.get("seized", false) == true
 	state.escaped = d.get("escaped", false) == true
@@ -163,5 +166,7 @@ func save_file(path: String, include_state := true) -> Error:
 	if file == null:
 		push_error("Could not write level '%s': %s" % [path, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(toJson(include_state), "\t"))
+	# sort_keys false: Godot sorts by default, which would reorder units (and with
+	# them the editor's "map order" and the order enemies act) on every save.
+	file.store_string(JSON.stringify(toJson(include_state), "\t", false))
 	return OK

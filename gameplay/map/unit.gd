@@ -94,6 +94,17 @@ func usable_weapon_indices() -> Array[int]:
 	return found
 
 
+## Indices of the staves this unit's class can use, in inventory order.
+func usable_staff_indices() -> Array[int]:
+	var found: Array[int] = []
+	var klass := class_data()
+	for i in inventory.size():
+		var staff := inventory.get_item(i).data as StaffData
+		if staff != null and klass.can_use_staff(staff):
+			found.append(i)
+	return found
+
+
 ## The first weapon in the inventory this unit's class can use, or null. While a
 ## weapon is being compared (weapon_preview), that one instead.
 func equipped_weapon() -> WeaponData:
@@ -113,19 +124,38 @@ func equip(index: int) -> bool:
 	return true
 
 
-## Uses the consumable at `index`. Returns false, changing nothing, for a weapon,
-## an empty slot, or a healing item while HP is full.
-func use_item(index: int) -> bool:
+## Whether the consumable at `index` would do anything now: it heals while hurt,
+## or it boosts a stat that isn't already at the class cap.
+func can_use_item(index: int) -> bool:
 	var entry := inventory.get_item(index)
 	if entry == null or not entry.is_consumable():
 		return false
 	var item := entry.data as ConsumableData
-	if item.heal_amount != 0 and current_hp >= max_hp():
+	if item.heals() and current_hp < max_hp():
+		return true
+	if item.boosts_stats():
+		var caps := class_data().caps
+		for field in Stats.FIELDS:
+			if int(item.stat_boosts.get(field)) > 0 and int(stats.get(field)) < int(caps.get(field)):
+				return true
+	return false
+
+
+## Uses the consumable at `index`, applying each of its effects. Returns false,
+## changing nothing, when can_use_item() is false.
+func use_item(index: int) -> bool:
+	if not can_use_item(index):
 		return false
+	var entry := inventory.get_item(index)
+	var item := entry.data as ConsumableData
 	if item.heal_amount == ConsumableData.FULL_HEAL:
 		heal(max_hp())
 	else:
 		heal(item.heal_amount)
+	if item.boosts_stats():
+		stats = stats.plus(item.stat_boosts).clamped(class_data().caps)
+		if item.stat_boosts["hp"] != null:
+			heal(item.stat_boosts["hp"])
 	entry.uses_left -= 1
 	if entry.uses_left <= 0:
 		inventory.remove_at(index)

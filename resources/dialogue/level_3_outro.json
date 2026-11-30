@@ -3,7 +3,25 @@
 	"background": "cutscene_background_1",
 	"music": "determined_cutscene",
 	"lines": [
-		{ "speaker": "adelard", "side": "right", "text":"Placeholder text" },
-		
+		{ "speaker": "gerrard", "side": "right", "text":"Looks like we've fought them off for now." },
+		{ "speaker": "fortuna", "side": "left", "text":"Daddy!" },
+		{ "speaker": "gerrard", "side": "right", "text":"Fortuna!  I'm so glad you escaped!" },
+		{ "speaker": "fortuna", "side": "left", "text":"Who are all these people?" },
+		{ "speaker": "rowland", "side": "right", "text":"Well, I was kidnapped by the bandits too." },
+		{ "speaker": "adelard", "side": "right", "text":"Your father was a huge help in freeing Rowland, so we wanted to return the favor." },
+		{ "speaker": "fortuna", "side": "left", "text":"Thank you, truly.  I don't know if I would have made it on my own." },
+		{ "speaker": "adelard", "side": "right", "text":"You're a pretty good fighter!  But we're happy we could help." },
+		{ "speaker": "fortuna", "side": "left", "text":"But... I don't think we're finished quite yet." },
+		{ "speaker": "leora", "side": "right", "text":"We had heard that their leader had bigger plans in place than just a simple kidnapping, is that true?" },
+		{ "speaker": "fortuna", "side": "left", "text":"He was planning to use the souls of the people he kidnapped, and absorb their talents and abilities to become all-powerful!  We have to stop him!" },
+		{ "speaker": "gerrard", "side": "right", "text":"But how will we find their lair?" },
+		{ "speaker": "fortuna", "side": "left", "text":"I managed to steal a map as I got away.  This should lead us right to their hideout!" },
+		{ "speaker": "adelard", "side": "right", "text":"Well then, we haven't a moment to lose!" },
+		{ "speaker" : "", "text":"Meanwhile...", "background":"cutscene_background_2"},	
+		{ "speaker" : "", "text":"I sense that my brethren have fallen.  Arvess?"},
+		{ "speaker" : "", "text":"Yes?"},
+		{ "speaker" : "", "text":"We will soon have a group of guests arrive on our doorstep.  Can you ensure they are properly welcomed?"},
+		{ "speaker" : "", "text":"It shall be done."},
+		{ "speaker" : "", "text":"Good..."}
 	]
 }

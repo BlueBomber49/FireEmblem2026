@@ -172,7 +172,8 @@ func _show_stats(index: int) -> void:
 ## Unusable items can be highlighted to read their stats, but not picked.
 func _on_row_pressed(index: int) -> void:
 	var item := _items[index]
-	if not item.usable:
+	# Staves are used from the unit menu's Staff command, so their row only shows stats.
+	if not item.usable or item.is_staff:
 		return
 	_chosen_index = index
 	# Keep the row lit while focus is in the submenu.

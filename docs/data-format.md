@@ -45,13 +45,28 @@ Strength and Magic are separate: physical units use `strength`, magic users use 
 | `min_range`, `max_range` | Distance in tiles it can attack at: 1–1 melee, 2–2 bows, 1–2 javelins and tomes |
 | `effective_against` | Optional. Class tags it deals ×2 might against, e.g. `["flier"]` for bows |
 
+### Staves
+
+Staves live in `resources/weapons/` too (weapons and items share one id space), with `"type": "staff"`. They are a separate kind of item (`StaffData`): they never attack, counter or count as equipped, always hit, and never run out. A class can use them when `staff` is in its `weapon_types`. Only player units use them.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | |
+| `type` | Always `staff` |
+| `heal` | Base HP restored; the heal is `heal` + the user's Magic, capped at the target's missing HP (FE7: Heal 10, Mend 20) |
+| `min_range`, `max_range` | Distance in tiles it reaches |
+| `experience` | Fixed EXP per use (FE7: Heal 11, Mend 12) |
+
 ## Consumables: `resources/consumables/<id>.json`
 
 | Field | Meaning |
 |---|---|
 | `id`, `name` | |
 | `max_uses` | Uses when new |
-| `heal` | HP restored per use, or `"full"` |
+| `heal` | Optional. HP restored per use, or `"full"` |
+| `stat_boosts` | Optional. Permanent stat increases per use, e.g. `{"strength": 2}`; clamped to class caps |
+
+Each use applies every effect. A consumable needs `heal`, `stat_boosts`, or both. It can be used only when one of its effects would do something: the unit is hurt, or a boosted stat is below its cap.
 
 ## Characters: `resources/characters/<id>.json`
 
@@ -104,7 +119,9 @@ or a **generic unit** defined right there:
 - `"event"` (optional, enemies only) is the id of the event that brings it onto the map (a reinforcement; see **Events**). Without it, the unit is there from the start.
 - `"quotes"` (optional, enemies only) are battle quotes: `[{ "dialogue": "boss_vs_adelard", "with": "adelard" }, { "dialogue": "boss_taunt" }]`. Before this enemy's first fight with a player unit (whoever attacks), its quote `"with"` that character plays, else its quote with no `"with"` (anyone). Each unit plays a given dialogue at most once per attempt (a retry resets them), and if the quote that fits has already played, nothing plays: it doesn't fall back to the anyone quote. The dialogue file can have both sides speaking. Allies never trigger quotes.
 - `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out.
-- A generic unit's `stats` are optional **overrides**: any stat left out uses the class's base stat.
+- `"drops"` (optional) lists items the unit may leave the player unit that kills it: `[{"item": "vulnerary", "chance": 25}]`, `chance` a percent (0–100). Each entry is rolled on its own, so one kill can give several. A drop is lost when the killer's inventory is full. Unknown item ids are warned about ("Drops:") when the level loads. Not editable in the map editor yet, but kept when the editor saves.
+- A generic unit is **auto-levelled**: it starts with its class's base stats plus the average gain from `level - 1` level-ups at the class's growth rates (movement and constitution never grow; caps still apply). The same placement always builds the same stats.
+- A generic unit's `stats` are optional **overrides**, used as written (not levelled further): any stat left out uses the auto-levelled value.
 - `sprite_sheet` (optional) is a full sprite path. Without it the unit uses its character's or class's sprite in its faction's colour. The map editor fills it in.
 - A unit whose character or class id doesn't exist is kept in the file but skipped in play; the map editor lists it in its status line.
 

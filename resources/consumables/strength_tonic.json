@@ -1,0 +1,6 @@
+{
+	"id": "strength_tonic",
+	"name": "Strength Tonic",
+	"max_uses": 1,
+	"stat_boosts": {"strength": 1}
+}

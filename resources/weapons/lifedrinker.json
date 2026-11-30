@@ -1,0 +1,13 @@
+{
+	"id": "lifedrinker",
+	"name": "Lifedrinker",
+	"type": "sword",
+	"might": 6,
+	"hit": 90,
+	"crit": 4,
+	"weight": 4,
+	"min_range": 1,
+	"max_range": 1,
+	"heal_amount": 4, 
+	"heal_radius": 0
+}

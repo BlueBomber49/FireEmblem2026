@@ -7,7 +7,10 @@
 		{ "speaker": "leora", "side": "back_right", "text":"We're glad you're safe, Rowland.  We were worried." },
 		{ "speaker": "rowland", "side": "left", "text":"You know, I was on the verge of breaking out, but I appreciate the help anyway." },
 		{ "speaker": "gerrard", "side": "right", "text":"But where is Fortuna?" },
-		{ "speaker": "adelard", "side": "left", "text":"I heard their leader talk about some bandits who escaped out the back." },
-		
+		{ "speaker": "adelard", "side": "left", "text":"I heard their leader talk about some bandits who escaped out the back with 'the other prisoner'." },
+		{ "speaker": "gerrard", "side": "right", "text":"They must be talking about her.  She has unusual magical talents, both the ability to wield healing staves and to use traditional mage's tomes" },
+		{ "speaker": "rowland", "side": "left", "text":"While I was being held captive by them, I overheard them talking about some sort of soul extraction plan.  It sounds like they're trying to create some sort of ultimate soldier, with many different skills." },
+		{ "speaker": "gerrard", "side": "right", "text":"We have to stop them!" },
+		{ "speaker": "adelard", "side": "left", "text":"We can't stop now, we need to bring these bandits to justice.  Come on!" },
 	]
 }

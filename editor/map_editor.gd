@@ -932,15 +932,20 @@ func _apply_inspector(respawn := false) -> void:
 			ref.stat_overrides = {}
 			appearance_changed = true
 		ref.name = unit_name_edit.text
+		# A new level changes the auto-levelled stats. The spins still show the old
+		# level's, so don't read overrides from them this time; refill them instead.
+		var level_changed := int(level_spin.value) != ref.level
 		ref.level = int(level_spin.value)
+		if level_changed:
+			respawn = true
 		# Only an edit to the items field changes the items.
 		if items_edit.text != _shown_items_text:
 			ref.items = _known_items(items_edit.text.split(",", false))
 			_shown_items_text = items_edit.text
-		if override_check.button_pressed:
-			ref.stat_overrides = _overrides_from_spins(GameData.get_class_data(StringName(ref.class_id)))
-		else:
+		if not override_check.button_pressed:
 			ref.stat_overrides = {}
+		elif not level_changed:
+			ref.stat_overrides = _overrides_from_spins(GameData.get_class_data(StringName(ref.class_id)), ref.level)
 	if appearance_changed:
 		ref.sprite_sheet = UnitReference.sprite_for(ref.default_sprite_template(), ref.faction)
 		respawn = true
@@ -993,15 +998,17 @@ func _on_override_toggled(pressed: bool) -> void:
 
 ## Stat spins that differ from `klass`'s base stats, as overrides. Movement never
 ## overrides: it always comes from the class.
-func _overrides_from_spins(klass: ClassData) -> Dictionary:
+func _overrides_from_spins(klass: ClassData, level: int) -> Dictionary:
 	var overrides := {}
 	if klass == null:
 		return overrides
+	# Compared with the stats the level already gives, so only real edits are saved.
+	var baseline := klass.stats_at_level(level)
 	for key in stat_spins:
 		if key == &"movement":
 			continue
 		var value := int(stat_spins[key].value)
-		if value != int(klass.base_stats.get(key)):
+		if value != int(baseline.get(key)):
 			overrides[String(key)] = value
 	return overrides
 

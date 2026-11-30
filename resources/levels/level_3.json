@@ -1,73 +1,9 @@
 {
-	"events": {
-		"wave_1": {
-			"actions": [
-				{
-					"type": "spawn"
-				}
-			],
-			"name": "Fortuna's arrival",
-			"trigger": {
-				"phase": "player",
-				"turn": 3.0,
-				"type": "turn_start"
-			}
-		},
-		"wave_2": {
-			"actions": [
-				{
-					"type": "spawn"
-				}
-			],
-			"name": "Sea",
-			"trigger": {
-				"phase": "enemy",
-				"turn": 4.0,
-				"type": "turn_start"
-			}
-		},
-		"wave_3": {
-			"actions": [
-				{
-					"type": "spawn"
-				}
-			],
-			"name": "Bandit Lord's arrival",
-			"trigger": {
-				"phase": "enemy",
-				"turn": 5.0,
-				"type": "turn_start"
-			}
-		}
-	},
+	"version": 1,
 	"map_data": {
-		"chests": [],
-		"doors": [],
-		"forts": [
-			{
-				"cell": [
-					7,
-					2
-				],
-				"variant": 1
-			},
-			{
-				"cell": [
-					14,
-					5
-				],
-				"variant": 1
-			},
-			{
-				"cell": [
-					19,
-					2
-				],
-				"variant": 1
-			}
-		],
 		"layers": {
 			"dirt": {
+				"z": 3,
 				"terrain": "dirt",
 				"verts": [
 					[
@@ -406,10 +342,10 @@
 						30,
 						1
 					]
-				],
-				"z": 3
+				]
 			},
 			"grass": {
+				"z": 2,
 				"terrain": "grass",
 				"verts": [
 					[
@@ -2932,10 +2868,10 @@
 						3,
 						8
 					]
-				],
-				"z": 2
+				]
 			},
 			"sand": {
+				"z": 1,
 				"terrain": "sand",
 				"verts": [
 					[
@@ -5230,10 +5166,10 @@
 						16,
 						15
 					]
-				],
-				"z": 1
+				]
 			},
 			"trees": {
+				"z": 4,
 				"terrain": "trees",
 				"verts": [
 					[
@@ -5468,10 +5404,10 @@
 						23,
 						13
 					]
-				],
-				"z": 4
+				]
 			},
 			"water": {
+				"z": 0,
 				"terrain": "water",
 				"verts": [
 					[
@@ -7454,324 +7390,6 @@
 						-1,
 						-2
 					]
-				],
-				"z": 0
-			}
-		},
-		"structures": {
-
-		},
-		"units": {
-			"adelard": {
-				"character": "adelard",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
-				"start_cell": [
-					12,
-					4
-				]
-			},
-			"archer_1": {
-				"class": "archer",
-				"event": "wave_2",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_bow"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
-				"start_cell": [
-					0,
-					4
-				]
-			},
-			"bandit_lord_2": {
-				"character": "bandit_lord_2",
-				"commander": true,
-				"event": "wave_3",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					26,
-					13
-				]
-			},
-			"fighter_1": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					4,
-					9
-				]
-			},
-			"fighter_2": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					10,
-					13
-				]
-			},
-			"fighter_3": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					13,
-					13
-				]
-			},
-			"fighter_4": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					7,
-					-3
-				]
-			},
-			"fighter_5": {
-				"class": "fighter",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_axe"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					18,
-					-3
-				]
-			},
-			"fortuna": {
-				"character": "fortuna",
-				"event": "wave_1",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Blue1.png",
-				"start_cell": [
-					23,
-					1
-				]
-			},
-			"gerrard": {
-				"character": "gerrard",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Blue.png",
-				"start_cell": [
-					15,
-					6
-				]
-			},
-			"leora": {
-				"character": "leora",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Blue1.png",
-				"start_cell": [
-					14,
-					3
-				]
-			},
-			"mage_1": {
-				"class": "mage",
-				"event": "wave_3",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"fire"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
-				"start_cell": [
-					28,
-					13
-				]
-			},
-			"mercenary_1": {
-				"class": "mercenary",
-				"event": "wave_1",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
-				"start_cell": [
-					27,
-					-1
-				]
-			},
-			"nomad_1": {
-				"class": "nomad",
-				"event": "wave_1",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_bow"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Red1.png",
-				"start_cell": [
-					28,
-					0
-				]
-			},
-			"rowland": {
-				"character": "rowland",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "player",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Blue1.png",
-				"start_cell": [
-					11,
-					6
-				]
-			},
-			"soldier_1": {
-				"class": "soldier",
-				"event": "wave_3",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 1,
-				"name": "Soldier",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
-				"start_cell": [
-					27,
-					15
-				]
-			},
-			"soldier_2": {
-				"class": "cavalier",
-				"event": "wave_1",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_lance"
-				],
-				"level": 1,
-				"name": "Soldier",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
-				"start_cell": [
-					27,
-					1
-				]
-			},
-			"thief_1": {
-				"class": "thief",
-				"event": "wave_2",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
-				"start_cell": [
-					-2,
-					5
-				]
-			},
-			"thief_2": {
-				"class": "thief",
-				"event": "wave_2",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
-				"items": [
-					"iron_sword"
-				],
-				"level": 1,
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
-				"start_cell": [
-					2,
-					2
 				]
 			}
 		},
@@ -7900,15 +7518,439 @@
 				14,
 				8
 			]
-		]
+		],
+		"doors": [],
+		"forts": [
+			{
+				"cell": [
+					7,
+					2
+				],
+				"variant": 1
+			},
+			{
+				"cell": [
+					14,
+					5
+				],
+				"variant": 1
+			},
+			{
+				"cell": [
+					19,
+					2
+				],
+				"variant": 1
+			}
+		],
+		"chests": [
+			{
+				"cell": [
+					10,
+					7
+				],
+				"item": "wind_axe"
+			}
+		],
+		"structures": {
+
+		},
+		"units": {
+			"adelard": {
+				"character": "adelard",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
+				"start_cell": [
+					12,
+					4
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"archer_1": {
+				"class": "archer",
+				"name": "Archer",
+				"level": 2,
+				"items": [
+					"iron_bow"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
+				"start_cell": [
+					1,
+					4
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_2"
+			},
+			"bandit_lord_2": {
+				"character": "bandit_lord_2",
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					27,
+					14
+				],
+				"facing": [
+					0,
+					1
+				],
+				"commander": true,
+				"event": "wave_3"
+			},
+			"cavalier_1": {
+				"class": "cavalier",
+				"name": "Cavalier",
+				"level": 1,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
+				"start_cell": [
+					5,
+					-3
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"fighter_1": {
+				"class": "fighter",
+				"level": 1,
+				"items": [
+					"iron_axe"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					5,
+					9
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"fighter_5": {
+				"class": "fighter",
+				"level": 1,
+				"items": [
+					"iron_axe"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
+				"start_cell": [
+					25,
+					-2
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"fortuna": {
+				"character": "fortuna",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Blue1.png",
+				"start_cell": [
+					23,
+					2
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_1"
+			},
+			"gerrard": {
+				"character": "gerrard",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Blue.png",
+				"start_cell": [
+					15,
+					6
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"leora": {
+				"character": "leora",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Blue1.png",
+				"start_cell": [
+					14,
+					3
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"mage_1": {
+				"class": "mage",
+				"name": "Mage",
+				"level": 2,
+				"items": [
+					"fire"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					27,
+					12
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_3"
+			},
+			"mage_2": {
+				"class": "mage",
+				"name": "Mage",
+				"level": 1,
+				"items": [
+					"thunder"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					24,
+					6
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"mage_3": {
+				"class": "mage",
+				"name": "Mage",
+				"level": 2,
+				"items": [
+					"fire"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					13,
+					13
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"mercenary_1": {
+				"class": "mercenary",
+				"level": 1,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Red1.png",
+				"start_cell": [
+					27,
+					-1
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_1"
+			},
+			"nomad_1": {
+				"class": "nomad",
+				"level": 1,
+				"items": [
+					"iron_bow"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/MountedArcher/MountedArcher_Red1.png",
+				"start_cell": [
+					28,
+					0
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_1"
+			},
+			"rowland": {
+				"character": "rowland",
+				"faction": "player",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Blue1.png",
+				"start_cell": [
+					11,
+					6
+				],
+				"facing": [
+					0,
+					1
+				]
+			},
+			"soldier_1": {
+				"class": "soldier",
+				"name": "Soldier",
+				"level": 1,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
+				"start_cell": [
+					25,
+					14
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_3"
+			},
+			"soldier_2": {
+				"class": "cavalier",
+				"name": "Soldier",
+				"level": 1,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
+				"start_cell": [
+					27,
+					1
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_1"
+			},
+			"thief_1": {
+				"class": "thief",
+				"name": "Thief",
+				"level": 2,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
+				"start_cell": [
+					-1,
+					5
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_2"
+			},
+			"thief_2": {
+				"class": "thief",
+				"name": "Thief",
+				"level": 2,
+				"items": [
+					"iron_sword"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
+				"start_cell": [
+					3,
+					2
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_2"
+			},
+			"cavalier_2": {
+				"class": "cavalier",
+				"name": "Cavalier",
+				"level": 1,
+				"items": [
+					"javelin"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceCavalier/LanceCavalier_ShortHair_Red1.png",
+				"start_cell": [
+					25,
+					12
+				],
+				"facing": [
+					0,
+					1
+				],
+				"event": "wave_3"
+			}
+		}
+	},
+	"events": {
+		"wave_1": {
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"type": "dialogue",
+					"dialogue": "level_3_dialogue_1"
+				}
+			],
+			"name": "Fortuna's arrival",
+			"trigger": {
+				"phase": "player",
+				"turn": 3.0,
+				"type": "turn_start"
+			}
+		},
+		"wave_2": {
+			"actions": [
+				{
+					"type": "spawn"
+				}
+			],
+			"name": "Sea",
+			"trigger": {
+				"phase": "enemy",
+				"turn": 4.0,
+				"type": "turn_start"
+			}
+		},
+		"wave_3": {
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"type": "dialogue",
+					"dialogue": "level_3_dialogue_2"
+				}
+			],
+			"name": "Bandit Lord's arrival",
+			"trigger": {
+				"phase": "enemy",
+				"turn": 5.0,
+				"type": "turn_start"
+			}
+		}
 	},
 	"objective": {
-		"lose": [],
 		"win": [
 			{
 				"type": "defeat_commander"
 			}
-		]
-	},
-	"version": 1
+		],
+		"lose": []
+	}
 }
