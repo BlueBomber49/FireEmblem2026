@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbn2q3rh26llx"
-valid=false
+uid="uid://p8x5tsaqrxhl"
+path="res://.godot/imported/cutscene_background_3.png-6671e62be07c9701c7d91d14ccb2c962.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/cutscenes/cutscene_background_3.png"
+dest_files=["res://.godot/imported/cutscene_background_3.png-6671e62be07c9701c7d91d14ccb2c962.ctex"]
 
 [params]
 
