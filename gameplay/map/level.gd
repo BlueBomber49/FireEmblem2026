@@ -164,11 +164,11 @@ func _paint_layer(tile_layer: TileMapLayer, layer: MapLayer, terrain: TerrainTyp
 			var cell_rng := RandomNumberGenerator.new()
 			cell_rng.seed = hash("%s:%s:%d:%d" % [layer.name, terrain.id, cell.x, cell.y])
 			var roll := cell_rng.randi_range(0, 99)
-			if roll < 35:
+			if roll < 42:
 				atlas_coords = Vector2i(1, 1)
-			elif roll < 70:
+			elif roll < 84:
 				atlas_coords = Vector2i(5, 0)
-			elif roll < 85:
+			elif roll < 91:
 				atlas_coords = Vector2i(5, 1)
 			else:
 				atlas_coords = Vector2i(5, 2)
