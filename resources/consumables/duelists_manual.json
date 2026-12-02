@@ -1,0 +1,6 @@
+{
+	"id": "duelists_manual",
+	"name": "Duelist's Manual",
+	"max_uses": 1,
+	"stat_boosts": {"skill": 1}
+}

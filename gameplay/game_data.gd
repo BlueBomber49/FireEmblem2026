@@ -180,6 +180,9 @@ static func _build(dir: String, r: _Reader) -> Resource:
 		"classes":
 			return _build_class(r)
 		"weapons":
+			# Staves share the folder (and the id space) with weapons; "type" decides.
+			if r.data.get("type") == Enums.weapon_type_name(Enums.WeaponType.STAFF):
+				return _build_staff(r)
 			return _build_weapon(r)
 		"consumables":
 			return _build_consumable(r)
@@ -221,7 +224,7 @@ static func _build_class(r: _Reader) -> ClassData:
 
 static func _build_weapon(r: _Reader) -> WeaponData:
 	r.allow_keys(["id", "name", "type", "might", "hit", "crit", "weight", "min_range", "max_range",
-			"effective_against"])
+			"effective_against",  "heal_amount", "heal_radius"])
 	var w := WeaponData.new()
 	w.id = StringName(r.string("id"))
 	w.display_name = r.string("name")
@@ -237,6 +240,8 @@ static func _build_weapon(r: _Reader) -> WeaponData:
 	w.weight = r.integer("weight")
 	w.min_range = r.integer("min_range")
 	w.max_range = r.integer("max_range")
+	w.heal_amount = r.integer("heal_amount", false)
+	w.heal_radius = r.integer("heal_radius", false)
 	var effective: Array[StringName] = []
 	for tag in r.string_list("effective_against", false):
 		effective.append(StringName(tag))
@@ -244,17 +249,31 @@ static func _build_weapon(r: _Reader) -> WeaponData:
 	return w
 
 
+static func _build_staff(r: _Reader) -> StaffData:
+	r.allow_keys(["id", "name", "type", "heal", "min_range", "max_range", "experience"])
+	var s := StaffData.new()
+	s.id = StringName(r.string("id"))
+	s.display_name = r.string("name")
+	s.heal = r.integer("heal")
+	s.min_range = r.integer("min_range")
+	s.max_range = r.integer("max_range")
+	s.experience = r.integer("experience")
+	return s
+
+
 static func _build_consumable(r: _Reader) -> ConsumableData:
-	r.allow_keys(["id", "name", "max_uses", "heal"])
+	r.allow_keys(["id", "name", "max_uses", "heal", "stat_boosts"])
 	var c := ConsumableData.new()
 	c.id = StringName(r.string("id"))
 	c.display_name = r.string("name")
 	c.max_uses = r.integer("max_uses")
-	# "heal" is a number of HP, or "full".
+	# "heal" is a number of HP, or "full". Optional; validate() requires heal or stat_boosts.
 	if r.data.get("heal") is String and r.data["heal"] == "full":
 		c.heal_amount = ConsumableData.FULL_HEAL
 	else:
-		c.heal_amount = r.integer("heal")
+		c.heal_amount = r.integer("heal", false)
+	if r.data.has("stat_boosts"):
+		c.stat_boosts = r.stats("stat_boosts", false)
 	return c
 
 

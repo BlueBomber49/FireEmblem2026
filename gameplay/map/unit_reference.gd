@@ -24,7 +24,7 @@ const FACTION_COLORS := {
 }
 ## Keys this class reads; anything else in the JSON is carried through untouched.
 const KNOWN_KEYS := ["character", "class", "name", "level", "items", "stats", "faction",
-	"sprite_sheet", "start_cell", "facing", "commander", "strategy", "team", "event", "quotes", "death_quote"]
+	"sprite_sheet", "start_cell", "facing", "commander", "strategy", "team", "event", "quotes", "death_quote", "drops"]
 ## Enemy AI strategies, as written in level files (EnemyAI.Strategy in play).
 const STRATEGY_AGGRESSIVE := "aggressive"
 const STRATEGY_STATIONARY := "stationary"
@@ -66,6 +66,9 @@ var quotes: Array[Dictionary] = []
 ## A dialogue played when this unit falls, before it fades out. Player and enemy
 ## units; written only when set.
 var death_quote := ""
+## Items this unit may leave its killer: [{"item": "vulnerary", "chance": 25}],
+## chance a percent from 0 to 100. Each entry is rolled on its own.
+var drops: Array[Dictionary] = []
 
 ## A named character's id (resources/characters/<id>.json), or "" for a generic unit.
 var character_id: String
@@ -117,7 +120,7 @@ func build_problem() -> String:
 
 ## The definition a Unit is built from, or null when build_problem() isn't empty.
 ## Characters share their GameData definition; a generic unit gets its own, with
-## the class's base stats plus any overrides. Unknown item ids are skipped with a
+## the class's stats at its level (ClassData.stats_at_level) plus any overrides. Unknown item ids are skipped with a
 ## warning.
 func build_unit_data() -> UnitData:
 	if not build_problem().is_empty():
@@ -130,7 +133,8 @@ func build_unit_data() -> UnitData:
 	data.display_name = name if not name.is_empty() else klass.display_name
 	data.class_data = klass
 	data.level = clampi(level, UnitData.MIN_LEVEL, UnitData.MAX_LEVEL)
-	var base := klass.base_stats.copy()
+	# Overrides are final values, set on top of the auto-levelled stats.
+	var base := klass.stats_at_level(data.level)
 	for field in stat_overrides:
 		base.set(field, stat_overrides[field])
 	data.starting_stats = base
@@ -210,6 +214,7 @@ static func fromJson(p_id: String, d: Dictionary) -> UnitReference:
 	ref.event = str(d.get("event", ""))
 	ref.quotes = _quotes_from_json(p_id, d.get("quotes", []))
 	ref.death_quote = str(d.get("death_quote", ""))
+	ref.drops = _drops_from_json(p_id, d.get("drops", []))
 	for key in d:
 		if not key in KNOWN_KEYS:
 			ref._extra[key] = d[key]
@@ -245,8 +250,35 @@ func toJson() -> Dictionary:
 		d["quotes"] = quotes.duplicate(true)
 	if not death_quote.is_empty():
 		d["death_quote"] = death_quote
+	if not drops.is_empty():
+		d["drops"] = drops.duplicate(true)
 	d.merge(_extra.duplicate(true))
 	return d
+
+
+## Unknown item ids in drops, as warnings for the level loader.
+func drop_problems() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for drop in drops:
+		if GameData.get_item(StringName(drop["item"])) == null:
+			problems.append("unit '%s' drops unknown item '%s'" % [id, drop["item"]])
+	return problems
+
+
+## Reads "drops": each needs an "item" id and a "chance", clamped to 0-100. Bad
+## entries are skipped with a warning.
+static func _drops_from_json(p_id: String, raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not raw is Array:
+		push_warning("Level: unit '%s': drops must be a list; ignoring them." % p_id)
+		return out
+	for drop: Variant in raw:
+		if not drop is Dictionary or str((drop as Dictionary).get("item", "")).is_empty() \
+				or not (drop as Dictionary).has("chance"):
+			push_warning("Level: unit '%s': a drop needs an \"item\" and a \"chance\"; skipping %s." % [p_id, drop])
+			continue
+		out.append({"item": str(drop["item"]), "chance": clampi(JsonUtil.to_int(drop["chance"]), 0, 100)})
+	return out
 
 
 ## Reads "quotes": each needs a "dialogue" id; "with" is optional. Bad entries are

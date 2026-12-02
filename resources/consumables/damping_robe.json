@@ -1,0 +1,6 @@
+{
+	"id": "damping_robe",
+	"name": "Damping Robe",
+	"max_uses": 1,
+	"stat_boosts": {"resistance": 1}
+}

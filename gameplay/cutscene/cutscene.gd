@@ -25,6 +25,7 @@ var _inward_flip: Dictionary = {}
 ## side -> the speaker standing there, so someone who moves leaves their old slot.
 var _occupants: Dictionary = {}
 
+@onready var music: AudioStreamPlayer = $Music
 @onready var _backdrop: TextureRect = %Backdrop
 ## side (one of DialogueData.SIDES) -> the portrait slot drawn there.
 @onready var _slots: Dictionary = {
@@ -96,6 +97,12 @@ func _start() -> void:
 		slot.texture = null
 	var backdrop_path := DialogueData.background_path(dialogue.background)
 	_backdrop.texture = load(backdrop_path) if ResourceLoader.exists(backdrop_path) else null
+	var music_path = DialogueData.music_path(dialogue.music)
+	music.stream = load(music_path) if ResourceLoader.exists(music_path) else null
+	if(dialogue.music == "victorious_cutscene"):
+		music.play(1.8)
+	else:
+		music.play()
 	if dialogue.lines.is_empty():
 		_finish()
 	else:
@@ -110,7 +117,9 @@ func _show_line(index: int) -> void:
 		_place(line, line.side, line.face_outside)
 	for side: StringName in _slots:
 		var lit := not narration and side == line.side
-		(_slots[side] as TextureRect).modulate = Color.WHITE if lit else DIM_TINT
+		var slot := _slots[side] as TextureRect
+		slot.modulate = Color.WHITE if lit else DIM_TINT
+		slot.z_index = 1 if lit else 0
 	# Empty keeps whatever is showing.
 	if line.background == DialogueData.NO_BACKGROUND:
 		_backdrop.texture = null

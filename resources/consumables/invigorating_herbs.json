@@ -1,0 +1,6 @@
+{
+	"id": "invigorating_herbs",
+	"name": "Invigorating Herbs",
+	"max_uses": 2,
+	"stat_boosts": {"hp": 2}
+}

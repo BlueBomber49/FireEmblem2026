@@ -2,8 +2,8 @@ class_name UnitRanges
 extends RefCounted
 ## Where a unit can move this turn and what it could attack after moving, with
 ## any weapon it carries that its class can use (not just the equipped one).
-## Used for the hover ranges and the enemy danger zone. Healing and staff ranges
-## aren't included yet.
+## Used for the hover ranges and the enemy danger zone. Staff reach is kept apart
+## in staff_cells: it's never part of the threat.
 
 ## cell -> true: where the unit can end a move (blue).
 var move_cells: Dictionary = {}
@@ -11,6 +11,9 @@ var move_cells: Dictionary = {}
 var threat_cells: Dictionary = {}
 ## cell -> true: threat_cells outside move_cells (the red fringe around the blue).
 var attack_cells: Dictionary = {}
+## cell -> true: what its staves reach from any move cell, outside move_cells and
+## threat_cells (the green fringe beyond the red).
+var staff_cells: Dictionary = {}
 
 
 ## Builds the ranges for `state` on its current board. Hostile units block its
@@ -33,6 +36,13 @@ static func compute(pathfinding: Pathfinding, state: LevelUnitState, bounds: Rec
 	for cell: Vector2i in ranges.threat_cells:
 		if not ranges.move_cells.has(cell):
 			ranges.attack_cells[cell] = true
+	var staff_offsets := _offsets(staff_distances(state.unit))
+	for cell: Vector2i in ranges.move_cells:
+		for offset in staff_offsets:
+			var target: Vector2i = cell + offset
+			if bounds.has_point(target) and not ranges.move_cells.has(target) \
+					and not ranges.threat_cells.has(target):
+				ranges.staff_cells[target] = true
 	return ranges
 
 
@@ -45,6 +55,18 @@ static func attack_distances(unit: Unit) -> Array[int]:
 		if weapon == null or not unit.class_data().can_wield(weapon):
 			continue
 		for distance in range(weapon.min_range, weapon.max_range + 1):
+			if not distances.has(distance):
+				distances.append(distance)
+	distances.sort()
+	return distances
+
+
+## Every distance `unit`'s usable staves reach, smallest first. Empty without one.
+static func staff_distances(unit: Unit) -> Array[int]:
+	var distances: Array[int] = []
+	for i in unit.usable_staff_indices():
+		var staff := unit.inventory.get_item(i).data as StaffData
+		for distance in range(staff.min_range, staff.max_range + 1):
 			if not distances.has(distance):
 				distances.append(distance)
 	distances.sort()

@@ -1,0 +1,6 @@
+{
+	"id": "lucky_clover",
+	"name": "Lucky Clover",
+	"max_uses": 1,
+	"stat_boosts": {"luck": 1}
+}

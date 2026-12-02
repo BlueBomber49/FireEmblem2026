@@ -48,7 +48,8 @@ func test_every_file_is_loaded_under_its_file_name() -> void:
 	for id in _json_files("res://resources/classes"):
 		assert_not_null(GameData.get_class_data(StringName(id)), "class " + id)
 	for id in _json_files("res://resources/weapons"):
-		assert_true(GameData.get_item(StringName(id)) is WeaponData, "weapon " + id)
+		var item := GameData.get_item(StringName(id))
+		assert_true(item is WeaponData or item is StaffData, "weapon or staff " + id)
 	for id in _json_files("res://resources/consumables"):
 		assert_true(GameData.get_item(StringName(id)) is ConsumableData, "consumable " + id)
 	for id in _json_files("res://resources/terrain_data"):
@@ -190,6 +191,17 @@ func test_fire_is_anima_magic() -> void:
 	assert_true(w.is_magic())
 
 
+func test_staves_load_from_the_weapons_folder() -> void:
+	var heal := GameData.get_item(&"heal") as StaffData
+	assert_not_null(heal, "type staff builds a StaffData")
+	assert_false(GameData.get_item(&"heal") is WeaponData, "a staff isn't a weapon")
+	assert_eq(heal.heal, 10)
+	assert_eq(heal.max_range, 1)
+	assert_eq(heal.experience, 11)
+	assert_true(GameData.get_class_data(&"mage").can_use_staff(heal))
+	assert_false(GameData.get_class_data(&"fighter").can_use_staff(heal))
+
+
 func test_consumables() -> void:
 	var v := GameData.get_item(&"vulnerary") as ConsumableData
 	assert_eq(v.max_uses, 3)
@@ -226,7 +238,8 @@ func test_game_tiles_map_to_fe7_terrain() -> void:
 	assert_eq(GameData.terrain_for_tile("trees").id, &"forest")
 	assert_eq(GameData.terrain_for_tile("water").id, &"sea")
 	assert_eq(GameData.terrain_for_tile(MapData.WALL_TILE).id, &"wall")
-	assert_eq(GameData.terrain_for_tile(MapData.DOOR_TILE).id, &"gate")
+	assert_eq(GameData.terrain_for_tile(MapData.DOOR_TILE).id, &"door")
+	assert_eq(GameData.terrain_for_tile(MapData.FORT_TILE).id, &"fort")
 
 
 func test_empty_tile_has_no_terrain() -> void:

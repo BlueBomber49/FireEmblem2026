@@ -45,13 +45,28 @@ Strength and Magic are separate: physical units use `strength`, magic users use 
 | `min_range`, `max_range` | Distance in tiles it can attack at: 1–1 melee, 2–2 bows, 1–2 javelins and tomes |
 | `effective_against` | Optional. Class tags it deals ×2 might against, e.g. `["flier"]` for bows |
 
+### Staves
+
+Staves live in `resources/weapons/` too (weapons and items share one id space), with `"type": "staff"`. They are a separate kind of item (`StaffData`): they never attack, counter or count as equipped, always hit, and never run out. A class can use them when `staff` is in its `weapon_types`. Only player units use them.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | |
+| `type` | Always `staff` |
+| `heal` | Base HP restored; the heal is `heal` + the user's Magic, capped at the target's missing HP (FE7: Heal 10, Mend 20) |
+| `min_range`, `max_range` | Distance in tiles it reaches |
+| `experience` | Fixed EXP per use (FE7: Heal 11, Mend 12) |
+
 ## Consumables: `resources/consumables/<id>.json`
 
 | Field | Meaning |
 |---|---|
 | `id`, `name` | |
 | `max_uses` | Uses when new |
-| `heal` | HP restored per use, or `"full"` |
+| `heal` | Optional. HP restored per use, or `"full"` |
+| `stat_boosts` | Optional. Permanent stat increases per use, e.g. `{"strength": 2}`; clamped to class caps |
+
+Each use applies every effect. A consumable needs `heal`, `stat_boosts`, or both. It can be used only when one of its effects would do something: the unit is hurt, or a boosted stat is below its cap.
 
 ## Characters: `resources/characters/<id>.json`
 
@@ -104,22 +119,42 @@ or a **generic unit** defined right there:
 - `"event"` (optional, enemies only) is the id of the event that brings it onto the map (a reinforcement; see **Events**). Without it, the unit is there from the start.
 - `"quotes"` (optional, enemies only) are battle quotes: `[{ "dialogue": "boss_vs_adelard", "with": "adelard" }, { "dialogue": "boss_taunt" }]`. Before this enemy's first fight with a player unit (whoever attacks), its quote `"with"` that character plays, else its quote with no `"with"` (anyone). Each unit plays a given dialogue at most once per attempt (a retry resets them), and if the quote that fits has already played, nothing plays: it doesn't fall back to the anyone quote. The dialogue file can have both sides speaking. Allies never trigger quotes.
 - `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out.
-- A generic unit's `stats` are optional **overrides**: any stat left out uses the class's base stat.
+- `"drops"` (optional) lists items the unit may leave the player unit that kills it: `[{"item": "vulnerary", "chance": 25}]`, `chance` a percent (0–100). Each entry is rolled on its own, so one kill can give several. A drop is lost when the killer's inventory is full. Unknown item ids are warned about ("Drops:") when the level loads. Not editable in the map editor yet, but kept when the editor saves.
+- A generic unit is **auto-levelled**: it starts with its class's base stats plus the average gain from `level - 1` level-ups at the class's growth rates (movement and constitution never grow; caps still apply). The same placement always builds the same stats.
+- A generic unit's `stats` are optional **overrides**, used as written (not levelled further): any stat left out uses the auto-levelled value.
 - `sprite_sheet` (optional) is a full sprite path. Without it the unit uses its character's or class's sprite in its faction's colour. The map editor fills it in.
 - A unit whose character or class id doesn't exist is kept in the file but skipped in play; the map editor lists it in its status line.
 
-### Walls and doors
+### Walls, doors and forts
 
-Under `map_data`, `walls` and `doors` are lists of cells. Both are optional.
+Under `map_data`, `walls` and `doors` are lists of cells and `forts` is a list of `{cell, variant}`. All are optional.
 
 ```json
 "walls": [[3, 2], [5, 2]],
-"doors": [[4, 2]]
+"doors": [[4, 2]],
+"forts": [{ "cell": [8, 6], "variant": 0 }]
 ```
 
-- A wall cell always plays as the Wall terrain rules and a door cell as Gate, whatever terrain is painted under them. They work on cells with no terrain too. Their tile ids in the terrain rules' `tiles` lists are `wall` and `door`.
-- Tiles are picked automatically from `assets/tilesets/wall_tileset.png` by the neighbouring cells: a wall with wall below it draws its flat top, otherwise its brick front face, and the walls to its left and right pick the end or middle piece. Doors count as wall for their neighbours.
-- A cell holds a wall or a door, not both. If a hand-edited file lists a cell in both, it's a door.
+- A wall cell always plays as the Wall terrain rules, a closed door as Door, and a fort as Fort, whatever terrain is painted under them. They work on cells with no terrain too. Their tile ids in the terrain rules' `tiles` lists are `wall`, `door` and `fort`.
+- A closed door blocks everyone but fliers. A player unit next to one (not diagonally) gets **Open** in its unit menu, which opens every closed door next to it and ends its action. An open door plays as whatever terrain is painted under it, so paint floor under doors: with nothing under it, an open door is impassable. Opened doors are saved with play state (`opened_doors` at the top level of a save), never in an authored level.
+- A fort heals each unit standing on it by its `heal_percent` (20%) of max HP at the start of that unit's side's phase, and gives its defense and avoid in combat.
+- Wall tiles are picked automatically from `assets/tilesets/wall_tileset.png` by the neighbouring cells: a wall with wall below it draws its flat top, otherwise its brick front face, and the walls to its left and right pick the end or middle piece. Doors count as wall for their neighbours, open or closed.
+- Door tiles come from `assets/tilesets/door_tilesest.png`. A door with wall (or door) above or below it and none beside it is vertical; anything else is horizontal. An open horizontal door draws its open tile; an open vertical door draws nothing.
+- Fort tiles come from `assets/tilesets/fort_tileset.png`; `variant` picks the look (0 or 1).
+- A cell holds one of a wall, a door, a fort or a chest (chests are below). If a hand-edited file lists a cell in more than one of wall, door and fort, it plays as the fort, else the door.
+
+### Chests
+
+Under `map_data`, `chests` is an optional list of chests, each a cell and the id of the weapon or consumable inside:
+
+```json
+"chests": [{"cell": [6, 3], "item": "vulnerary"}]
+```
+
+- A chest stands on the terrain painted under it and doesn't change its rules, so put it on walkable ground.
+- Any player unit standing on a closed chest can choose **Chest** in its unit menu, as long as its inventory isn't full. The item goes into its inventory with full uses, the chest shows open (`assets/tilesets/chest_tileset.png`: closed, then open), and the unit's action ends.
+- An unknown item id is reported as a warning when the level loads.
+- In the map editor's Walls mode, pick **Chest** and its **Contents**, then left-click to place (painting over a chest changes what it holds) and right-click to erase. Hover a chest to see its contents in the status line. A cell holds one wall, door, chest or fort.
 
 ### Objective
 
@@ -153,7 +188,7 @@ Optional `objective` at the top level of the level file: how the level is won or
 - An unknown type, a condition in the wrong list (e.g. `seize` under `lose`), or missing settings are warned about ("Objective:") and dropped. Problems that need the level's units (no commander marked for `defeat_commander`, a `seize` with no cells, a `units_fall` id that isn't in the level, more than one commander, a commander that isn't an enemy) are warned about when the level loads, and **the map editor won't save** until they're fixed. A missing commander or unit never counts as defeated.
 - **Adding a condition type** (code): a `Condition` subclass in `gameplay/map/objective.gd` plus one `CONDITION_TYPES` entry (its class, editor title, allowed lists and settings). The map editor builds its fields from the settings.
 
-The map editor edits all of it in **Objective** mode: add or remove conditions in each list, set turns, pick units, name a seize point, and choose seize or escape cells on the map (click any number, then Confirm) (seize cells show in green and escape cells in gold, as in play). Mark the enemy commander with the **Enemy commander** checkbox in Units mode, and set an enemy's **AI** (strategy and team) there too. In Units mode, pick a character (or None plus a class, level, items and optionally "Override class stats") and click a cell. In Walls mode, pick Wall or Door, then left-drag to paint and right-drag to erase.
+The map editor edits all of it in **Objective** mode: add or remove conditions in each list, set turns, pick units, name a seize point, and choose seize or escape cells on the map (click any number, then Confirm) (seize cells show in green and escape cells in gold, as in play). Mark the enemy commander with the **Enemy commander** checkbox in Units mode, and set an enemy's **AI** (strategy and team) there too. In Units mode, pick a character (or None plus a class, level, items and optionally "Override class stats") and click a cell. In Walls mode, pick Wall, Door, Chest (and its contents) or a Fort look, then left-drag to paint and right-drag to erase.
 
 ### Events
 

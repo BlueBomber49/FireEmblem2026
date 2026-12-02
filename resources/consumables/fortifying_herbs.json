@@ -1,0 +1,6 @@
+{
+	"id": "fortifying_herbs",
+	"name": "Fortifying Herbs",
+	"max_uses": 1,
+	"stat_boosts": {"defense": 1}
+}

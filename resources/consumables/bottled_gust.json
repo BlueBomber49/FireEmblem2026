@@ -1,0 +1,6 @@
+{
+	"id": "bottled_gust",
+	"name": "Bottled Gust",
+	"max_uses": 1,
+	"stat_boosts": {"speed": 1}
+}

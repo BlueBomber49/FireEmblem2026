@@ -1,6 +1,6 @@
 class_name MapEditor
 extends Node2D
-## Paints terrain vertices onto a Level's layers, paints walls and doors, places
+## Paints terrain vertices onto a Level's layers, paints walls, doors, chests and forts, places
 ## units, and saves the result as a level JSON. Run this scene directly (not the main scene).
 ##
 ## Terrain mode: left mouse paints, right mouse erases.
@@ -8,17 +8,22 @@ extends Node2D
 ## Objective mode: edit the win and loss conditions row by row; seize cells and
 ## the commander are set with Choose, a map click, then Confirm. Problems block
 ## saving.
-## Walls mode: left mouse paints the picked piece (wall or door), right mouse erases.
-## All: middle-drag / arrows pan, wheel zooms, Ctrl+Z / Ctrl+Shift+Z undo / redo.
+## Walls mode: left mouse paints the picked piece (wall, door, a chest holding the
+## picked item, or a fort look), right mouse erases.
+## All: middle-drag / arrows / two-finger drag pan, wheel / pinch zooms, Ctrl+Z / Ctrl+Shift+Z undo / redo.
 
 enum Mode { TERRAIN, UNITS, OBJECTIVE, EVENTS, WALLS }
 ## Enemy AI strategies, in the AI dropdown's order.
 const STRATEGIES := UnitReference.STRATEGIES
 enum Brush { PAINT, ERASE }
-## What Walls mode paints, in the order WallPieceOption lists them.
-enum WallPiece { WALL, DOOR }
+## What Walls mode paints, in the order WallPieceOption lists them. FORT is the
+## first fort look; WallPieceOption lists one entry per look from there on, so it
+## stays last.
+enum WallPiece { WALL, DOOR, CHEST, FORT }
 
 const PAN_SPEED := 400.0
+## Screen pixels a two-finger drag pans per unit of PanGesture.delta.
+const TRACKPAD_PAN_SPEED := 10.0
 const MAX_UNDO := 200
 const ZOOM_STEP := 1.25
 const GRID_COLOR := Color(1, 1, 1, 0.12)
@@ -31,19 +36,28 @@ const SEIZE_FILL := Color(0.2, 0.9, 0.3, 0.35)
 const PROBLEM_COLOR := Color(1.0, 0.4, 0.35)
 ## Reinforcements are drawn this faded, so they read as "not here at the start".
 const REINFORCEMENT_ALPHA := 0.45
+## Where the level picker looks (subfolders included) and New creates levels.
+const LEVELS_DIR := "res://resources/levels"
+## The dev levels' test content, kept out of the level picker so it can't be
+## edited by accident. (Their dialogue is in resources/dialogue/dev, which
+## dialogue_ids doesn't look in.)
+const DEV_LEVELS_DIR := LEVELS_DIR + "/dev"
 
 
+## The file Save writes to. It changes only when a load succeeds or New names a level.
 @export_file("*.json") var level_path := "res://resources/levels/simple_level.json"
 
 @onready var level: Level = $Level
 @onready var camera: Camera2D = $Camera
 @onready var overlay: Node2D = $Overlay
-@onready var path_edit: LineEdit = %PathEdit
+@onready var level_option: OptionButton = %LevelOption
 @onready var mode_option: OptionButton = %ModeOption
 @onready var terrain_box: VBoxContainer = %TerrainBox
 @onready var units_box: VBoxContainer = %UnitsBox
 @onready var walls_box: VBoxContainer = %WallsBox
 @onready var wall_piece_option: OptionButton = %WallPieceOption
+@onready var chest_item_row: HBoxContainer = %ChestItemRow
+@onready var chest_item_option: OptionButton = %ChestItemOption
 @onready var objective_box: VBoxContainer = %ObjectiveBox
 @onready var events_box: VBoxContainer = %EventsBox
 @onready var arrives_option: OptionButton = %ArrivesOption
@@ -73,6 +87,7 @@ const REINFORCEMENT_ALPHA := 0.45
 @onready var override_check: CheckBox = %OverrideCheck
 @onready var stats_grid: GridContainer = %StatsGrid
 @onready var status: Label = %Status
+@onready var music: AudioStreamPlayer = $Music
 
 var mode: int = Mode.TERRAIN
 var brush: int = Brush.PAINT
@@ -148,6 +163,17 @@ var _last_change_tag := ""
 ## Snapshot taken when a brush stroke started, committed when it ends.
 var _stroke_before: Dictionary = {}
 
+## Level files, in the order the level picker lists them.
+var level_paths: Array[String] = []
+## The level as last loaded or saved: anything else is unsaved work.
+var _saved_snapshot: Dictionary = {}
+## Asks before unsaved work is thrown away; runs _discard_action on OK.
+var discard_dialog: ConfirmationDialog
+var _discard_action := Callable()
+## Asks New for the level's name.
+var new_level_dialog: ConfirmationDialog
+var new_level_edit: LineEdit
+
 
 func _ready() -> void:
 	# The game stretches its 640x360 view (project.godot); the editor is a tool
@@ -155,22 +181,26 @@ func _ready() -> void:
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	level.create_camera = false
-	path_edit.text = level_path
+	_build_file_dialogs()
 	_fill_terrain_options()
+	for variant in WallTiles.FORT_VARIANTS:
+		wall_piece_option.add_item("Fort %d" % (variant + 1))
 	_fill_unit_options()
+	_fill_chest_item_options()
 	_build_stats_grid()
 	_build_objective_panel()
 	_build_events_panel()
 	overlay.draw.connect(_draw_overlay)
 
-	%LoadButton.pressed.connect(_load)
+	level_option.item_selected.connect(_on_level_picked)
 	%SaveButton.pressed.connect(_save)
-	%NewButton.pressed.connect(_new)
+	%NewButton.pressed.connect(_confirm_discard.bind(_ask_new_level_name))
 	mode_option.item_selected.connect(_set_mode)
 	%AddLayerButton.pressed.connect(_add_layer)
 	%RemoveLayerButton.pressed.connect(_remove_layer)
 	layer_list.item_selected.connect(func(_i: int) -> void: overlay.queue_redraw())
 	brush_option.item_selected.connect(func(i: int) -> void: brush = i)
+	wall_piece_option.item_selected.connect(func(i: int) -> void: chest_item_row.visible = i == WallPiece.CHEST)
 	size_spin.value_changed.connect(func(v: float) -> void: brush_size = int(v))
 
 	class_option.item_selected.connect(func(_i: int) -> void: _apply_inspector(true))
@@ -198,7 +228,7 @@ func _ready() -> void:
 	%RedoButton.pressed.connect(redo)
 
 	_set_mode(Mode.TERRAIN)
-	_load()
+	_open(level_path)
 
 
 func _process(delta: float) -> void:
@@ -241,6 +271,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_preselect_event("")
 		else:
 			_select_unit("")
+		return
+
+	# Trackpads: a pinch is a MagnifyGesture and a two-finger drag is a
+	# PanGesture, not wheel clicks, so the wheel zoom below never sees them.
+	var pinch := event as InputEventMagnifyGesture
+	if pinch != null:
+		_zoom(pinch.factor)
+		return
+	var swipe := event as InputEventPanGesture
+	if swipe != null:
+		camera.position += swipe.delta * TRACKPAD_PAN_SPEED / camera.zoom.x
+		_update_hover()
+		overlay.queue_redraw()
 		return
 
 	var click := event as InputEventMouseButton
@@ -454,23 +497,55 @@ func _wall_click(click: InputEventMouseButton) -> void:
 		_end_stroke()
 
 
-## A cell holds one piece: painting a wall replaces a door and vice versa.
+## A cell holds one piece: painting a wall, door, chest or fort replaces whatever
+## was there. Painting a chest over a chest changes what it holds.
 func _apply_wall_brush(brush_mode: int) -> void:
 	var map_data := level.level_state.map_data
-	var had_wall := map_data.walls.has(hover_cell)
-	var had_door := map_data.doors.has(hover_cell)
-	var want_wall := brush_mode == Brush.PAINT and wall_piece_option.selected == WallPiece.WALL
-	var want_door := brush_mode == Brush.PAINT and wall_piece_option.selected == WallPiece.DOOR
-	if want_wall == had_wall and want_door == had_door:
+	var want := wall_piece_option.selected if brush_mode == Brush.PAINT else -1
+	var want_item := picked_chest_item() if want == WallPiece.CHEST else ""
+	if want == _wall_piece_at(hover_cell) and want_item == map_data.chests.get(hover_cell, ""):
 		return
 	map_data.walls.erase(hover_cell)
 	map_data.doors.erase(hover_cell)
-	if want_wall:
+	map_data.forts.erase(hover_cell)
+	map_data.chests.erase(hover_cell)
+	if want == WallPiece.WALL:
 		map_data.walls.append(hover_cell)
-	elif want_door:
+	elif want == WallPiece.DOOR:
 		map_data.doors.append(hover_cell)
+	elif want == WallPiece.CHEST:
+		map_data.chests[hover_cell] = want_item
+	elif want >= WallPiece.FORT:
+		map_data.forts[hover_cell] = want - WallPiece.FORT
 	level.repaint_walls()
 	overlay.queue_redraw()
+
+
+## The WallPieceOption index of the piece on `cell` (a fort's is FORT plus its
+## look), or -1 when it has none.
+func _wall_piece_at(cell: Vector2i) -> int:
+	var map_data := level.level_state.map_data
+	if map_data.walls.has(cell):
+		return WallPiece.WALL
+	if map_data.doors.has(cell):
+		return WallPiece.DOOR
+	if map_data.chests.has(cell):
+		return WallPiece.CHEST
+	if map_data.forts.has(cell):
+		return WallPiece.FORT + map_data.forts[cell]
+	return -1
+
+
+## The item id the Contents picker shows, for new chests.
+func picked_chest_item() -> String:
+	return chest_item_option.get_item_metadata(chest_item_option.selected)
+
+
+func _fill_chest_item_options() -> void:
+	chest_item_option.clear()
+	for id in GameData.all_item_ids():
+		chest_item_option.add_item(GameData.get_item(id).display_name)
+		chest_item_option.set_item_metadata(chest_item_option.item_count - 1, String(id))
 
 
 # --- Units ------------------------------------------------------------------
@@ -530,7 +605,7 @@ func _place_unit(cell: Vector2i) -> void:
 			ref.items.append(String(weapon.id))
 	ref.sprite_sheet = UnitReference.sprite_for(ref.default_sprite_template(), ref.faction)
 	ref.start_cell = cell
-	if not preselected_event.is_empty() and ref.faction == UnitReference.Faction.ENEMY:
+	if not preselected_event.is_empty():
 		ref.event = preselected_event
 	var before := _snapshot()
 	level.level_state.map_data.units[ref.id] = ref
@@ -692,14 +767,14 @@ func _fill_inspector() -> void:
 	strategy_option.selected = maxi(STRATEGIES.find(ref.strategy), 0) if enemy else 0
 	team_edit.editable = enemy and ref.strategy == UnitReference.STRATEGY_DEFENSIVE
 	team_edit.text = ref.team if enemy else ""
-	# Arrives: at the start, or with an event. Enemies only.
+	# Arrives: at the start, or with an event.
 	arrives_option.clear()
 	arrives_option.add_item("At the start")
 	var ids := level.level_state.events.keys()
 	for event_id: String in ids:
 		arrives_option.add_item(event_title(event_id))
-	arrives_option.disabled = not enemy
-	arrives_option.selected = ids.find(ref.event) + 1 if enemy else 0
+	arrives_option.disabled = not editing
+	arrives_option.selected = ids.find(ref.event) + 1 if editing else 0
 	_fill_quotes(ref if editing else null)
 	deselect_button.disabled = not editing
 	if editing:
@@ -826,7 +901,6 @@ func _apply_inspector(respawn := false) -> void:
 		ref.commander = false  # only an enemy can command
 		ref.strategy = UnitReference.STRATEGY_AGGRESSIVE  # or have an AI
 		ref.team = ""
-		ref.event = ""  # or arrive later
 		ref.quotes = [] as Array[Dictionary]  # or have battle quotes
 	if new_faction == UnitReference.Faction.ALLY:
 		ref.death_quote = ""  # allies have no quotes at all
@@ -858,15 +932,20 @@ func _apply_inspector(respawn := false) -> void:
 			ref.stat_overrides = {}
 			appearance_changed = true
 		ref.name = unit_name_edit.text
+		# A new level changes the auto-levelled stats. The spins still show the old
+		# level's, so don't read overrides from them this time; refill them instead.
+		var level_changed := int(level_spin.value) != ref.level
 		ref.level = int(level_spin.value)
+		if level_changed:
+			respawn = true
 		# Only an edit to the items field changes the items.
 		if items_edit.text != _shown_items_text:
 			ref.items = _known_items(items_edit.text.split(",", false))
 			_shown_items_text = items_edit.text
-		if override_check.button_pressed:
-			ref.stat_overrides = _overrides_from_spins(GameData.get_class_data(StringName(ref.class_id)))
-		else:
+		if not override_check.button_pressed:
 			ref.stat_overrides = {}
+		elif not level_changed:
+			ref.stat_overrides = _overrides_from_spins(GameData.get_class_data(StringName(ref.class_id)), ref.level)
 	if appearance_changed:
 		ref.sprite_sheet = UnitReference.sprite_for(ref.default_sprite_template(), ref.faction)
 		respawn = true
@@ -919,15 +998,17 @@ func _on_override_toggled(pressed: bool) -> void:
 
 ## Stat spins that differ from `klass`'s base stats, as overrides. Movement never
 ## overrides: it always comes from the class.
-func _overrides_from_spins(klass: ClassData) -> Dictionary:
+func _overrides_from_spins(klass: ClassData, level: int) -> Dictionary:
 	var overrides := {}
 	if klass == null:
 		return overrides
+	# Compared with the stats the level already gives, so only real edits are saved.
+	var baseline := klass.stats_at_level(level)
 	for key in stat_spins:
 		if key == &"movement":
 			continue
 		var value := int(stat_spins[key].value)
-		if value != int(klass.base_stats.get(key)):
+		if value != int(baseline.get(key)):
 			overrides[String(key)] = value
 	return overrides
 
@@ -964,12 +1045,96 @@ func _build_stats_grid() -> void:
 # --- Files ------------------------------------------------------------------
 
 
-func _load() -> void:
-	level_path = path_edit.text
-	var loaded := LevelState.load_file(level_path)
-	if loaded == null:
-		status.text = "Could not load %s" % level_path
+# --- Files ------------------------------------------------------------------
+
+
+func _build_file_dialogs() -> void:
+	discard_dialog = ConfirmationDialog.new()
+	discard_dialog.title = "Unsaved changes"
+	discard_dialog.dialog_text = "This level has unsaved changes. Discard them?"
+	discard_dialog.ok_button_text = "Discard"
+	discard_dialog.confirmed.connect(func() -> void: _discard_action.call())
+	# Picking a level moved the picker before asking; put it back.
+	discard_dialog.canceled.connect(_refresh_level_list)
+	$UI.add_child(discard_dialog)
+
+	new_level_dialog = ConfirmationDialog.new()
+	new_level_dialog.title = "New level"
+	new_level_edit = LineEdit.new()
+	new_level_edit.placeholder_text = "level_3 or dev/my_test"
+	new_level_dialog.add_child(new_level_edit)
+	new_level_dialog.register_text_enter(new_level_edit)
+	new_level_dialog.confirmed.connect(func() -> void: new_level(new_level_edit.text))
+	$UI.add_child(new_level_dialog)
+
+
+## Every .json under `dir` and its subfolders, except the dev levels, sorted.
+static func find_levels(dir: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".json"):
+			found.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		if dir.path_join(sub) != DEV_LEVELS_DIR:
+			found.append_array(find_levels(dir.path_join(sub)))
+	found.sort()
+	return found
+
+
+## How the level picker names `path`: relative to LEVELS_DIR, without ".json".
+static func level_label(path: String) -> String:
+	return path.trim_prefix(LEVELS_DIR + "/").trim_suffix(".json")
+
+
+## Refills the level picker and selects level_path, listed as unsaved if it
+## isn't on disk yet (a New level, or a level path set from outside LEVELS_DIR).
+func _refresh_level_list() -> void:
+	level_paths = find_levels(LEVELS_DIR)
+	level_option.clear()
+	for path in level_paths:
+		level_option.add_item(level_label(path))
+	if not level_paths.has(level_path):
+		level_paths.append(level_path)
+		var suffix := "" if FileAccess.file_exists(level_path) else " (unsaved)"
+		level_option.add_item(level_label(level_path) + suffix)
+	level_option.select(level_paths.find(level_path))
+
+
+func _on_level_picked(index: int) -> void:
+	var path := level_paths[index]
+	if path != level_path:
+		_confirm_discard(_open.bind(path))
+
+
+func has_unsaved_changes() -> bool:
+	# No level at all: the first load at startup failed, so there's nothing to lose.
+	return level.level_state != null and _snapshot() != _saved_snapshot
+
+
+## Runs `action` now, or after the user agrees to discard unsaved changes.
+func _confirm_discard(action: Callable) -> void:
+	if not has_unsaved_changes():
+		action.call()
 		return
+	_discard_action = action
+	discard_dialog.popup_centered()
+
+
+func _ask_new_level_name() -> void:
+	new_level_edit.clear()
+	new_level_dialog.popup_centered(Vector2i(320, 0))
+	new_level_edit.grab_focus()
+
+
+## Loads `path` and makes it the file Save writes to. On failure nothing
+## changes: the old level stays, and so does its path.
+func _open(path: String) -> bool:
+	var loaded := LevelState.load_file(path)
+	if loaded == null:
+		status.text = "Could not load %s" % path
+		_refresh_level_list()
+		return false
+	level_path = path
 	# A unit pointing at an event that isn't there starts on the map.
 	for ref: UnitReference in loaded.map_data.units.values():
 		if not ref.event.is_empty() and not loaded.events.has(ref.event):
@@ -985,7 +1150,10 @@ func _load() -> void:
 	_refresh_objective_panel()
 	_refresh_events_panel()
 	_clear_history()
+	_saved_snapshot = _snapshot()
+	_refresh_level_list()
 	status.text = "Loaded %s" % level_path
+	return true
 
 
 func _save() -> void:
@@ -1001,14 +1169,29 @@ func _save() -> void:
 	if not quote_issues.is_empty():
 		status.text = "Can't save until the quotes are fixed: " + " ".join(quote_issues)
 		return
-	level_path = path_edit.text
+	# A New level in a new subfolder (dev/foo) needs the folder first.
+	DirAccess.make_dir_recursive_absolute(level_path.get_base_dir())
 	if level.level_state.save_file(level_path, false) == OK:
+		_saved_snapshot = _snapshot()
+		_refresh_level_list()  # a New level now exists on disk
 		status.text = "Saved %s" % level_path
 	else:
 		status.text = "Could not save %s" % level_path
 
 
-func _new() -> void:
+## Starts an empty level that Save will write to LEVELS_DIR/`level_name`.json.
+## Refuses a bad name or one that's taken; the file is written on the first Save.
+func new_level(level_name: String) -> void:
+	level_name = level_name.strip_edges().trim_suffix(".json")
+	var parts := level_name.split("/")
+	if level_name.is_empty() or Array(parts).any(func(p: String) -> bool: return not p.is_valid_filename() or p == ".."):
+		status.text = "'%s' isn't a usable level name." % level_name
+		return
+	var path := LEVELS_DIR.path_join(level_name + ".json")
+	if FileAccess.file_exists(path):
+		status.text = "%s already exists. Pick it from the level list to edit it." % level_label(path)
+		return
+	level_path = path
 	level.level_state = LevelState.fromJson({})
 	level.rebuild()
 	_refresh_layer_list()
@@ -1018,7 +1201,10 @@ func _new() -> void:
 	_refresh_objective_panel()
 	_refresh_events_panel()
 	_clear_history()
-	status.text = "New empty map. Add a layer to start painting."
+	# Nothing to lose yet: switching away from an untouched New level doesn't ask.
+	_saved_snapshot = _snapshot()
+	_refresh_level_list()
+	status.text = "New level %s. Add a layer to start painting; Save creates the file." % level_label(path)
 
 
 # --- Undo / redo ------------------------------------------------------------
@@ -1115,7 +1301,10 @@ func _update_status() -> void:
 		return
 	if mode == Mode.WALLS:
 		var map_data := level.level_state.map_data
-		status.text = "cell %s   |   %d walls, %d doors" % [hover_cell, map_data.walls.size(), map_data.doors.size()]
+		status.text = "cell %s   |   %d walls, %d doors, %d chests, %d forts" % [hover_cell, map_data.walls.size(), map_data.doors.size(), map_data.chests.size(), map_data.forts.size()]
+		if map_data.chests.has(hover_cell):
+			var item := GameData.get_item(StringName(map_data.chests[hover_cell]))
+			status.text += "   |   chest: " + (item.display_name if item != null else "UNKNOWN '%s'" % map_data.chests[hover_cell])
 		return
 	var layer := selected_layer()
 	var layer_text := "no layer selected" if layer == null else "%s: %d verts" % [layer.name, layer.verts.size()]
@@ -1963,7 +2152,7 @@ func _update_problems() -> void:
 
 # --- Events ------------------------------------------------------------------------
 # Each event is a row: WHEN turn N's enemy or player phase starts, THEN its steps
-# run in order: its enemies arrive (one step, always there) and any number of
+# run in order: its units arrive (one step, always there) and any number of
 # dialogues play over the map. Units join an event here (Choose -> click ->
 # Confirm, or Place new units) or from the Units inspector's Arrives dropdown:
 # the same data.
@@ -1977,7 +2166,7 @@ func _build_events_panel() -> void:
 	events_problems_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	events_problems_label.add_theme_color_override("font_color", PROBLEM_COLOR)
 	events_box.add_child(events_problems_label)
-	events_box.add_child(_section_header("EVENTS: enemies arriving and dialogue, by turn", WIN_COLOR))
+	events_box.add_child(_section_header("EVENTS: units arriving and dialogue, by turn", WIN_COLOR))
 	event_rows = VBoxContainer.new()
 	events_box.add_child(event_rows)
 	add_event_button = Button.new()
@@ -1989,7 +2178,7 @@ func _build_events_panel() -> void:
 ## The turn `ref` arrives on, or 0 when it starts on the map (or its event is
 ## missing or broken, so it would start there in play too).
 func arrival_turn(ref: UnitReference) -> int:
-	if ref == null or ref.event.is_empty() or ref.faction != UnitReference.Faction.ENEMY:
+	if ref == null or ref.event.is_empty():
 		return 0
 	var event: Variant = level.level_state.events.get(ref.event)
 	if event == null or not LevelState.event_problem(event).is_empty():
@@ -2017,6 +2206,7 @@ func _default_event_title(event_id: String) -> String:
 
 
 ## The dialogue ids in resources/dialogue, sorted: what a dialogue step can play.
+## Subfolders (dev/) aren't listed.
 func dialogue_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for file in DirAccess.get_files_at(DialogueData.DEFAULT_DIR):
@@ -2051,7 +2241,7 @@ func event_issue(event_id: String) -> String:
 			if not known.has(str(step["dialogue"])):
 				return "dialogue '%s' doesn't exist" % step["dialogue"]
 	if not has_dialogue and event_units(event_id).is_empty():
-		return "nothing happens: add enemies or a dialogue"
+		return "nothing happens: add units or a dialogue"
 	return ""
 
 
@@ -2205,7 +2395,7 @@ func _remove_from_event(unit_id: String) -> void:
 	_after_event_change()
 
 
-# Choose -> click enemies -> Confirm.
+# Choose -> click units -> Confirm.
 
 
 ## The event whose units are outlined in Events mode: the one being chosen for,
@@ -2222,20 +2412,20 @@ func _start_event_pick(event_id: String) -> void:
 	_event_pick = event_id
 	_focused_event = event_id
 	_event_pending.clear()
-	status.text = "Click enemies on the map to add them, then Confirm."
+	status.text = "Click units on the map to add them, then Confirm."
 	_refresh_events_panel()
 	overlay.queue_redraw()
 
 
-## A map click in Events mode: while choosing, toggles the enemy there.
+## A map click in Events mode: while choosing, toggles the unit there.
 func _events_click(cell: Vector2i) -> void:
 	if not is_picking_event():
-		status.text = "To add units, press Choose units on an event, then click enemies."
+		status.text = "To add units, press Choose units on an event, then click them."
 		return
 	var id := _unit_id_at(cell)
 	var ref: UnitReference = level.level_state.map_data.units.get(id)
-	if ref == null or ref.faction != UnitReference.Faction.ENEMY:
-		status.text = "Only enemies arrive later: click an enemy."
+	if ref == null:
+		status.text = "No unit there: click a unit."
 		return
 	if _event_pending.has(id):
 		_event_pending.erase(id)
@@ -2256,7 +2446,7 @@ func _confirm_event_pick() -> void:
 			level.level_state.map_data.units[id].event = event_id
 		_commit(before)
 	_after_event_change()
-	status.text = "%d enemy(s) added to %s." % [chosen.size(), event_title(event_id)]
+	status.text = "%d unit(s) added to %s." % [chosen.size(), event_title(event_id)]
 
 
 func _cancel_event_pick() -> void:
@@ -2273,8 +2463,8 @@ func _stop_event_pick() -> void:
 # Placing new units into an event.
 
 
-## New enemy placements join `event_id` until it's cleared ("" clears). Switches
-## to Units mode with Enemy picked.
+## New placements join `event_id` until it's cleared ("" clears). Switches to
+## Units mode with Enemy picked, the usual case; any faction can be placed.
 func _preselect_event(event_id: String) -> void:
 	preselected_event = event_id
 	if not event_id.is_empty():
@@ -2285,12 +2475,12 @@ func _preselect_event(event_id: String) -> void:
 		faction_option.selected = UnitReference.Faction.ENEMY
 		_select_unit("")
 	preselect_row.visible = not preselected_event.is_empty()
-	preselect_label.text = "New enemies arrive with: %s" % event_title(preselected_event)
+	preselect_label.text = "New units arrive with: %s" % event_title(preselected_event)
 
 
 func _on_arrives_picked(index: int) -> void:
-	var ref := _selected_enemy()
-	if ref == null:
+	var ref := _selected_ref()
+	if _syncing or ref == null:
 		return
 	var before := _snapshot()
 	ref.event = "" if index == 0 else String(level.level_state.events.keys()[index - 1])
@@ -2387,7 +2577,7 @@ func _build_event_row(event_id: String) -> void:
 				head.add_child(step_ctrl[&"option"])
 			else:
 				var arrive_label := Label.new()
-				arrive_label.text = "Enemies arrive"
+				arrive_label.text = "Units arrive"
 				arrive_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				head.add_child(arrive_label)
 				_add_units_step(event_id, step_box, controls)
@@ -2443,7 +2633,7 @@ func _dialogue_option(current: String, on_pick: Callable) -> OptionButton:
 	return option
 
 
-## The units step's body: the event's enemies as chips, and the ways to add some.
+## The units step's body: the event's units as chips, and the ways to add some.
 func _add_units_step(event_id: String, step_box: VBoxContainer, controls: Dictionary) -> void:
 	var chips_line := HFlowContainer.new()
 	var chips := {}
@@ -2474,7 +2664,7 @@ func _add_units_step(event_id: String, step_box: VBoxContainer, controls: Dictio
 	var actions := HFlowContainer.new()
 	if _event_pick == event_id:
 		var prompt := Label.new()
-		prompt.text = "Click enemies... (%d chosen)" % _event_pending.size()
+		prompt.text = "Click units... (%d chosen)" % _event_pending.size()
 		actions.add_child(prompt)
 		var confirm := Button.new()
 		confirm.text = "Confirm"
@@ -2490,13 +2680,13 @@ func _add_units_step(event_id: String, step_box: VBoxContainer, controls: Dictio
 	else:
 		var choose := Button.new()
 		choose.text = "+ Add units"
-		choose.tooltip_text = "Click enemies already on the map, then Confirm"
+		choose.tooltip_text = "Click units already on the map, then Confirm"
 		choose.pressed.connect(_start_event_pick.bind(event_id))
 		controls[&"choose"] = choose
 		actions.add_child(choose)
 		var place := Button.new()
 		place.text = "Place new units"
-		place.tooltip_text = "Go to Units mode: enemies you place join this event"
+		place.tooltip_text = "Go to Units mode: units you place join this event"
 		place.pressed.connect(_preselect_event.bind(event_id))
 		controls[&"place"] = place
 		actions.add_child(place)

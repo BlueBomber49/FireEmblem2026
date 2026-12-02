@@ -1,0 +1,6 @@
+{
+	"id": "level_3_dialogue_2",
+	"lines": [
+		{ "name": "bandit lord 2", "portrait":"bandit", "text":"Gah, they let her escape?  I guess if you want something done right, you have to do it yourself." }
+	]
+}

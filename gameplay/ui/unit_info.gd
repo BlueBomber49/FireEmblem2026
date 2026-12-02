@@ -16,6 +16,8 @@ class ItemInfo:
 	extends RefCounted
 	var item_name: String = ""
 	var is_weapon := false
+	## A staff: shown with its effect, never equipped or used from the item menu.
+	var is_staff := false
 	## The weapon attacks use: the first one this unit's class can wield.
 	var equipped := false
 	## Whether it can be used right now: a weapon the class can wield, or a healing
@@ -35,6 +37,10 @@ class ItemInfo:
 	var max_range := 0
 	## HP a consumable restores, or ConsumableData.FULL_HEAL. Zero for weapons.
 	var heal_amount := 0
+	## A consumable's permanent stat increases, or null.
+	var stat_boosts: Stats = null
+	## A staff's base heal (before the user's Magic). Zero for anything else.
+	var staff_heal := 0
 
 	## "1", or "1-2" for a weapon that reaches more than one distance.
 	func range_text() -> String:
@@ -42,11 +48,23 @@ class ItemInfo:
 			return str(min_range)
 		return "%d-%d" % [min_range, max_range]
 
-	## What a consumable does, e.g. "Restores 10 HP".
+	## What a consumable does, e.g. "Restores 10 HP" or "Strength +2".
 	func effect_text() -> String:
+		var parts := PackedStringArray()
+		if is_staff:
+			parts.append("Heals %d + Mag HP" % staff_heal)
+			parts.append("Range %s" % range_text())
 		if heal_amount == ConsumableData.FULL_HEAL:
-			return "Restores all HP"
-		return "Restores %d HP" % heal_amount
+			parts.append("Restores all HP")
+		elif heal_amount > 0:
+			parts.append("Restores %d HP" % heal_amount)
+		if stat_boosts != null:
+			for field in Stats.FIELDS:
+				var amount := int(stat_boosts.get(field))
+				if amount > 0:
+					var label := "Max HP" if field == &"hp" else String(field).capitalize()
+					parts.append("%s +%d" % [label, amount])
+		return ", ".join(parts)
 
 
 var unit_name: String = ""
@@ -118,6 +136,7 @@ static func from_unit(unit: Unit) -> UnitInfo:
 		var item := ItemInfo.new()
 		item.item_name = entry.data.display_name
 		item.is_weapon = entry.is_weapon()
+		item.is_staff = entry.data is StaffData
 		item.equipped = i == equipped_index
 		if entry.is_weapon():
 			var weapon_data := entry.data as WeaponData
@@ -129,11 +148,18 @@ static func from_unit(unit: Unit) -> UnitInfo:
 			item.weight = weapon_data.weight
 			item.min_range = weapon_data.min_range
 			item.max_range = weapon_data.max_range
+		elif item.is_staff:
+			var staff := entry.data as StaffData
+			item.usable = unit.class_data().can_use_staff(staff)
+			item.staff_heal = staff.heal
+			item.min_range = staff.min_range
+			item.max_range = staff.max_range
 		else:
 			var consumable := entry.data as ConsumableData
 			item.uses_left = entry.uses_left
 			item.max_uses = consumable.max_uses
 			item.heal_amount = consumable.heal_amount
-			item.usable = unit.current_hp < unit.max_hp()
+			item.stat_boosts = consumable.stat_boosts
+			item.usable = unit.can_use_item(i)
 		info.items.append(item)
 	return info

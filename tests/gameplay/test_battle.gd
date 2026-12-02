@@ -1040,6 +1040,83 @@ func test_a_killed_marked_enemy_loses_its_zone() -> void:
 	assert_true(_overlay().marked_threat_cells.is_empty())
 
 
+# --- Doors ----------------------------------------------------------------------
+
+
+func _door_at(cell: Vector2i) -> void:
+	battle.level.level_state.map_data.doors.append(cell)
+	battle.level.repaint_walls()
+
+
+func test_open_is_offered_next_to_a_closed_door() -> void:
+	_door_at(LYN_CELL + Vector2i.UP)
+	_lyn_in_unit_menu()
+	assert_true(battle.unit_menu.options.has(&"open"))
+
+
+func test_open_is_not_offered_diagonally_or_for_an_open_door() -> void:
+	_door_at(LYN_CELL + Vector2i(1, 1))
+	_door_at(LYN_CELL + Vector2i.UP)
+	battle.level.open_door(LYN_CELL + Vector2i.UP)
+	_lyn_in_unit_menu()
+	assert_false(battle.unit_menu.options.has(&"open"))
+
+
+func test_choosing_open_opens_the_door_and_ends_the_action() -> void:
+	var door := LYN_CELL + Vector2i.UP
+	_door_at(door)
+	_lyn_in_unit_menu()
+	battle.unit_menu.option_selected.emit(&"open")
+	assert_false(battle.level.level_state.map_data.is_closed_door(door))
+	assert_ne(battle.level.pathfinding.terrain_at(door), GameData.get_terrain(&"door"))
+	assert_true(lyn.has_acted)
+	assert_eq(battle.state, Battle.State.FREE)
+
+
+# --- Chests -----------------------------------------------------------------------
+
+
+func _chest_under_lyn(item_id := "vulnerary") -> void:
+	battle.level.level_state.map_data.chests[LYN_CELL] = item_id
+	battle.level.repaint_walls()
+
+
+func test_chest_is_offered_on_a_closed_chest() -> void:
+	_chest_under_lyn()
+	battle.cursor.set_cell(LYN_CELL)
+	battle.act_in_place()
+	assert_true(battle.unit_menu.options.has(&"chest"))
+
+
+func test_chest_is_not_offered_off_a_chest() -> void:
+	battle.cursor.set_cell(LYN_CELL)
+	battle.act_in_place()
+	assert_false(battle.unit_menu.options.has(&"chest"))
+
+
+func test_chest_is_not_offered_with_a_full_inventory() -> void:
+	_chest_under_lyn()
+	while not lyn.unit.inventory.is_full():
+		lyn.unit.inventory.add(GameData.get_item(&"vulnerary"))
+	battle.cursor.set_cell(LYN_CELL)
+	battle.act_in_place()
+	assert_false(battle.unit_menu.options.has(&"chest"))
+
+
+func test_opening_a_chest_gives_the_item_and_ends_the_action() -> void:
+	_chest_under_lyn("elixir")
+	var before := lyn.unit.inventory.size()
+	battle.cursor.set_cell(LYN_CELL)
+	battle.act_in_place()
+	battle.unit_menu.option_selected.emit(&"chest")
+	assert_eq(lyn.unit.inventory.size(), before + 1)
+	assert_eq(lyn.unit.inventory.get_item(before).data.id, &"elixir")
+	assert_true(lyn.has_acted)
+	assert_eq(battle.state, Battle.State.FREE)
+	assert_eq(battle.level.walls_layer.get_cell_atlas_coords(LYN_CELL), ChestTiles.OPEN_COORDS)
+	assert_false(battle.can_open_chest(lyn), "an open chest is empty")
+
+
 # --- Seize and the end of the level ----------------------------------------------
 
 
@@ -1762,3 +1839,61 @@ func test_a_quote_whose_file_is_missing_doesnt_stop_the_fight() -> void:
 	await _lyn_fights_bandit()
 	assert_push_warning("no_such_quote")
 	assert_lt(bandit.current_hp, hp, "the fight went on")
+
+
+# --- Staves ------------------------------------------------------------------
+
+
+## Wil as a player Mage holding only Heal, standing next to Lyn.
+func _make_wil_a_healer() -> LevelUnitState:
+	var wil: LevelUnitState = battle.level.level_state.level_units["wil"]
+	wil.unit.data = UnitReference.fromJson("w", {"class": "mage", "items": []}).build_unit_data()
+	wil.unit.inventory = Inventory.new()
+	wil.unit.inventory.add(GameData.get_item(&"heal"))
+	wil.cell = LYN_CELL + Vector2i.DOWN
+	return wil
+
+
+func test_staff_is_offered_only_with_a_hurt_ally_in_reach() -> void:
+	var wil := _make_wil_a_healer()
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	assert_false(battle.unit_menu.options.has(&"staff"), "Lyn is at full HP")
+	battle.cancel()
+	battle.cancel()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	assert_true(battle.unit_menu.options.has(&"staff"))
+	assert_false(battle.unit_menu.options.has(&"attack"), "a staff can't attack")
+
+
+func test_healing_restores_hp_gives_exp_and_spends_the_healer() -> void:
+	var wil := _make_wil_a_healer()
+	lyn.current_hp = 1
+	var expected := mini(1 + 10 + wil.unit.stats.magic, lyn.unit.max_hp())
+	var exp_before := wil.unit.experience
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	battle.unit_menu.option_selected.emit(&"staff")
+	assert_eq(battle.state, Battle.State.STAFF_TARGETING)
+	assert_true(battle.heal_forecast.visible)
+	assert_eq(battle.cursor.cell, LYN_CELL, "the cursor is on the target")
+	assert_true(battle.staff_cells.has(LYN_CELL), "green reach")
+	await battle._on_heal_confirmed()
+	assert_eq(lyn.current_hp, expected)
+	assert_eq(wil.unit.experience, exp_before + 11)
+	assert_true(wil.has_acted)
+	assert_eq(battle.state, Battle.State.FREE)
+
+
+func test_cancelling_the_heal_forecast_goes_back_to_the_unit_menu() -> void:
+	var wil := _make_wil_a_healer()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.act_in_place()
+	battle.unit_menu.option_selected.emit(&"staff")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_false(battle.heal_forecast.visible)
+	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")

@@ -42,9 +42,17 @@ static func fromJson(d: Dictionary) -> LevelState:
 	state.objective = Objective.fromJson(objective_json if objective_json is Dictionary else {})
 	for problem in state.objective.validate(state):
 		push_warning("Objective: %s" % problem)
+	for problem in state.map_data.chest_problems():
+		push_warning("Chests: %s" % problem)
+	for ref: UnitReference in state.map_data.units.values():
+		for problem in ref.drop_problems():
+			push_warning("Drops: %s" % problem)
 	state.turn = maxi(SaveUtil.read_int(d, "turn", 1), 1) if d.has("turn") else 1
 	state.seized = d.get("seized", false) == true
 	state.escaped = d.get("escaped", false) == true
+	# Only a save has opened doors and chests; an authored level starts with all shut.
+	state.map_data.opened_doors = JsonUtil.vec2i_array_from_json(d.get("opened_doors", []))
+	state.map_data.opened_chests = JsonUtil.vec2i_array_from_json(d.get("opened_chests", []))
 	return state
 
 
@@ -98,9 +106,6 @@ func hold_back_reinforcements() -> void:
 		var ref: UnitReference = map_data.units.get(id)
 		if ref == null or ref.event.is_empty():
 			continue
-		if ref.faction != UnitReference.Faction.ENEMY:
-			push_warning("Level: unit '%s' has event '%s', but only enemies arrive later; it starts on the map." % [id, ref.event])
-			continue
 		if not events.has(ref.event):
 			push_warning("Level: unit '%s' arrives with event '%s', which doesn't exist; it starts on the map." % [id, ref.event])
 			continue
@@ -137,6 +142,8 @@ func toJson(include_state := true) -> Dictionary:
 		d["turn"] = turn
 		d["seized"] = seized
 		d["escaped"] = escaped
+		d["opened_doors"] = JsonUtil.vec2i_array_to_json(map_data.opened_doors)
+		d["opened_chests"] = JsonUtil.vec2i_array_to_json(map_data.opened_chests)
 	return d
 
 
@@ -159,5 +166,7 @@ func save_file(path: String, include_state := true) -> Error:
 	if file == null:
 		push_error("Could not write level '%s': %s" % [path, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(toJson(include_state), "\t"))
+	# sort_keys false: Godot sorts by default, which would reorder units (and with
+	# them the editor's "map order" and the order enemies act) on every save.
+	file.store_string(JSON.stringify(toJson(include_state), "\t", false))
 	return OK
