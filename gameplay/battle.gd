@@ -1304,14 +1304,18 @@ func _update_arrow() -> void:
 ## The terrain and unit panels are only for free-cursor play. The terrain panel
 ## stays in its default bottom-left corner; to flip it away from the cursor
 ## instead, call terrain_panel.set_side(RIGHT if _is_left_half(cursor.cell) else LEFT).
-## The unit panel, top-left, keeps showing the last unit the cursor was on, and
-## hides during the enemy phase.
+## The unit panel keeps showing the last unit the cursor was on, in the top
+## corner away from the cursor, and hides during the enemy phase. The objective
+## panel takes the other top corner.
 func _update_panels() -> void:
 	if _banner_up():
 		terrain_panel.hide()
 		unit_panel.hide()
 		objective_panel.hide()
 		return
+	var unit_side := (UnitPanel.ScreenSide.RIGHT if _is_left_half(cursor.cell)
+			else UnitPanel.ScreenSide.LEFT)
+	unit_panel.set_side(unit_side)
 	terrain_panel.visible = _cursor_is_free()
 	if terrain_panel.visible:
 		terrain_panel.set_terrain(terrain_info_at(cursor.cell))
@@ -1331,9 +1335,14 @@ func _update_panels() -> void:
 	unit_panel.visible = _cursor_is_free() and player_turn and last_hovered != null
 	if unit_panel.visible:
 		unit_panel.set_unit(UnitInfo.from_level_unit(last_hovered))
+	# The objective gives up the top-right only while the unit panel is there.
+	objective_panel.set_side(ObjectivePanel.ScreenSide.LEFT
+			if unit_panel.visible and unit_side == UnitPanel.ScreenSide.RIGHT
+			else ObjectivePanel.ScreenSide.RIGHT)
 
 
-## Unused while the panels stay on the left; kept for flipping them with set_side.
+## Whether `cell` is in the map's left half. The camera stays centered on the
+## map, so that's also the screen's left half.
 func _is_left_half(cell: Vector2i) -> bool:
 	var bounds := level.level_state.map_data.bounds()
 	return cell.x < bounds.position.x + bounds.size.x / 2.0

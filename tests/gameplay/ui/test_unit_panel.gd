@@ -67,3 +67,14 @@ func test_pinned_top_left_and_lets_the_mouse_through() -> void:
 	assert_eq(_panel.anchor_top, 0.0)
 	assert_eq(_panel.position, Vector2(UiLayout.MARGIN, UiLayout.MARGIN))
 	assert_eq(_panel.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_set_side_right_pins_it_top_right() -> void:
+	_panel.set_unit(_info())
+	_panel.set_side(UnitPanel.ScreenSide.RIGHT)
+	assert_eq(_panel.anchor_left, 1.0)
+	assert_eq(_panel.anchor_top, 0.0)
+	assert_almost_eq(_panel.get_global_rect().end.x,
+			get_viewport().get_visible_rect().size.x - UiLayout.MARGIN, 0.5)
+	_panel.set_unit(_info("Bandit"))
+	assert_eq(_panel.anchor_left, 1.0, "a new unit keeps the side")

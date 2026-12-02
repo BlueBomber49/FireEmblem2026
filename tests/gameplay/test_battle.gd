@@ -676,6 +676,20 @@ func test_the_unit_panel_shows_the_unit_under_the_cursor() -> void:
 	assert_eq((battle.unit_panel.get_node("%UnitName") as Label).text, "Bandit")
 
 
+func test_the_unit_panel_sits_in_the_top_corner_away_from_the_cursor() -> void:
+	var bounds := battle.level.level_state.map_data.bounds()
+	var left := Vector2i(bounds.position.x, LYN_CELL.y)
+	var right := Vector2i(bounds.end.x - 1, LYN_CELL.y)
+	battle.cursor.set_cell(LYN_CELL)
+	battle.cursor.set_cell(left)
+	assert_eq(battle.unit_panel.anchor_left, 1.0, "cursor on the left: panel top-right")
+	assert_eq(battle.objective_panel.anchor_left, 0.0, "objective moves to the top-left")
+	battle.cursor.set_cell(right)
+	assert_eq(battle.unit_panel.anchor_left, 0.0, "cursor on the right: panel top-left")
+	assert_eq(battle.objective_panel.anchor_left, 1.0, "objective back top-right")
+	assert_eq(battle.unit_panel.anchor_top, 0.0)
+
+
 func test_the_unit_panel_hides_during_the_enemy_phase() -> void:
 	battle.cursor.set_cell(LYN_CELL)
 	battle.turn_loop.phase = TurnLoop.Phase.ENEMY
