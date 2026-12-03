@@ -63,11 +63,13 @@ const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.w
 const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
 const CHEST_SFX: AudioStream = preload("res://assets/audio/SFX/chest_open.ogg")
 const DOOR_SFX: AudioStream = preload("res://assets/audio/SFX/door_open.ogg")
-## The "+N" over a unit healed by its terrain: colour, rise and timing.
-const TERRAIN_HEAL_COLOR := Color(0.45, 1.0, 0.5)
-const TERRAIN_HEAL_RISE := 12.0
-const TERRAIN_HEAL_SECONDS := 0.8
-const TERRAIN_HEAL_PAUSE := 0.2
+## The "+N" that rises over any healed unit: colour, rise and timing.
+const HEAL_NUMBER_COLOR := Color(0.45, 1.0, 0.5)
+const HEAL_NUMBER_RISE := 12.0
+const HEAL_NUMBER_SECONDS := 0.8
+## How far the music drops under the level-up screen, and how long the fade takes.
+const MUSIC_DUCK_DB := -12.0
+const MUSIC_DUCK_SECONDS := 0.25
 const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tscn")
 
 @onready var level: Level = $Level
@@ -156,6 +158,9 @@ var direct_attack := false
 var direct_heal := false
 ## True while play_dialogue has a dialogue up, for the controls line.
 var _dialogue_up := false
+## The music's volume before _duck_music lowered it; restored when it comes back up.
+var _music_db := 0.0
+var _music_tween: Tween
 ## Player units next to the selected one while choosing whom to trade with.
 var partners: Array[LevelUnitState] = []
 var partner_index := 0
@@ -171,6 +176,9 @@ var target_index := 0
 ## Units the selected unit can heal while picking a staff target.
 var heal_targets: Array[LevelUnitState] = []
 var heal_target_index := 0
+## Heal visuals still playing (animations and "+N" numbers); heal_effects_finished()
+## waits for them. Each frees itself when done, which takes it off the list.
+var _heal_effects: Array[Node] = []
 ## Inventory index of the staff the heal forecast shows; -1 when not healing.
 var staff_preview := -1
 ## The state to go back to when the status screen closes.
@@ -262,6 +270,8 @@ func start() -> void:
 	range_overlay.tile_size = level.tile_size
 	arrow.z_index = level.units_root.z_index
 	arrow.tile_size = level.tile_size
+	for unit_state: LevelUnitState in level.level_state.level_units.values():
+		_watch_heals(unit_state)
 	_deselect()
 	state = State.FREE
 	var first := _first_player_unit()
@@ -739,8 +749,16 @@ func use_item(index: int) -> bool:
 		return false
 	unit_menu.close()
 	item_menu.close()
-	_finish_action()
+	state = State.COMBAT
+	_finish_action_after_heal()
 	return true
+
+
+## The rest of use_item, once the heal has shown. Not awaited: use_item answers
+## at once, and State.COMBAT holds input until this finishes.
+func _finish_action_after_heal() -> void:
+	await heal_effects_finished()
+	_finish_action()
 
 
 ## Equips the weapon in `index` (moves it to the front). Doesn't end the action.
@@ -918,32 +936,63 @@ func execute_enemy_attack(attacker: LevelUnitState, target: LevelUnitState) -> v
 	_enter_free_state()
 
 
-## The part of a fight both phases share: quote, strikes, EXP, the area heals
-## from the hits, then the attacker's action is spent.
+## The part of a fight both phases share: quote, strikes (each heal-on-hit
+## strike heals as it lands), EXP, then the attacker's action is spent.
 func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	await play_quote(Quotes.battle_quote(attacker.unit_ref, target.unit_ref, level.level_state.played_quotes))
 	var strikes := await _run_fight(attacker, target)
 	await award_experience(attacker, target, strikes)
 	await award_drops(strikes)
-	_apply_area_heals(strikes)
 	if attacker.is_alive():
 		attacker.has_moved = true
 		attacker.has_acted = true
 
+## Every heal, whatever caused it, shows here: each unit on the map is watched
+## from the moment it's there (start, or arriving as a reinforcement).
+func _watch_heals(state: LevelUnitState) -> void:
+	var on_healed := _on_unit_healed.bind(state)
+	if not state.unit.healed.is_connected(on_healed):
+		state.unit.healed.connect(on_healed)
 
-## After a fight, every strike that hit heals around its striker when the
-## striker's weapon heals, so a double that lands twice heals twice. Applied after
-## the strikes, not between them: Combat.resolve has already fixed each strike's
-## hp_after, and a mid-fight self-heal would be overwritten. A fallen striker
-## heals no one.
-func _apply_area_heals(strikes: Array[Combat.Strike]) -> void:
-	for strike in strikes:
-		if not strike.hit:
-			continue
-		var weapon := strike.attacker.unit.equipped_weapon()
-		for unit: LevelUnitState in Combat.area_heal(strike.attacker, level.level_state):
-			unit.unit.heal(weapon.heal_amount)
 
+func _on_unit_healed(amount: int, state: LevelUnitState) -> void:
+	sound_effects.stream = HEAL_SFX
+	sound_effects.play()
+	var node := level.unit_nodes.get(state.unit_ref.id) as LevelUnit
+	if node == null:
+		return
+	for visual: Node in [node.play_heal_effect(), _rise_heal_number(state.cell, amount)]:
+		_heal_effects.append(visual)
+		visual.tree_exited.connect(func() -> void: _heal_effects.erase(visual))
+
+
+## A green "+amount" that rises from `cell`, fades out and frees itself.
+## Returned unawaited so it can play alongside the heal animation.
+func _rise_heal_number(cell: Vector2i, amount: int) -> Label:
+	var label := Label.new()
+	label.text = "+%d" % amount
+	label.theme = preload("res://resources/ui_theme.tres")
+	label.add_theme_color_override(&"font_color", HEAL_NUMBER_COLOR)
+	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.2, 0.05))
+	label.add_theme_constant_override(&"outline_size", 4)
+	label.add_theme_font_size_override(&"font_size", 16)
+	label.z_index = 200
+	add_child(label)
+	label.reset_size()
+	label.position = level.cell_center(cell) - Vector2(label.size.x / 2.0, label.size.y + 4.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y - HEAL_NUMBER_RISE, HEAL_NUMBER_SECONDS)
+	tween.tween_property(label, "modulate:a", 0.0, HEAL_NUMBER_SECONDS * 0.4).set_delay(HEAL_NUMBER_SECONDS * 0.6)
+	tween.finished.connect(label.queue_free)
+	return label
+
+
+## Returns once every heal effect on screen, and the heal sound, has finished.
+func heal_effects_finished() -> void:
+	while not _heal_effects.is_empty():
+		await get_tree().process_frame
+	if sound_effects.playing and sound_effects.stream == HEAL_SFX:
+		await sound_effects.finished
 
 ## Resolves the fight and plays it strike by strike, with the HP window up
 ## when show_combat_hp is on. Shared by player and enemy attacks.
@@ -975,6 +1024,26 @@ func _play_strike(strike: Combat.Strike) -> void:
 		# Last words come before the fade, while the unit is still on the map.
 		await play_quote(Quotes.death_quote(strike.defender.unit_ref, level.level_state.played_quotes))
 		await level.fade_out_unit(target)
+	await _play_strike_heals(strike)
+
+
+## A heal-on-hit strike's heals, straight after it lands: exactly the amounts
+## Combat.resolve counted (so later hp_after values stay right). Each heal shows
+## its animation and "+N" through _on_unit_healed; a fighter's half of the HP
+## window counts up alongside them.
+func _play_strike_heals(strike: Combat.Strike) -> void:
+	if strike.heals.is_empty():
+		return
+	for heal: Dictionary in strike.heals:
+		var unit: LevelUnitState = heal["unit"]
+		unit.unit.heal(heal["amount"])
+	if show_combat_hp:
+		for heal: Dictionary in strike.heals:
+			var unit: LevelUnitState = heal["unit"]
+			if unit == strike.attacker or unit == strike.defender:
+				var side := CombatHpWindow.LEFT if unit == _combat_left else CombatHpWindow.RIGHT
+				await combat_hp.play_heal(side, heal["amount"], unit.current_hp)
+	await heal_effects_finished()
 
 
 func play_strike_sound_effect(strike: Combat.Strike) -> void:
@@ -1032,8 +1101,25 @@ func _show_exp_gain(unit: LevelUnitState, start: int, amount: int,
 			unit.unit.experience)
 	if not level_ups.is_empty():
 		var info := UnitInfo.from_level_unit(level.unit_nodes[unit.unit_ref.id])
+		# Once around every level gained, so back-to-back screens don't pump the volume.
+		_duck_music(true)
 		for stage in LevelUpInfo.stages(info, level_ups):
 			await level_up_screen.play(stage)
+		_duck_music(false)
+
+
+## Fades the music down by MUSIC_DUCK_DB (down = true) or back to where it was.
+## Not awaited: the fade runs alongside whatever comes next.
+func _duck_music(down: bool) -> void:
+	var fading := _music_tween != null and _music_tween.is_valid()
+	# Remember the volume only when no fade is mid-way, or we'd save a half-ducked one.
+	if down and not fading:
+		_music_db = music.volume_db
+	if fading:
+		_music_tween.kill()
+	var target := _music_db + MUSIC_DUCK_DB if down else _music_db
+	_music_tween = create_tween()
+	_music_tween.tween_property(music, ^"volume_db", target, MUSIC_DUCK_SECONDS)
 
 
 # --- Staff heals -------------------------------------------------------------
@@ -1104,6 +1190,7 @@ func _on_heal_confirmed() -> void:
 	staff_preview = -1
 	target.unit.heal(Healing.heal_amount(healer.unit, staff, target.unit))
 	await award_staff_experience(healer, staff)
+	await heal_effects_finished()
 	_finish_action()
 
 
@@ -1662,7 +1749,9 @@ func _refresh_seize_cells(_phase: TurnLoop.Phase) -> void:
 
 
 ## Reinforcements changed the board: tints, the danger zone and hover follow.
-func _on_units_arrived(_ids: Array[String]) -> void:
+func _on_units_arrived(ids: Array[String]) -> void:
+	for id in ids:
+		_watch_heals(level.level_state.level_units[id])
 	level.update_tints()
 	_refresh_danger_zone_for(turn_loop.phase)
 	_update_hover_for(turn_loop.phase)
@@ -1773,62 +1862,6 @@ func announce_phase(phase: TurnLoop.Phase) -> void:
 	await phase_banner.play(phase)
 	_update_panels()
 	_update_hover()
-
-
-## Start of a phase, after its banner: one unit at a time, the cursor goes to
-## each unit its terrain healed (TurnLoop.heal_on_terrain), a green "+N" rises
-## over it with the heal sound, and the unit panel shows its new HP. Input waits
-## meanwhile. Skipped with banners off (tests) or when nobody was healed.
-func show_terrain_heals(heals: Array[Dictionary]) -> void:
-	if not show_banners or heals.is_empty():
-		return
-	var return_state := state
-	var return_cell := cursor.cell
-	state = State.SCENE
-	for heal: Dictionary in heals:
-		var unit: LevelUnitState = heal["unit"]
-		cursor.set_cell(unit.cell)
-		_update_panels()
-		_show_unit_panel_for(unit)
-		sound_effects.stream = HEAL_SFX
-		sound_effects.play()
-		await _rise_heal_number(unit.cell, int(heal["amount"]))
-		await get_tree().create_timer(TERRAIN_HEAL_PAUSE).timeout
-	state = return_state
-	cursor.set_cell(return_cell)
-	_update_panels()
-	_update_hover()
-
-
-## Shows `unit` in the unit panel (on the side away from it) whatever the state,
-## for moments the player watches rather than points, like terrain healing.
-func _show_unit_panel_for(unit: LevelUnitState) -> void:
-	var node := level.unit_nodes.get(unit.unit_ref.id) as LevelUnit
-	if node == null:
-		return
-	unit_panel.set_side(UnitPanel.ScreenSide.RIGHT if _is_left_half(unit.cell) else UnitPanel.ScreenSide.LEFT)
-	unit_panel.set_unit(UnitInfo.from_level_unit(node))
-	unit_panel.show()
-
-
-## A green "+amount" that rises from `cell` and fades out.
-func _rise_heal_number(cell: Vector2i, amount: int) -> void:
-	var label := Label.new()
-	label.text = "+%d" % amount
-	label.theme = preload("res://resources/ui_theme.tres")
-	label.add_theme_color_override(&"font_color", TERRAIN_HEAL_COLOR)
-	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.2, 0.05))
-	label.add_theme_constant_override(&"outline_size", 4)
-	label.add_theme_font_size_override(&"font_size", 16)
-	label.z_index = 200
-	add_child(label)
-	label.reset_size()
-	label.position = level.cell_center(cell) - Vector2(label.size.x / 2.0, label.size.y + 4.0)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(label, "position:y", label.position.y - TERRAIN_HEAL_RISE, TERRAIN_HEAL_SECONDS)
-	tween.tween_property(label, "modulate:a", 0.0, TERRAIN_HEAL_SECONDS * 0.4).set_delay(TERRAIN_HEAL_SECONDS * 0.6)
-	await tween.finished
-	label.queue_free()
 
 
 func _banner_up() -> bool:

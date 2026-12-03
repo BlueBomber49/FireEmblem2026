@@ -93,6 +93,6 @@ func test_a_press_mid_reveal_finishes_it_and_the_next_closes() -> void:
 	assert_false(screen.visible)
 
 
-func test_the_level_and_each_stat_up_have_a_sound() -> void:
+func test_the_popup_and_each_stat_up_have_a_sound() -> void:
 	assert_not_null(screen.ding_stream, "each stat")
-	assert_not_null(screen.fanfare_stream, "the level ticking up")
+	assert_not_null(screen.fanfare_stream, "the screen popping up")

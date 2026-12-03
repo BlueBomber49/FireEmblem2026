@@ -1,10 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bd75nk1mtdxr4"]
 
-[ext_resource type="Script" path="res://gameplay/ui/level_up_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dd2cn4a5xvw18" path="res://gameplay/ui/level_up_screen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cpbjyilm7puv7" path="res://resources/ui_theme.tres" id="2_theme"]
-[ext_resource type="AudioStream" path="res://assets/audio/SFX/stat_up.ogg" id="3_ding"]
+[ext_resource type="AudioStream" uid="uid://b08e5vongtplu" path="res://assets/audio/SFX/level_up.mp3" id="4_r23a6"]
+[ext_resource type="AudioStream" uid="uid://i0puw5psnwxc" path="res://assets/audio/SFX/stat_up_2.mp3" id="5_a05b7"]
 
-[node name="LevelUpScreen" type="Control"]
+[node name="LevelUpScreen" type="Control" unique_id=1335692550]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,10 +14,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
-fanfare_stream = ExtResource("3_ding")
-ding_stream = ExtResource("3_ding")
+fanfare_stream = ExtResource("4_r23a6")
+ding_stream = ExtResource("5_a05b7")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1046341743]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,7 +27,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.4)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=482035145]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,12 +36,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Layout" type="VBoxContainer" parent="Center"]
+[node name="Layout" type="VBoxContainer" parent="Center" unique_id=2002925128]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Banner" type="TextureRect" parent="Center/Layout"]
+[node name="Banner" type="TextureRect" parent="Center/Layout" unique_id=285775084]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(480, 64)
@@ -50,67 +51,67 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Body" type="HBoxContainer" parent="Center/Layout"]
+[node name="Body" type="HBoxContainer" parent="Center/Layout" unique_id=594823970]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Panels" type="VBoxContainer" parent="Center/Layout/Body"]
+[node name="Panels" type="VBoxContainer" parent="Center/Layout/Body" unique_id=1385318288]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="Strip" type="PanelContainer" parent="Center/Layout/Body/Panels"]
+[node name="Strip" type="PanelContainer" parent="Center/Layout/Body/Panels" unique_id=143423103]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"LevelUpStrip"
 
-[node name="Line" type="HBoxContainer" parent="Center/Layout/Body/Panels/Strip"]
+[node name="Line" type="HBoxContainer" parent="Center/Layout/Body/Panels/Strip" unique_id=737685101]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="ClassName" type="Label" parent="Center/Layout/Body/Panels/Strip/Line"]
+[node name="ClassName" type="Label" parent="Center/Layout/Body/Panels/Strip/Line" unique_id=2141068844]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Lord"
 
-[node name="LvLabel" type="Label" parent="Center/Layout/Body/Panels/Strip/Line"]
+[node name="LvLabel" type="Label" parent="Center/Layout/Body/Panels/Strip/Line" unique_id=1071328440]
 layout_mode = 2
 text = "Lv"
 
-[node name="Level" type="Label" parent="Center/Layout/Body/Panels/Strip/Line"]
+[node name="Level" type="Label" parent="Center/Layout/Body/Panels/Strip/Line" unique_id=1303050033]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(16, 0)
 layout_mode = 2
 text = "2"
 horizontal_alignment = 2
 
-[node name="Stats" type="PanelContainer" parent="Center/Layout/Body/Panels"]
+[node name="Stats" type="PanelContainer" parent="Center/Layout/Body/Panels" unique_id=249548221]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"LevelUpPanel"
 
-[node name="Columns" type="HBoxContainer" parent="Center/Layout/Body/Panels/Stats"]
+[node name="Columns" type="HBoxContainer" parent="Center/Layout/Body/Panels/Stats" unique_id=533256152]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="LeftColumn" type="VBoxContainer" parent="Center/Layout/Body/Panels/Stats/Columns"]
+[node name="LeftColumn" type="VBoxContainer" parent="Center/Layout/Body/Panels/Stats/Columns" unique_id=771136447]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="RightColumn" type="VBoxContainer" parent="Center/Layout/Body/Panels/Stats/Columns"]
+[node name="RightColumn" type="VBoxContainer" parent="Center/Layout/Body/Panels/Stats/Columns" unique_id=599899290]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Portrait" type="TextureRect" parent="Center/Layout/Body"]
+[node name="Portrait" type="TextureRect" parent="Center/Layout/Body" unique_id=2137634343]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(144, 120)
@@ -120,6 +121,8 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Fanfare" type="AudioStreamPlayer" parent="."]
+[node name="Fanfare" type="AudioStreamPlayer" parent="." unique_id=1969452737]
+stream = ExtResource("4_r23a6")
 
-[node name="Ding" type="AudioStreamPlayer" parent="."]
+[node name="Ding" type="AudioStreamPlayer" parent="." unique_id=1405216550]
+stream = ExtResource("5_a05b7")

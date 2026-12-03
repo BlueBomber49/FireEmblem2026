@@ -441,6 +441,8 @@ func test_using_a_vulnerary_heals_and_ends_the_action() -> void:
 	assert_true(battle.use_item(1))
 	assert_eq(lyn.current_hp, 15)
 	assert_eq(lyn.unit.inventory.get_item(1).uses_left, 2)
+	assert_eq(battle.state, Battle.State.COMBAT, "input waits while the heal shows")
+	await battle.heal_effects_finished()
 	assert_true(lyn.has_acted, "using an item ends the unit's action, as in FE")
 	assert_eq(battle.state, Battle.State.FREE)
 
@@ -540,6 +542,7 @@ func test_use_from_the_item_menu_ends_the_action() -> void:
 	_lyn_in_item_menu()
 	battle.item_menu.action_chosen.emit(&"use", 1)
 	assert_eq(lyn.current_hp, 15)
+	await battle.heal_effects_finished()
 	assert_true(lyn.has_acted)
 	assert_eq(battle.state, Battle.State.FREE)
 	assert_false(battle.item_menu.visible)
@@ -2037,31 +2040,6 @@ func test_an_enemy_is_never_a_heal_target() -> void:
 	assert_null(battle.healable_ally_at(bandit.cell))
 
 
-# --- Terrain healing -------------------------------------------------------------
-
-
-func test_terrain_heals_show_on_each_unit_then_hand_back() -> void:
-	battle.show_banners = true
-	lyn.current_hp -= 3
-	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
-	var visited: Array[Vector2i] = []
-	battle.cursor.moved.connect(func(cell: Vector2i) -> void: visited.append(cell))
-	var shown := [false]
-	battle.unit_panel.visibility_changed.connect(func() -> void:
-		if battle.unit_panel.visible and battle.state == Battle.State.SCENE:
-			shown[0] = true)
-	await battle.show_terrain_heals([{"unit": lyn, "amount": 3}] as Array[Dictionary])
-	assert_true(visited.has(LYN_CELL), "the cursor went to the healed unit")
-	assert_true(shown[0], "with its panel up, showing the new HP")
-	assert_eq(battle.cursor.cell, LYN_CELL + Vector2i.RIGHT, "and came back")
-	assert_eq(battle.state, Battle.State.FREE)
-
-
-func test_no_terrain_heals_show_nothing() -> void:
-	battle.show_banners = true
-	await battle.show_terrain_heals([] as Array[Dictionary])
-	assert_eq(battle.state, Battle.State.FREE)
-
 
 # --- Controls line ----------------------------------------------------------------
 
@@ -2109,3 +2087,25 @@ func test_every_controls_line_fits_the_screen() -> void:
 	var both := "    ".join(["Z/click: move", Battle.ATTACK_CLICK_HINT, Battle.HEAL_CLICK_HINT, "X/right-click: cancel"])
 	for text: String in Battle.HINTS.values() + [Battle.DIALOGUE_HINT, Battle.POPUP_HINT, both]:
 		assert_lt(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, 640.0, text)
+
+
+# --- Music under the level-up screen ----------------------------------------------
+
+
+func test_music_ducks_for_level_ups_then_comes_back() -> void:
+	battle.music.volume_db = -3.0
+	battle._duck_music(true)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, -3.0 + Battle.MUSIC_DUCK_DB, 0.01)
+	battle._duck_music(false)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, -3.0, 0.01, "back to where it was, not to 0")
+
+
+func test_ducking_again_mid_fade_keeps_the_original_volume() -> void:
+	battle._duck_music(true)
+	battle._duck_music(false)
+	battle._duck_music(true)
+	battle._duck_music(false)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, 0.0, 0.01)

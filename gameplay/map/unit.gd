@@ -5,6 +5,10 @@ extends RefCounted
 ## Built from a UnitData definition. Board state (position, team, turn flags)
 ## lives with whoever owns the board, not here.
 
+## HP went up through heal(): an item, a staff, a fort, a heal-on-hit weapon.
+## [param amount] is what was actually gained, after the max-HP cap.
+signal healed(amount: int)
+
 const MAX_EXPERIENCE := 99
 
 var data: UnitData
@@ -63,7 +67,10 @@ func take_damage(amount: int) -> void:
 
 
 func heal(amount: int) -> void:
+	var prev_hp := current_hp
 	current_hp = clampi(current_hp + maxi(amount, 0), 0, max_hp())
+	if prev_hp < current_hp:
+		healed.emit(current_hp - prev_hp)
 
 
 ## Personal growth rates if the definition has them, otherwise the class's.

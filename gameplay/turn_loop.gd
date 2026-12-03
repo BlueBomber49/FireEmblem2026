@@ -225,12 +225,12 @@ func _start_enemy_phase() -> void:
 	phase_changed.emit(phase)
 	# Before begin_turn, which gathers the phase's enemies: arrivals act this phase.
 	run_events(phase)
-	var heals := heal_on_terrain(UnitReference.Faction.ENEMY)
 	enemy_controller.begin_turn()
 	level.update_tints()
 	if battle != null:
 		await battle.announce_phase(phase)
-		await battle.show_terrain_heals(heals)
+		heal_on_terrain(UnitReference.Faction.ENEMY)
+		await battle.heal_effects_finished()
 	# Arrivals and dialogue play out before any enemy moves.
 	await _present_events()
 
@@ -245,6 +245,8 @@ func _execute_enemy_action(enemy: LevelUnitState, action: EnemyAIAction) -> void
 	match action.type:
 		EnemyAIAction.Type.HEAL:
 			enemy.unit.use_item(action.inventory_index)
+			if battle != null:
+				await battle.heal_effects_finished()
 		EnemyAIAction.Type.MOVE:
 			await _move_enemy(enemy, node, action.destination)
 		EnemyAIAction.Type.ATTACK:
@@ -276,31 +278,25 @@ func _begin_player_phase() -> void:
 	level.acting_faction = UnitReference.Faction.PLAYER
 	# Before phase_changed, so Battle's refresh for the new phase includes arrivals.
 	run_events(phase)
-	var heals := heal_on_terrain(UnitReference.Faction.PLAYER)
 	phase_changed.emit(phase)
 	level.update_tints()
 	if battle != null:
 		await battle.announce_phase(phase)
-		await battle.show_terrain_heals(heals)
 	await _present_events()
+	if battle != null:
+		heal_on_terrain(UnitReference.Faction.PLAYER)
+		await battle.heal_effects_finished()
 
 
 ## Start of `faction`'s phase: each of its living units standing on terrain that
 ## heals (TerrainData.heal_percent, e.g. a fort's 20) gets that percent of its
-## max HP back, as in FE7. Returns {"unit": LevelUnitState, "amount": HP gained}
-## for each unit that actually gained HP (one at full HP isn't listed), in map
-## order, for Battle.show_terrain_heals.
-func heal_on_terrain(faction: UnitReference.Faction) -> Array[Dictionary]:
-	var healed: Array[Dictionary] = []
+## max HP back, as in FE7.
+func heal_on_terrain(faction: UnitReference.Faction) -> void:
 	for state: LevelUnitState in level.level_state.level_units.values():
 		if state.unit_ref.faction == faction and state.is_alive():
 			var td: TerrainData = level.pathfinding.terrain_at(state.cell)
 			if td != null and td.heal_percent > 0:
-				var before := state.current_hp
 				state.unit.heal((td.heal_percent * state.unit.max_hp())/100)
-				if state.current_hp > before:
-					healed.append({"unit": state, "amount": state.current_hp - before})
-	return healed
 
 
 ## Finishes the level if the objective says it's over. True when it did, or when

@@ -9,6 +9,14 @@ extends Resource
 ## Instances live in resources/terrain/<id>.tres.
 
 const TERRAIN_DIR := "res://resources/terrain/"
+## Extra full-cell tiles available to these terrain atlases.
+const VARIED_FILL_TERRAINS := ["grass", "sand", "dirt"]
+const FILL_VARIANTS := [
+	Vector2i(1, 1),
+	Vector2i(5, 0),
+	Vector2i(5, 1),
+	Vector2i(5, 2),
+]
 
 ## CornerMask -> atlas offset from `atlas_origin`.
 const DEFAULT_LAYOUT := {
@@ -67,4 +75,8 @@ func all_atlas_coords() -> Array[Vector2i]:
 		var c := atlas_coords(mask)
 		if not coords.has(c):
 			coords.append(c)
+	if id in VARIED_FILL_TERRAINS:
+		for c in FILL_VARIANTS:
+			if not coords.has(c):
+				coords.append(c)
 	return coords
