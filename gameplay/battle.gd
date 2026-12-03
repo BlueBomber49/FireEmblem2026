@@ -31,7 +31,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -81,6 +81,7 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var terrain_panel: TerrainPanel = %TerrainPanel
 @onready var unit_panel: UnitPanel = %UnitPanel
 @onready var status_screen: StatusScreen = %StatusScreen
+@onready var chapter_status: ChapterStatus = %ChapterStatus
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
@@ -171,6 +172,7 @@ func _ready() -> void:
 	heal_forecast.cancelled.connect(_on_heal_cancelled)
 	status_screen.cycle_requested.connect(_on_status_cycle)
 	status_screen.closed.connect(_on_status_closed)
+	chapter_status.closed.connect(_enter_free_state)
 	cursor.moved.connect(_on_cursor_moved)
 	turn_loop.phase_changed.connect(_on_phase_changed)
 	# Before setup: a level can be over at once (no enemies), ending inside it.
@@ -400,6 +402,9 @@ func cancel() -> void:
 		State.STATUS:
 			status_screen.close()
 			_on_status_closed()
+		State.CHAPTER_STATUS:
+			chapter_status.close()
+			_enter_free_state()
 
 
 ## Right click on `cell`: the status screen of a unit there while nothing is
@@ -1300,10 +1305,15 @@ func _open_map_menu() -> void:
 	_update_panels()
 
 
-## Danger Zone toggles the enemy threat and End ends the turn; the other options
-## just close the menu.
+## Status shows the chapter status page, Danger Zone toggles the enemy threat
+## and End ends the turn.
 func _on_map_menu_option(option_id: StringName) -> void:
 	match option_id:
+		&"status":
+			state = State.CHAPTER_STATUS
+			chapter_status.open(ChapterStatus.Info.from_level(level.level_state))
+			_update_panels()
+			return
 		&"danger_zone":
 			toggle_danger_zone()
 		&"end":

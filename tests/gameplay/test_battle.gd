@@ -802,11 +802,22 @@ func test_end_turn_refreshes_every_unit() -> void:
 	assert_eq(battle.level.unit_nodes["lyn"].modulate, Color.WHITE)
 
 
-func test_other_map_menu_options_just_close() -> void:
+func test_the_map_menu_offers_only_what_works() -> void:
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	battle.confirm()
+	assert_eq(battle.map_menu.options, [&"status", &"danger_zone", &"end"] as Array[StringName])
+
+
+func test_map_menu_status_shows_the_chapter_and_closes_back_to_the_map() -> void:
 	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
 	battle.confirm()
 	battle.map_menu.option_selected.emit(&"status")
+	assert_eq(battle.state, Battle.State.CHAPTER_STATUS)
+	assert_true(battle.chapter_status.visible)
+	assert_false(battle.terrain_panel.visible, "the panels step aside")
+	battle.cancel()
 	assert_eq(battle.state, Battle.State.FREE)
+	assert_false(battle.chapter_status.visible)
 	assert_false(lyn.has_acted)
 
 
