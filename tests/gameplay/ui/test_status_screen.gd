@@ -54,6 +54,27 @@ func test_header_and_stats() -> void:
 	assert_eq(_stat("resistance").text, str(info.stats["resistance"]))
 
 
+func _growth(field: String) -> Label:
+	return _screen.get_node("%StatGrid").get_node(field.to_pascal_case() + "Growth") as Label
+
+
+func test_growths_show_after_each_stat_and_hp() -> void:
+	var info := _lyn_info()
+	info.growths = {"hp": 70, "strength": 40, "speed": 60, "resistance": 30}
+	_screen.open(info, true)
+	assert_eq(_growth("strength").text, "40%")
+	assert_eq(_growth("speed").text, "60%")
+	assert_eq(_label("HpGrowth").text, "70%")
+
+
+func test_no_growths_means_an_empty_column() -> void:
+	var info := _lyn_info()
+	info.growths = {}
+	_screen.open(info, true)
+	assert_eq(_growth("strength").text, "")
+	assert_eq(_label("HpGrowth").text, "")
+
+
 func test_inventory_rows() -> void:
 	_screen.open(_lyn_info(), true)
 	assert_eq(_screen.get_node("%ItemRows").get_child_count(), StatusScreen.ITEM_ROWS)

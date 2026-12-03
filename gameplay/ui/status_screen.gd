@@ -2,7 +2,8 @@ class_name StatusScreen
 extends Control
 ## A unit's full status page over the dimmed map, like Fire Emblem's R-button
 ## screen: portrait, name, class, level, EXP and HP on top, stats on the left
-## and the inventory on the right.
+## and the inventory on the right. Player units also show each stat's growth
+## rate (the chance it rises on a level up) after it, HP's after the HP bar.
 ##
 ## It only shows the UnitInfo it's given. Whoever opens it decides which unit
 ## comes next when the player cycles, through [signal cycle_requested].
@@ -21,6 +22,8 @@ const STAT_ROWS := [
 	["Def", "defense"],
 	["Res", "resistance"],
 ]
+## The growth column's colour, lighter than the stats so the two read apart.
+const GROWTH_COLOR := Color(0.75, 0.85, 1.0)
 ## Always this many inventory rows, so the page keeps one size.
 const ITEM_ROWS := Inventory.DEFAULT_CAPACITY
 const UNUSABLE_COLOR := ItemMenu.UNUSABLE_COLOR
@@ -35,6 +38,7 @@ var can_cycle := false
 @onready var _experience: Label = %Experience
 @onready var _hp: Label = %Hp
 @onready var _hp_bar: ProgressBar = %HpBar
+@onready var _hp_growth: Label = %HpGrowth
 @onready var _movement: Label = %Movement
 @onready var _constitution: Label = %Constitution
 @onready var _stat_grid: GridContainer = %StatGrid
@@ -50,6 +54,10 @@ func _ready() -> void:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_stat_grid.add_child(value)
+		var growth := _label(String(row[1]).to_pascal_case() + "Growth", "", 28)
+		growth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		growth.add_theme_color_override(&"font_color", GROWTH_COLOR)
+		_stat_grid.add_child(growth)
 	for i in ITEM_ROWS:
 		var row := HBoxContainer.new()
 		row.name = "Item%d" % i
@@ -82,16 +90,23 @@ func show_unit(info: UnitInfo) -> void:
 	_experience.text = str(info.experience)
 	_hp.text = "%d/%d" % [info.hp, info.max_hp]
 	UnitPanel.show_hp(_hp_bar, info.hp, info.max_hp)
+	_hp_growth.text = _growth_text(info, "hp")
 	_movement.text = str(info.stats.get("movement", 0))
 	_constitution.text = str(info.stats.get("constitution", 0))
 	for row: Array in STAT_ROWS:
 		(_stat_grid.get_node(String(row[1]).to_pascal_case()) as Label).text = str(info.stats.get(row[1], 0))
+		(_stat_grid.get_node(String(row[1]).to_pascal_case() + "Growth") as Label).text = _growth_text(info, row[1])
 	for i in ITEM_ROWS:
 		_show_item(_item_rows.get_child(i), info.items[i] if i < info.items.size() else null)
 
 
 func close() -> void:
 	hide()
+
+
+## "40%", or "" for a unit whose growths aren't shown (UnitInfo.growths empty).
+static func _growth_text(info: UnitInfo, stat: String) -> String:
+	return "%d%%" % int(info.growths[stat]) if info.growths.has(stat) else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
