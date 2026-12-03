@@ -78,6 +78,9 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
+@onready var level_up_screen: LevelUpScreen = %LevelUpScreen
+@onready var combat_hp: CombatHpWindow = %CombatHp
+@onready var objective_panel: ObjectivePanel = %ObjectivePanel
 @onready var item_popup: ItemPopup = %ItemPopup
 @onready var turn_loop: TurnLoop = $TurnLoop
 @onready var music: AudioStreamPlayer = $Music
@@ -86,6 +89,9 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 ## Play the "Player Phase" / "Enemy Phase" banners. Tests turn this off before
 ## adding the scene, so phases change instantly.
 @export var show_banners := true
+## Show the HP window during fights. Tests that don't care turn it off so
+## fights resolve without waiting for the HP to count down.
+@export var show_combat_hp := true
 ## Where event and quote dialogue files are read from (tests point it at fixtures).
 var dialogue_dir := DialogueData.DEFAULT_DIR
 
@@ -135,6 +141,8 @@ var last_hovered: LevelUnit
 ## 0-99 for Combat.resolve; replace it to script a fight.
 var roll: Callable = _random_roll
 var rng := RandomNumberGenerator.new()
+## The unit on the HP window's left (the one that started the current fight).
+var _combat_left: LevelUnitState
 
 
 func _ready() -> void:
@@ -807,9 +815,7 @@ func execute_enemy_attack(attacker: LevelUnitState, target: LevelUnitState) -> v
 ## from the hits, then the attacker's action is spent.
 func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	await play_quote(Quotes.battle_quote(attacker.unit_ref, target.unit_ref, level.level_state.played_quotes))
-	var strikes := Combat.resolve(attacker, target, level.level_state, roll)
-	for strike in strikes:
-		await _play_strike(strike)
+	var strikes := await _run_fight(attacker, target)
 	await award_experience(attacker, target, strikes)
 	await award_drops(strikes)
 	_apply_area_heals(strikes)
@@ -832,19 +838,38 @@ func _apply_area_heals(strikes: Array[Combat.Strike]) -> void:
 			unit.unit.heal(weapon.heal_amount)
 
 
-func _play_strike(strike: Combat.Strike) -> void:
+## Resolves the fight and plays it strike by strike, with the HP window up
+## when show_combat_hp is on. Shared by player and enemy attacks.
+func _run_fight(attacker: LevelUnitState, target: LevelUnitState) -> Array[Combat.Strike]:
+	var strikes := Combat.resolve(attacker, target, level.level_state, roll)
+	if show_combat_hp:
+		# Built before any strike: a fallen unit's node is freed mid-fight.
+		_combat_left = attacker
+		combat_hp.open(UnitInfo.from_level_unit(level.unit_nodes[attacker.unit_ref.id]),
+				UnitInfo.from_level_unit(level.unit_nodes[target.unit_ref.id]))
+	for strike in strikes:
+		await _play_strike(strike)
+	if show_combat_hp:
+		await combat_hp.close()
+		_combat_left = null
+	return strikes
 
+
+func _play_strike(strike: Combat.Strike) -> void:
 	var striker: LevelUnit = level.unit_nodes[strike.attacker.unit_ref.id]
 	var target: LevelUnit = level.unit_nodes[strike.defender.unit_ref.id]
 	play_strike_sound_effect(strike)
 	await striker.play_once("attack", strike_direction(strike.defender.cell - strike.attacker.cell))
+	if show_combat_hp:
+		var side := CombatHpWindow.LEFT if strike.defender == _combat_left else CombatHpWindow.RIGHT
+		await combat_hp.play_strike(side, strike.damage, strike.hp_after)
 	strike.defender.current_hp = strike.hp_after
-	
 	if not strike.defender.is_alive():
 		# Last words come before the fade, while the unit is still on the map.
 		await play_quote(Quotes.death_quote(strike.defender.unit_ref, level.level_state.played_quotes))
 		await level.fade_out_unit(target)
-		
+
+
 func play_strike_sound_effect(strike: Combat.Strike) -> void:
 	if strike.hit:
 		match strike.attacker.unit.equipped_weapon().weapon_type:
@@ -870,8 +895,8 @@ static func strike_direction(offset: Vector2i) -> Vector2i:
 
 
 ## After a fight: the player unit in it gains EXP (attacking or defending), if it
-## survived and isn't at level 20. Shows the popup when show_banners is on, and
-## returns once it's gone. Allies and enemies never gain EXP.
+## survived and isn't at level 20. Shows the EXP popup when show_banners is on,
+## then the level-up screen once per level gained, and returns once they're gone. Allies and enemies never gain EXP.
 func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Combat.Strike]) -> void:
 	for pair: Array[LevelUnitState] in [[a, b], [b, a]] as Array[Array]:
 		var me := pair[0]
@@ -889,7 +914,19 @@ func award_experience(a: LevelUnitState, b: LevelUnitState, strikes: Array[Comba
 		var level_ups := Experience.gain(me.unit, amount, roll)
 		experience_gained.emit(me.unit_ref.id, amount, level_ups)
 		if show_banners:
-			await exp_popup.play(me.unit_ref.display_name(), start, amount, level_ups, me.unit.experience)
+			await _show_exp_gain(me, start, amount, level_ups)
+
+
+## The EXP popup, then the level-up screen once per level gained. Shared by
+## fights and staff heals.
+func _show_exp_gain(unit: LevelUnitState, start: int, amount: int,
+		level_ups: Array[Dictionary]) -> void:
+	await exp_popup.play(unit.unit_ref.display_name(), start, amount, level_ups.size(),
+			unit.unit.experience)
+	if not level_ups.is_empty():
+		var info := UnitInfo.from_level_unit(level.unit_nodes[unit.unit_ref.id])
+		for stage in LevelUpInfo.stages(info, level_ups):
+			await level_up_screen.play(stage)
 
 
 # --- Staff heals -------------------------------------------------------------
@@ -979,8 +1016,7 @@ func award_staff_experience(healer: LevelUnitState, staff: StaffData) -> void:
 	var level_ups := Experience.gain(healer.unit, amount, roll)
 	experience_gained.emit(healer.unit_ref.id, amount, level_ups)
 	if show_banners:
-		await exp_popup.play(healer.unit_ref.display_name(), start, amount, level_ups,
-				healer.unit.experience)
+		await _show_exp_gain(healer, start, amount, level_ups)
 
 
 ## Cells `staff` reaches from where `unit` stands (its min-max range).
@@ -1268,16 +1304,26 @@ func _update_arrow() -> void:
 ## The terrain and unit panels are only for free-cursor play. The terrain panel
 ## stays in its default bottom-left corner; to flip it away from the cursor
 ## instead, call terrain_panel.set_side(RIGHT if _is_left_half(cursor.cell) else LEFT).
-## The unit panel, top-left, keeps showing the last unit the cursor was on, and
-## hides during the enemy phase.
+## The unit panel keeps showing the last unit the cursor was on, in the top
+## corner away from the cursor, and hides during the enemy phase. The objective
+## panel takes the other top corner.
 func _update_panels() -> void:
 	if _banner_up():
 		terrain_panel.hide()
 		unit_panel.hide()
+		objective_panel.hide()
 		return
+	var unit_side := (UnitPanel.ScreenSide.RIGHT if _is_left_half(cursor.cell)
+			else UnitPanel.ScreenSide.LEFT)
+	unit_panel.set_side(unit_side)
 	terrain_panel.visible = _cursor_is_free()
 	if terrain_panel.visible:
 		terrain_panel.set_terrain(terrain_info_at(cursor.cell))
+	# Rebuilt on every update, so kills, new turns and set_objective show at once.
+	objective_panel.visible = terrain_panel.visible
+	if objective_panel.visible:
+		objective_panel.set_objective(ObjectiveInfo.from_objective(level.level_state.objective,
+				level.level_state))
 	if _cursor_is_free():
 		var hovered := level.unit_at(cursor.cell)
 		if hovered != null:
@@ -1289,9 +1335,14 @@ func _update_panels() -> void:
 	unit_panel.visible = _cursor_is_free() and player_turn and last_hovered != null
 	if unit_panel.visible:
 		unit_panel.set_unit(UnitInfo.from_level_unit(last_hovered))
+	# The objective gives up the top-right only while the unit panel is there.
+	objective_panel.set_side(ObjectivePanel.ScreenSide.LEFT
+			if unit_panel.visible and unit_side == UnitPanel.ScreenSide.RIGHT
+			else ObjectivePanel.ScreenSide.RIGHT)
 
 
-## Unused while the panels stay on the left; kept for flipping them with set_side.
+## Whether `cell` is in the map's left half. The camera stays centered on the
+## map, so that's also the screen's left half.
 func _is_left_half(cell: Vector2i) -> bool:
 	var bounds := level.level_state.map_data.bounds()
 	return cell.x < bounds.position.x + bounds.size.x / 2.0

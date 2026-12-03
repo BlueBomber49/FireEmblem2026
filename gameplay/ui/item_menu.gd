@@ -115,15 +115,17 @@ func _build_row(index: int, item: UnitInfo.ItemInfo) -> void:
 	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(columns)
 
-	# Empty until there's item art, like the forecast's weapon icons.
+	# Empty until there's item art, like the forecast's weapon icons. Hidden
+	# while it has none, so it doesn't leave a gap before the "E".
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.custom_minimum_size = ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.visible = icon.texture != null
 	columns.add_child(icon)
 
 	var color := Color.WHITE if item.usable else UNUSABLE_COLOR
-	columns.add_child(_row_label("Equipped", "E" if item.equipped else "", color, 24))
+	columns.add_child(_row_label("Equipped", "E" if item.equipped else "", color, 12))
 	var item_name := _row_label("ItemName", item.item_name, color)
 	item_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(item_name)

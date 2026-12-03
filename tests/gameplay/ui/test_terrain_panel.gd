@@ -64,7 +64,8 @@ func test_set_side_moves_between_bottom_corners() -> void:
 
 func test_whole_panel_sits_inside_the_margin() -> void:
 	_panel.set_terrain(_terrain("Sea"))
-	assert_eq(_panel.offset_bottom, -float(TerrainPanel.MARGIN), "bottom edge on screen")
+	assert_eq(_panel.offset_bottom, -float(UiLayout.MARGIN + UiLayout.HINT_HEIGHT),
+			"bottom edge on screen, above the hint")
 	assert_eq(_panel.offset_bottom - _panel.offset_top, _panel.size.y,
 			"pinned by its real size, fixed width included")
 	assert_eq(_panel.size.x, _panel.custom_minimum_size.x)

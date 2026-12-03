@@ -18,7 +18,7 @@ const MARGIN := 8
 func _ready() -> void:
 	hide()
 	# A click anywhere on the map confirms, so the panel lets mouse input through.
-	TerrainPanel.ignore_mouse(self)
+	UiLayout.ignore_mouse(self)
 	set_anchors_and_offsets_preset(PRESET_TOP_LEFT, PRESET_MODE_MINSIZE, MARGIN)
 
 
