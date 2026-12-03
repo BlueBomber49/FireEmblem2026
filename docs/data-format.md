@@ -141,7 +141,7 @@ Under `map_data`, `walls` and `doors` are lists of cells and `forts` is a list o
 - Wall tiles are picked automatically from `assets/tilesets/wall_tileset.png` by the neighbouring cells: a wall with wall below it draws its flat top, otherwise its brick front face, and the walls to its left and right pick the end or middle piece. Doors count as wall for their neighbours, open or closed.
 - Door tiles come from `assets/tilesets/door_tilesest.png`. A door with wall (or door) above or below it and none beside it is vertical; anything else is horizontal. An open horizontal door draws its open tile; an open vertical door draws nothing.
 - Fort tiles come from `assets/tilesets/fort_tileset.png`; `variant` picks the look (0 or 1).
-- A cell holds one of a wall, a door, a fort or a chest (chests are below). If a hand-edited file lists a cell in more than one of wall, door and fort, it plays as the fort, else the door.
+- A cell holds one of a wall, a door, a fort or a chest (chests are below). If a hand-edited file lists a cell in more than one of wall, door, fort and chest, it plays as the chest, else the fort, else the door.
 
 ### Chests
 
@@ -151,8 +151,8 @@ Under `map_data`, `chests` is an optional list of chests, each a cell and the id
 "chests": [{"cell": [6, 3], "item": "vulnerary"}]
 ```
 
-- A chest stands on the terrain painted under it and doesn't change its rules, so put it on walkable ground.
-- Any player unit standing on a closed chest can choose **Chest** in its unit menu, as long as its inventory isn't full. The item goes into its inventory with full uses, the chest shows open (`assets/tilesets/chest_tileset.png`: closed, then open), and the unit's action ends.
+- A chest blocks movement like a wall (the `chest` terrain in `resources/terrain_data/chest.json`: fliers pass over it, as over walls), whether it's open or not. Keep at least one side of it reachable.
+- Any player unit next to a closed chest (up, down, left or right) can choose **Chest** in its unit menu, as long as its inventory isn't full. The item goes into its inventory with full uses, the chest shows open (`assets/tilesets/chest_tileset.png`: closed, then open), and the unit's action ends. With two closed chests next to it, it opens the first going up, right, down, left.
 - An unknown item id is reported as a warning when the level loads.
 - In the map editor's Walls mode, pick **Chest** and its **Contents**, then left-click to place (painting over a chest changes what it holds) and right-click to erase. Hover a chest to see its contents in the status line. A cell holds one wall, door, chest or fort.
 

@@ -566,20 +566,29 @@ func _on_unit_menu_cancelled() -> void:
 # --- Chests --------------------------------------------------------------------
 
 
-## Whether `unit` can open the chest on its cell, so the unit menu offers Chest.
+## Whether `unit` can open a chest next to it, so the unit menu offers Chest.
 func can_open_chest(unit: LevelUnitState) -> bool:
-	if not unit.unit.inventory.is_full() and not level.level_state.map_data.chest_item_at(unit.cell).is_empty():
-		return true
-	return false
+	return not unit.unit.inventory.is_full() and not adjacent_chests(unit).is_empty()
 
 
-## The selected unit takes the item from the chest it stands on, the chest
-## shows open, and the unit's action ends, like Wait.
+## The closed chests next to `unit`, in up, right, down, left order. Chests
+## block movement, so they're opened from a neighbouring cell.
+func adjacent_chests(unit: LevelUnitState) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for offset in Pathfinding.NEIGHBOURS:
+		if not level.level_state.map_data.chest_item_at(unit.cell + offset).is_empty():
+			found.append(unit.cell + offset)
+	return found
+
+
+## The selected unit takes the item from the first chest next to it, the chest
+## shows open (and still blocks), and the unit's action ends, like Wait.
 func open_chest() -> void:
 	var me := level.selected.state
-	var item := GameData.get_item(StringName(level.level_state.map_data.chest_item_at(me.cell)))
+	var chest: Vector2i = adjacent_chests(me)[0]
+	var item := GameData.get_item(StringName(level.level_state.map_data.chest_item_at(chest)))
 	me.unit.inventory.add(item)
-	level.level_state.map_data.opened_chests.append(me.cell)
+	level.level_state.map_data.opened_chests.append(chest)
 	level.repaint_walls()
 	if show_banners:
 		state = State.SCENE  # the popup takes confirm; the map waits

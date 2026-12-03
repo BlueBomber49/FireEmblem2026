@@ -316,10 +316,14 @@ func test_map_without_chests_loads_with_none() -> void:
 	assert_true(MapData.fromJson(SAMPLE).chests.is_empty())
 
 
-func test_chests_leave_the_terrain_under_them_alone() -> void:
+func test_a_chest_plays_as_chest_terrain_open_or_not() -> void:
 	var data := _walled_map()
 	data.chests[Vector2i(0, 0)] = "vulnerary"
-	assert_eq(data.rules_terrain_at(Vector2i(0, 0)), "grass")
+	data.invalidate_terrain_cache()
+	assert_eq(data.rules_terrain_at(Vector2i(0, 0)), MapData.CHEST_TILE)
+	data.opened_chests.append(Vector2i(0, 0))
+	data.invalidate_terrain_cache()
+	assert_eq(data.rules_terrain_at(Vector2i(0, 0)), MapData.CHEST_TILE, "still blocks once opened")
 	data.chests[Vector2i(7, 7)] = "vulnerary"
 	assert_false(data.is_drawn(Vector2i(7, 7)), "a chest alone doesn't make ground")
 
