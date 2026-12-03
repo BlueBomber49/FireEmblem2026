@@ -92,6 +92,31 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var turn_loop: TurnLoop = $TurnLoop
 @onready var music: AudioStreamPlayer = $Music
 @onready var sound_effects: AudioStreamPlayer = $SoundEffects
+@onready var hint: Label = $UI/Hint
+
+## The controls line at the bottom, for each state the player acts in. A state
+## missing here (walking, a run-in) hides the line; see hint_text.
+const HINTS := {
+	State.FREE: "Arrows/mouse: move    Z/click: select    A: act in place    R/right-click: status    D: danger zone",
+	State.UNIT_SELECTED: "Z/click: move    X/right-click: cancel",
+	State.UNIT_MENU: "Up/down: choose    Z/click: pick    X/right-click: undo the move",
+	State.ITEM_MENU: "Up/down: choose    Z/click: pick    X/right-click: back",
+	State.MAP_MENU: "Up/down: choose    Z/click: pick    X/right-click: close",
+	State.TARGETING: "Up/down: target    Left/right: weapon    Z/click: attack    X/right-click: back",
+	State.STAFF_TARGETING: "Up/down: target    Left/right: staff    Z/click: heal    X/right-click: back",
+	State.TRADE_PICK: "Up/down or click: partner    Z: trade    X/right-click: back",
+	State.TRADING: "Z/click: pick an item, then where it goes    X/right-click: back",
+	State.CHAPTER_STATUS: "Z/X/click: close",
+	State.COMBAT: "Hold Z: speed up",
+}
+## Added to the UNIT_SELECTED line when the selected unit has a weapon / a staff
+## it can use.
+const ATTACK_CLICK_HINT := "Click an enemy: attack"
+const HEAL_CLICK_HINT := "Click a hurt ally: heal"
+## While dialogue plays over the map (events and quotes), whatever the state.
+const DIALOGUE_HINT := "Z/click: next line    X: skip"
+## While an item popup waits (a chest, a drop).
+const POPUP_HINT := "Z/click: continue"
 
 ## Play the "Player Phase" / "Enemy Phase" banners. Tests turn this off before
 ## adding the scene, so phases change instantly.
@@ -127,6 +152,8 @@ var origin_has_moved := false
 var direct_attack := false
 ## Like direct_attack, for the heal forecast opened by clicking a hurt ally.
 var direct_heal := false
+## True while play_dialogue has a dialogue up, for the controls line.
+var _dialogue_up := false
 ## Player units next to the selected one while choosing whom to trade with.
 var partners: Array[LevelUnitState] = []
 var partner_index := 0
@@ -155,6 +182,42 @@ var roll: Callable = _random_roll
 var rng := RandomNumberGenerator.new()
 ## The unit on the HP window's left (the one that started the current fight).
 var _combat_left: LevelUnitState
+
+
+## Keeps the controls line in step with the state. Cheap: it only touches the
+## label when the text changes.
+func _process(_delta: float) -> void:
+	var text := hint_text()
+	if hint.text != text:
+		hint.text = text
+	hint.visible = not text.is_empty()
+
+
+## What the controls line should say right now: dialogue and popups first, then
+## the state's line, and nothing outside the player phase (the status screen
+## shows its own keys).
+func hint_text() -> String:
+	if _dialogue_up:
+		return DIALOGUE_HINT
+	if item_popup.visible:
+		return POPUP_HINT
+	if turn_loop != null and not turn_loop.is_player_turn() and state != State.COMBAT:
+		return ""
+	if state == State.UNIT_SELECTED and level.selected != null:
+		return _unit_selected_hint(level.selected.state.unit)
+	return HINTS.get(state, "")
+
+
+## "Z/click: move", then the clicks this unit can use: attack only with a
+## weapon its class wields, heal only with a staff it can use.
+func _unit_selected_hint(unit: Unit) -> String:
+	var parts := PackedStringArray(["Z/click: move"])
+	if not unit.usable_weapon_indices().is_empty():
+		parts.append(ATTACK_CLICK_HINT)
+	if not unit.usable_staff_indices().is_empty():
+		parts.append(HEAL_CLICK_HINT)
+	parts.append("X/right-click: cancel")
+	return "    ".join(parts)
 
 
 func _ready() -> void:
@@ -1654,6 +1717,7 @@ func play_dialogue(dialogue_id: StringName) -> void:
 		push_warning("Battle: dialogue '%s' has no lines that load; skipped." % dialogue_id)
 		return
 	var scene: Cutscene = CutsceneScene.instantiate()
+	_dialogue_up = true
 	scene.get_node("Background").visible = false
 	scene.get_node("%Backdrop").visible = false
 	var done := [false]
@@ -1663,6 +1727,7 @@ func play_dialogue(dialogue_id: StringName) -> void:
 	dialogue_shown.emit(dialogue_id)
 	while not done[0]:
 		await scene.finished
+	_dialogue_up = false
 	$UI.remove_child(scene)
 	scene.queue_free()
 

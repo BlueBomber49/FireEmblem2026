@@ -2059,3 +2059,51 @@ func test_no_terrain_heals_show_nothing() -> void:
 	battle.show_banners = true
 	await battle.show_terrain_heals([] as Array[Dictionary])
 	assert_eq(battle.state, Battle.State.FREE)
+
+
+# --- Controls line ----------------------------------------------------------------
+
+
+func test_the_controls_line_follows_the_state() -> void:
+	assert_eq(battle.hint_text(), Battle.HINTS[Battle.State.FREE])
+	_select_lyn()
+	assert_string_contains(battle.hint_text(), Battle.ATTACK_CLICK_HINT)
+	assert_false(battle.hint_text().contains(Battle.HEAL_CLICK_HINT), "Lyn has no staff")
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_string_contains(battle.hint_text(), "undo the move")
+	battle.cancel()
+	battle.state = Battle.State.TARGETING
+	assert_string_contains(battle.hint_text(), "Left/right: weapon")
+	battle.state = Battle.State.FREE
+
+
+func test_only_a_staff_user_is_told_it_can_click_to_heal() -> void:
+	var wil := _make_wil_a_healer()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_string_contains(battle.hint_text(), Battle.HEAL_CLICK_HINT)
+	assert_false(battle.hint_text().contains(Battle.ATTACK_CLICK_HINT), "Heal alone can't attack")
+
+
+func test_the_controls_line_is_hidden_while_walking() -> void:
+	battle.state = Battle.State.MOVING
+	assert_eq(battle.hint_text(), "")
+	battle._process(0.0)
+	assert_false(battle.hint.visible)
+
+
+func test_the_controls_line_shows_dialogue_keys_during_dialogue() -> void:
+	battle._dialogue_up = true
+	battle.state = Battle.State.COMBAT
+	assert_eq(battle.hint_text(), Battle.DIALOGUE_HINT)
+	battle._dialogue_up = false
+
+
+func test_every_controls_line_fits_the_screen() -> void:
+	var font := battle.hint.get_theme_font(&"font")
+	var size := battle.hint.get_theme_font_size(&"font_size")
+	var both := "    ".join(["Z/click: move", Battle.ATTACK_CLICK_HINT, Battle.HEAL_CLICK_HINT, "X/right-click: cancel"])
+	for text: String in Battle.HINTS.values() + [Battle.DIALOGUE_HINT, Battle.POPUP_HINT, both]:
+		assert_lt(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, 640.0, text)
