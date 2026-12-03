@@ -156,7 +156,23 @@ func _paint_layer(tile_layer: TileMapLayer, layer: MapLayer, terrain: TerrainTyp
 	var source_id := tiles.source_id_for(terrain)
 	var masks := layer.cell_masks()
 	for cell in masks:
-		tile_layer.set_cell(cell, source_id, terrain.atlas_coords(masks[cell]))
+		var mask: int = masks[cell]
+		var atlas_coords := terrain.atlas_coords(mask)
+		if mask == CornerMask.FILL and terrain.id in TerrainType.VARIED_FILL_TERRAINS:
+			# Seed each cell independently so repainting stays stable without the
+			# diagonal bands produced by a simple coordinate modulo.
+			var cell_rng := RandomNumberGenerator.new()
+			cell_rng.seed = hash("%s:%s:%d:%d" % [layer.name, terrain.id, cell.x, cell.y])
+			var roll := cell_rng.randi_range(0, 99)
+			if roll < 42:
+				atlas_coords = Vector2i(1, 1)
+			elif roll < 84:
+				atlas_coords = Vector2i(5, 0)
+			elif roll < 91:
+				atlas_coords = Vector2i(5, 1)
+			else:
+				atlas_coords = Vector2i(5, 2)
+		tile_layer.set_cell(cell, source_id, atlas_coords)
 
 
 func _build_walls(z: int) -> void:
