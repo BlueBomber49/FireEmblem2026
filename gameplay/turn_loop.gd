@@ -214,11 +214,12 @@ func _start_enemy_phase() -> void:
 	phase_changed.emit(phase)
 	# Before begin_turn, which gathers the phase's enemies: arrivals act this phase.
 	run_events(phase)
-	heal_on_terrain(UnitReference.Faction.ENEMY)
 	enemy_controller.begin_turn()
 	level.update_tints()
 	if battle != null:
 		await battle.announce_phase(phase)
+		heal_on_terrain(UnitReference.Faction.ENEMY)
+		await battle.heal_effects_finished()
 	# Arrivals and dialogue play out before any enemy moves.
 	await _present_events()
 
@@ -233,6 +234,8 @@ func _execute_enemy_action(enemy: LevelUnitState, action: EnemyAIAction) -> void
 	match action.type:
 		EnemyAIAction.Type.HEAL:
 			enemy.unit.use_item(action.inventory_index)
+			if battle != null:
+				await battle.heal_effects_finished()
 		EnemyAIAction.Type.MOVE:
 			await _move_enemy(enemy, node, action.destination)
 		EnemyAIAction.Type.ATTACK:
@@ -264,12 +267,14 @@ func _begin_player_phase() -> void:
 	level.acting_faction = UnitReference.Faction.PLAYER
 	# Before phase_changed, so Battle's refresh for the new phase includes arrivals.
 	run_events(phase)
-	heal_on_terrain(UnitReference.Faction.PLAYER)
 	phase_changed.emit(phase)
 	level.update_tints()
 	if battle != null:
 		await battle.announce_phase(phase)
 	await _present_events()
+	if battle != null:
+		heal_on_terrain(UnitReference.Faction.PLAYER)
+		await battle.heal_effects_finished()
 
 
 ## Start of `faction`'s phase: each of its living units standing on terrain that

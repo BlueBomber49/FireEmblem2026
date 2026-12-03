@@ -60,6 +60,7 @@ const MELEE_SFX_4: AudioStream = preload("res://assets/audio/SFX/Sword Attack/Sw
 const RANGED_SFX: AudioStream = preload("res://assets/audio/SFX/shoot-arrow.mp3")
 const MISS_SFX: AudioStream = preload("res://assets/audio/SFX/whoosh-miss.mp3")
 const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.wav")
+const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
 const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tscn")
 
 @onready var level: Level = $Level
@@ -130,6 +131,8 @@ var target_index := 0
 ## Units the selected unit can heal while picking a staff target.
 var heal_targets: Array[LevelUnitState] = []
 var heal_target_index := 0
+## Heal effects still playing; heal_effects_finished() waits for them.
+var _heal_effects: Array[HealingEffect] = []
 ## Inventory index of the staff the heal forecast shows; -1 when not healing.
 var staff_preview := -1
 ## The state to go back to when the status screen closes.
@@ -184,6 +187,8 @@ func start() -> void:
 	range_overlay.tile_size = level.tile_size
 	arrow.z_index = level.units_root.z_index
 	arrow.tile_size = level.tile_size
+	for unit_state: LevelUnitState in level.level_state.level_units.values():
+		_watch_heals(unit_state)
 	_deselect()
 	state = State.FREE
 	var first := _first_player_unit()
@@ -633,8 +638,16 @@ func use_item(index: int) -> bool:
 		return false
 	unit_menu.close()
 	item_menu.close()
-	_finish_action()
+	state = State.COMBAT
+	_finish_action_after_heal()
 	return true
+
+
+## The rest of use_item, once the heal has shown. Not awaited: use_item answers
+## at once, and State.COMBAT holds input until this finishes.
+func _finish_action_after_heal() -> void:
+	await heal_effects_finished()
+	_finish_action()
 
 
 ## Equips the weapon in `index` (moves it to the front). Doesn't end the action.
@@ -819,6 +832,7 @@ func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	await award_experience(attacker, target, strikes)
 	await award_drops(strikes)
 	_apply_area_heals(strikes)
+	await heal_effects_finished()
 	if attacker.is_alive():
 		attacker.has_moved = true
 		attacker.has_acted = true
@@ -837,6 +851,30 @@ func _apply_area_heals(strikes: Array[Combat.Strike]) -> void:
 		for unit: LevelUnitState in Combat.area_heal(strike.attacker, level.level_state):
 			unit.unit.heal(weapon.heal_amount)
 
+## Every heal, whatever caused it, shows here: each unit on the map is watched
+## from the moment it's there (start, or arriving as a reinforcement).
+func _watch_heals(state: LevelUnitState) -> void:
+	var on_healed := _on_unit_healed.bind(state)
+	if not state.unit.healed.is_connected(on_healed):
+		state.unit.healed.connect(on_healed)
+
+
+func _on_unit_healed(_amount: int, state: LevelUnitState) -> void:
+	sound_effects.stream = HEAL_SFX
+	sound_effects.play()
+	var node := level.unit_nodes.get(state.unit_ref.id) as LevelUnit
+	if node != null:
+		var effect := node.play_heal_effect()
+		_heal_effects.append(effect)
+		effect.tree_exited.connect(func() -> void: _heal_effects.erase(effect))
+
+
+## Returns once every heal effect on screen, and the heal sound, has finished.
+func heal_effects_finished() -> void:
+	while not _heal_effects.is_empty():
+		await get_tree().process_frame
+	if sound_effects.playing and sound_effects.stream == HEAL_SFX:
+		await sound_effects.finished
 
 ## Resolves the fight and plays it strike by strike, with the HP window up
 ## when show_combat_hp is on. Shared by player and enemy attacks.
@@ -996,6 +1034,7 @@ func _on_heal_confirmed() -> void:
 	staff_preview = -1
 	target.unit.heal(Healing.heal_amount(healer.unit, staff, target.unit))
 	await award_staff_experience(healer, staff)
+	await heal_effects_finished()
 	_finish_action()
 
 
@@ -1490,7 +1529,9 @@ func _refresh_seize_cells(_phase: TurnLoop.Phase) -> void:
 
 
 ## Reinforcements changed the board: tints, the danger zone and hover follow.
-func _on_units_arrived(_ids: Array[String]) -> void:
+func _on_units_arrived(ids: Array[String]) -> void:
+	for id in ids:
+		_watch_heals(level.level_state.level_units[id])
 	level.update_tints()
 	_refresh_danger_zone_for(turn_loop.phase)
 	_update_hover_for(turn_loop.phase)
