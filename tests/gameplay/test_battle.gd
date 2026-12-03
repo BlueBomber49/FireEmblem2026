@@ -1096,6 +1096,7 @@ func test_choosing_open_opens_the_door_and_ends_the_action() -> void:
 	assert_ne(battle.level.pathfinding.terrain_at(door), GameData.get_terrain(&"door"))
 	assert_true(lyn.has_acted)
 	assert_eq(battle.state, Battle.State.FREE)
+	assert_eq(battle.sound_effects.stream, Battle.DOOR_SFX, "with the click")
 
 
 # --- Chests -----------------------------------------------------------------------
@@ -1153,6 +1154,7 @@ func test_opening_a_chest_gives_the_item_and_ends_the_action() -> void:
 	assert_eq(battle.level.walls_layer.get_cell_atlas_coords(CHEST_CELL), ChestTiles.OPEN_COORDS)
 	assert_false(battle.can_open_chest(lyn), "an open chest is empty")
 	assert_false(battle.level.pathfinding.is_passable(lyn, CHEST_CELL), "and still in the way")
+	assert_eq(battle.sound_effects.stream, Battle.CHEST_SFX, "with the latch sound")
 
 
 # --- Seize and the end of the level ----------------------------------------------

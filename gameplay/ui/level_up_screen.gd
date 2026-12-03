@@ -22,8 +22,8 @@ const LEVEL_FLASH := Color(1, 0.85, 0.3)
 ## hold_time instead.
 @export var wait_for_player := true
 @export var hold_time := 0.8
-## Played as the level ticks up, and as each stat rises. Empty for now: a
-## teammate can drop sounds in without touching the code.
+## Played as the level ticks up, and as each stat rises. Both are set to the
+## placeholder stat-up sound in the scene; swap them there without touching code.
 @export var fanfare_stream: AudioStream
 @export var ding_stream: AudioStream
 

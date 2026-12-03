@@ -66,5 +66,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			or event.is_action_pressed(&"status") or (click != null and click.pressed \
 			and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		get_viewport().set_input_as_handled()
+		UiSound.play_cancel(self)
 		close()
 		closed.emit()

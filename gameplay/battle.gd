@@ -61,6 +61,8 @@ const RANGED_SFX: AudioStream = preload("res://assets/audio/SFX/shoot-arrow.mp3"
 const MISS_SFX: AudioStream = preload("res://assets/audio/SFX/whoosh-miss.mp3")
 const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.wav")
 const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
+const CHEST_SFX: AudioStream = preload("res://assets/audio/SFX/chest_open.ogg")
+const DOOR_SFX: AudioStream = preload("res://assets/audio/SFX/door_open.ogg")
 ## The "+N" over a unit healed by its terrain: colour, rise and timing.
 const TERRAIN_HEAL_COLOR := Color(0.45, 1.0, 0.5)
 const TERRAIN_HEAL_RISE := 12.0
@@ -438,8 +440,11 @@ func confirm() -> void:
 
 
 ## Backs out one step: deselect, undo a move, leave the item menu or the forecast,
-## or close the map menu or the status screen.
+## or close the map menu or the status screen. Each plays the cancel sound.
 func cancel() -> void:
+	if state in [State.UNIT_SELECTED, State.UNIT_MENU, State.TARGETING, State.STAFF_TARGETING,
+			State.TRADE_PICK, State.MAP_MENU, State.STATUS, State.CHAPTER_STATUS]:
+		UiSound.play_cancel(self)  # the item and trade menus' back() plays their own
 	match state:
 		State.UNIT_SELECTED:
 			_deselect()
@@ -618,6 +623,8 @@ func _on_unit_menu_option(option_id: StringName) -> void:
 		&"open":
 			for cell in adjacent_closed_doors():
 				level.open_door(cell)
+			sound_effects.stream = DOOR_SFX
+			sound_effects.play()
 			_finish_action()
 		&"escape":
 			# Ends like Seize: the completion check then sees the escape and wins.
@@ -677,6 +684,8 @@ func open_chest() -> void:
 	var item := GameData.get_item(StringName(level.level_state.map_data.chest_item_at(chest)))
 	me.unit.inventory.add(item)
 	level.level_state.map_data.opened_chests.append(chest)
+	sound_effects.stream = CHEST_SFX
+	sound_effects.play()
 	level.repaint_walls()
 	if show_banners:
 		state = State.SCENE  # the popup takes confirm; the map waits

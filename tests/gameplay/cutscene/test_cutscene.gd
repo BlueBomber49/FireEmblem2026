@@ -109,3 +109,13 @@ func test_a_line_with_its_own_portrait_and_name_shows_them() -> void:
 	cutscene.advance()
 	assert_eq(right.texture.resource_path, DialogueData.portrait_path("bandit"), "stays while Adelard answers")
 	assert_eq(right.modulate, Cutscene.DIM_TINT)
+
+
+func test_the_click_plays_only_when_the_dialogue_moves_on() -> void:
+	assert_true(_cutscene.is_typing())
+	_cutscene.advance()
+	assert_eq(_cutscene.clicks, 0, "finishing the typing isn't moving on")
+	_cutscene.advance()
+	assert_eq(_cutscene.clicks, 1, "the next line")
+	_cutscene.skip()
+	assert_eq(_cutscene.clicks, 1, "skipping isn't a click")

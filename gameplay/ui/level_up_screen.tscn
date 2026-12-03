@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://gameplay/ui/level_up_screen.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cpbjyilm7puv7" path="res://resources/ui_theme.tres" id="2_theme"]
+[ext_resource type="AudioStream" path="res://assets/audio/SFX/stat_up.ogg" id="3_ding"]
 
 [node name="LevelUpScreen" type="Control"]
 layout_mode = 3
@@ -12,6 +13,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
+fanfare_stream = ExtResource("3_ding")
+ding_stream = ExtResource("3_ding")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1

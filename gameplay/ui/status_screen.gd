@@ -120,6 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		match click.button_index:
 			MOUSE_BUTTON_RIGHT:
+				UiSound.play_cancel(self)
 				_close_and_report()
 			MOUSE_BUTTON_WHEEL_UP:
 				_cycle(-1)
@@ -127,6 +128,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_cycle(1)
 		return
 	if event.is_action_pressed(&"cancel") or event.is_action_pressed(&"status"):
+		UiSound.play_cancel(self)
 		_close_and_report()
 	elif event.is_action_pressed(&"ui_up", true):
 		_cycle(-1)
