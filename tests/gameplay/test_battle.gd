@@ -2022,3 +2022,29 @@ func test_an_enemy_is_never_a_heal_target() -> void:
 	battle.cursor.set_cell(wil.cell)
 	battle.confirm()
 	assert_null(battle.healable_ally_at(bandit.cell))
+
+
+# --- Terrain healing -------------------------------------------------------------
+
+
+func test_terrain_heals_show_on_each_unit_then_hand_back() -> void:
+	battle.show_banners = true
+	lyn.current_hp -= 3
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	var visited: Array[Vector2i] = []
+	battle.cursor.moved.connect(func(cell: Vector2i) -> void: visited.append(cell))
+	var shown := [false]
+	battle.unit_panel.visibility_changed.connect(func() -> void:
+		if battle.unit_panel.visible and battle.state == Battle.State.SCENE:
+			shown[0] = true)
+	await battle.show_terrain_heals([{"unit": lyn, "amount": 3}] as Array[Dictionary])
+	assert_true(visited.has(LYN_CELL), "the cursor went to the healed unit")
+	assert_true(shown[0], "with its panel up, showing the new HP")
+	assert_eq(battle.cursor.cell, LYN_CELL + Vector2i.RIGHT, "and came back")
+	assert_eq(battle.state, Battle.State.FREE)
+
+
+func test_no_terrain_heals_show_nothing() -> void:
+	battle.show_banners = true
+	await battle.show_terrain_heals([] as Array[Dictionary])
+	assert_eq(battle.state, Battle.State.FREE)

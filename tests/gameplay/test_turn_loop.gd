@@ -62,6 +62,17 @@ func test_units_off_forts_are_not_healed() -> void:
 	assert_eq(wil.unit.current_hp, 1)
 
 
+func test_fort_healing_lists_who_gained_hp_and_how_much() -> void:
+	var lyn := _on_fort("lyn")
+	var wil := _on_fort("wil")
+	lyn.unit.current_hp = lyn.unit.max_hp() - 2
+	var heals := _loop.heal_on_terrain(UnitReference.Faction.PLAYER)
+	assert_eq(heals.size(), 1, "Wil was already at full HP")
+	assert_eq(heals[0]["unit"], lyn)
+	assert_eq(heals[0]["amount"], 2, "only what it actually gained")
+	assert_eq(wil.unit.current_hp, wil.unit.max_hp())
+
+
 func test_a_fallen_unit_on_a_fort_stays_down() -> void:
 	var lyn := _on_fort("lyn")
 	lyn.unit.current_hp = 0

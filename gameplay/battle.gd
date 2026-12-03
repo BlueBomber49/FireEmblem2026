@@ -60,6 +60,12 @@ const MELEE_SFX_4: AudioStream = preload("res://assets/audio/SFX/Sword Attack/Sw
 const RANGED_SFX: AudioStream = preload("res://assets/audio/SFX/shoot-arrow.mp3")
 const MISS_SFX: AudioStream = preload("res://assets/audio/SFX/whoosh-miss.mp3")
 const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.wav")
+const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
+## The "+N" over a unit healed by its terrain: colour, rise and timing.
+const TERRAIN_HEAL_COLOR := Color(0.45, 1.0, 0.5)
+const TERRAIN_HEAL_RISE := 12.0
+const TERRAIN_HEAL_SECONDS := 0.8
+const TERRAIN_HEAL_PAUSE := 0.2
 const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tscn")
 
 @onready var level: Level = $Level
@@ -1683,6 +1689,62 @@ func announce_phase(phase: TurnLoop.Phase) -> void:
 	await phase_banner.play(phase)
 	_update_panels()
 	_update_hover()
+
+
+## Start of a phase, after its banner: one unit at a time, the cursor goes to
+## each unit its terrain healed (TurnLoop.heal_on_terrain), a green "+N" rises
+## over it with the heal sound, and the unit panel shows its new HP. Input waits
+## meanwhile. Skipped with banners off (tests) or when nobody was healed.
+func show_terrain_heals(heals: Array[Dictionary]) -> void:
+	if not show_banners or heals.is_empty():
+		return
+	var return_state := state
+	var return_cell := cursor.cell
+	state = State.SCENE
+	for heal: Dictionary in heals:
+		var unit: LevelUnitState = heal["unit"]
+		cursor.set_cell(unit.cell)
+		_update_panels()
+		_show_unit_panel_for(unit)
+		sound_effects.stream = HEAL_SFX
+		sound_effects.play()
+		await _rise_heal_number(unit.cell, int(heal["amount"]))
+		await get_tree().create_timer(TERRAIN_HEAL_PAUSE).timeout
+	state = return_state
+	cursor.set_cell(return_cell)
+	_update_panels()
+	_update_hover()
+
+
+## Shows `unit` in the unit panel (on the side away from it) whatever the state,
+## for moments the player watches rather than points, like terrain healing.
+func _show_unit_panel_for(unit: LevelUnitState) -> void:
+	var node := level.unit_nodes.get(unit.unit_ref.id) as LevelUnit
+	if node == null:
+		return
+	unit_panel.set_side(UnitPanel.ScreenSide.RIGHT if _is_left_half(unit.cell) else UnitPanel.ScreenSide.LEFT)
+	unit_panel.set_unit(UnitInfo.from_level_unit(node))
+	unit_panel.show()
+
+
+## A green "+amount" that rises from `cell` and fades out.
+func _rise_heal_number(cell: Vector2i, amount: int) -> void:
+	var label := Label.new()
+	label.text = "+%d" % amount
+	label.theme = preload("res://resources/ui_theme.tres")
+	label.add_theme_color_override(&"font_color", TERRAIN_HEAL_COLOR)
+	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.2, 0.05))
+	label.add_theme_constant_override(&"outline_size", 4)
+	label.add_theme_font_size_override(&"font_size", 16)
+	label.z_index = 200
+	add_child(label)
+	label.reset_size()
+	label.position = level.cell_center(cell) - Vector2(label.size.x / 2.0, label.size.y + 4.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y - TERRAIN_HEAL_RISE, TERRAIN_HEAL_SECONDS)
+	tween.tween_property(label, "modulate:a", 0.0, TERRAIN_HEAL_SECONDS * 0.4).set_delay(TERRAIN_HEAL_SECONDS * 0.6)
+	await tween.finished
+	label.queue_free()
 
 
 func _banner_up() -> bool:
