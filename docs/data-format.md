@@ -192,7 +192,7 @@ The map editor edits all of it in **Objective** mode: add or remove conditions i
 
 ### Events
 
-Optional `events` at the top level of the level file, by id: things that happen at the start of a turn. Each brings in its reinforcements and/or plays dialogue over the map:
+Optional `events` at the top level of the level file, by id: things that happen at the start of a turn. Each brings in its reinforcements, plays dialogue over the map and/or changes the goal:
 
 ```json
 "events": {
@@ -212,12 +212,13 @@ Optional `events` at the top level of the level file, by id: things that happen 
 - `actions` run **in order**, after that phase's banner:
   - `spawn` brings in every enemy placed with `"event": "wave_1"`, at its `start_cell`, or the nearest free cell it can stand on when that one's taken. They run in together from the next cell toward the map's nearest edge (or fade in where there's no room). An event with units but no `spawn` brings them in after its other actions.
   - `dialogue` plays `resources/dialogue/<dialogue>.json` over the map: portraits and the text box, with the map showing through (a `background` in the file is ignored in battle). A file that's missing or has no lines that load is skipped with a warning.
+  - `objective` changes the goal: `{ "type": "objective", "win": [{ "type": "defeat_commander" }] }` replaces the level's win conditions with `win` (written like the objective's `win` list); the lose conditions stay. It applies as the event fires, so the objective panel and the end checks use it straight away. Turn counts (`survive`) still count from the level's first turn. Chapter 3 uses it: Rout until the Bandit Lord arrives, then Defeat Commander.
 - The board changes as the event fires: arrivals count for the objective and act in that enemy phase straight away; the dialogue and run-in only show it.
 - An enemy-phase arrival acts that same phase; a player-phase one waits for the enemy phase. Arrivals on turn 1's player phase are there from the start.
 - Until they arrive, reinforcements don't count for the objective: **Rout is won when every enemy on the map is defeated**, even with a wave still to come.
-- An event with an unknown or broken trigger, an unknown action type or a dialogue action with no file, or a unit pointing at a missing event, or a non-enemy with an event, is warned about and its units start on the map. The editor won't save an event that's broken, names a dialogue file that doesn't exist, or has neither units nor dialogue, or a Rout level whose every enemy arrives later.
+- An event with an unknown or broken trigger, an unknown action type, a dialogue action with no file or a goal action without valid win conditions, or a unit pointing at a missing event, or a non-enemy with an event, is warned about and its units start on the map. The editor won't save an event that's broken, names a dialogue file that doesn't exist, changes the goal to one that can't work (Defeat Commander with no commander marked), or does nothing at all, or a Rout level whose every enemy arrives later.
 
-The map editor's **Events** mode lists the events: "WHEN turn N's enemy/player phase starts, THEN, in order:" its steps. The **Enemies arrive** step (always there) lists its units: add them by choosing them on the map, or **Place new units** to place enemies straight into the event. **+ Add dialogue** adds a dialogue step (a dropdown of every file in `resources/dialogue`); ^ and v reorder the steps. Units mode's **Arrives** dropdown sets an enemy's event too, and its **Quotes** rows and **Death quote** dropdown set quotes. Reinforcements are drawn faded with their turn ("T3") in the editor.
+The map editor's **Events** mode lists the events: "WHEN turn N's enemy/player phase starts, THEN, in order:" its steps. The **Enemies arrive** step (always there) lists its units: add them by choosing them on the map, or **Place new units** to place enemies straight into the event. **+ Add dialogue** adds a dialogue step (a dropdown of every file in `resources/dialogue`); **+ Change goal** adds a "Goal becomes:" step (Rout, Defeat Commander, or Survive N turns; at most one per event; Seize and Escape aren't offered since their cells are picked in Objective mode); ^ and v reorder the steps and X removes one. Units mode's **Arrives** dropdown sets an enemy's event too, and its **Quotes** rows and **Death quote** dropdown set quotes. Reinforcements are drawn faded with their turn ("T3") in the editor.
 
 ## Campaign: `resources/campaign.json`
 

@@ -7933,6 +7933,14 @@
 					"type": "spawn"
 				},
 				{
+					"type": "objective",
+					"win": [
+						{
+							"type": "defeat_commander"
+						}
+					]
+				},
+				{
 					"type": "dialogue",
 					"dialogue": "level_3_dialogue_2"
 				}
@@ -7948,7 +7956,8 @@
 	"objective": {
 		"win": [
 			{
-				"type": "defeat_commander"
+				"type": "faction_defeated",
+				"faction": "enemy"
 			}
 		],
 		"lose": []

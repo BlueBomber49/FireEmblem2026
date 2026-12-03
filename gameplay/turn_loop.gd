@@ -73,9 +73,9 @@ func _apply_strategies() -> void:
 ## Fires each event whose trigger is the start of this turn and `for_phase`, once.
 ## The board changes at once: a spawn action brings in the units placed with the
 ## event's id (an event without one brings them in after its other actions, so
-## none is ever left waiting). What the player should see (dialogue, units
-## running in) is queued in `pending_steps`, in action order, for Battle to show
-## after the phase banner.
+## none is ever left waiting), and a goal step replaces the win conditions. What
+## the player should see (dialogue, units running in) is queued in
+## `pending_steps`, in action order, for Battle to show after the phase banner.
 func run_events(for_phase: Phase) -> void:
 	var state := level.level_state
 	var phase_name := "enemy" if for_phase == Phase.ENEMY else "player"
@@ -91,11 +91,22 @@ func run_events(for_phase: Phase) -> void:
 		for action: Dictionary in event.get("actions", []):
 			if action["type"] == "dialogue":
 				pending_steps.append({"type": "dialogue", "dialogue": str(action["dialogue"])})
+			elif action["type"] == "objective":
+				_change_goal(action["win"])
 			elif not spawned:
 				spawned = true
 				_spawn(event_id)
 		if not spawned:
 			_spawn(event_id)
+
+
+## An event's goal step: the win conditions become `win`, the lose list stays.
+## Like arrivals it applies at once, so the objective panel and the end checks
+## see it straight away.
+func _change_goal(win: Array) -> void:
+	var goal := objective.toJson()
+	goal["win"] = win.duplicate(true)
+	set_objective(Objective.fromJson(goal))
 
 
 ## Brings in the units waiting for `event_id`, queueing their run-in.

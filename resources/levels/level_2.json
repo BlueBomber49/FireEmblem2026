@@ -6309,10 +6309,6 @@
 	"objective": {
 		"win": [
 			{
-				"type": "faction_defeated",
-				"faction": "enemy"
-			},
-			{
 				"type": "seize",
 				"cells": [
 					[
