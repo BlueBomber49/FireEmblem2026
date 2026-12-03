@@ -1476,7 +1476,10 @@ func _fill_quotes(ref: UnitReference) -> void:
 			problem.add_theme_color_override("font_color", PROBLEM_COLOR)
 			quotes_box.add_child(problem)
 	death_quote_option.clear()
-	death_quote_option.add_item("None")
+	# A character's file can give a default; "None" here then means "use it".
+	var character := GameData.get_character(StringName(ref.character_id)) 			if ref != null and not ref.character_id.is_empty() else null
+	death_quote_option.add_item("Default (%s)" % character.death_quote
+			if character != null and not character.death_quote.is_empty() else "None")
 	var ids := dialogue_ids()
 	for id in ids:
 		death_quote_option.add_item(id)

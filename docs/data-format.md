@@ -81,6 +81,7 @@ Named units that can appear in more than one map. Maps place them by id.
 | `growths` | Optional. Personal growth rates; without them the class's are used |
 | `items` | Optional. Item ids in inventory order; the first weapon the class can use is equipped |
 | `sprite` | Optional. A sprite template (with `{color}`) overriding the class's |
+| `death_quote` | Optional. A dialogue id played when the character falls, in every level, unless its placement sets its own `death_quote` |
 
 ## Terrain rules: `resources/terrain_data/<id>.json`
 
@@ -118,7 +119,7 @@ or a **generic unit** defined right there:
 - `"strategy"` (optional, enemies only) is how the enemy AI moves it: `aggressive` (the default, not written), `stationary` (never moves; attacks what it can reach from its cell, and its danger zone shows only that) or `defensive` (waits until a player unit is within its reach, then turns aggressive for good). `"team"` (optional) groups defensive enemies: when one of a team could reach a player unit, the whole team wakes. A defensive enemy with no team wakes on its own. An unknown strategy is warned about and read as aggressive.
 - `"event"` (optional, enemies only) is the id of the event that brings it onto the map (a reinforcement; see **Events**). Without it, the unit is there from the start.
 - `"quotes"` (optional, enemies only) are battle quotes: `[{ "dialogue": "boss_vs_adelard", "with": "adelard" }, { "dialogue": "boss_taunt" }]`. Before this enemy's first fight with a player unit (whoever attacks), its quote `"with"` that character plays, else its quote with no `"with"` (anyone). Each unit plays a given dialogue at most once per attempt (a retry resets them), and if the quote that fits has already played, nothing plays: it doesn't fall back to the anyone quote. The dialogue file can have both sides speaking. Allies never trigger quotes.
-- `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out.
+- `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out. Left out on a character's placement, the character file's `death_quote` plays (the editor's dropdown shows it as "Default (id)").
 - `"drops"` (optional) lists items the unit may leave the player unit that kills it: `[{"item": "vulnerary", "chance": 25}]`, `chance` a percent (0–100). Each entry is rolled on its own, so one kill can give several. A drop is lost when the killer's inventory is full. Unknown item ids are warned about ("Drops:") when the level loads. Not editable in the map editor yet, but kept when the editor saves.
 - A generic unit is **auto-levelled**: it starts with its class's base stats plus the average gain from `level - 1` level-ups at the class's growth rates (movement and constitution never grow; caps still apply). The same placement always builds the same stats.
 - A generic unit's `stats` are optional **overrides**, used as written (not levelled further): any stat left out uses the auto-levelled value.

@@ -302,7 +302,7 @@ static func _build_terrain(r: _Reader) -> TerrainData:
 
 
 static func _build_character(r: _Reader) -> UnitData:
-	r.allow_keys(["id", "name", "class", "level", "stats", "growths", "items", "sprite"])
+	r.allow_keys(["id", "name", "class", "level", "stats", "growths", "items", "sprite", "death_quote"])
 	var u := UnitData.new()
 	u.id = StringName(r.string("id"))
 	u.display_name = r.string("name")
@@ -324,6 +324,7 @@ static func _build_character(r: _Reader) -> UnitData:
 			items.append(item)
 	u.starting_items = items
 	u.sprite = r.string("sprite", false)
+	u.death_quote = r.string("death_quote", false)
 	return u
 
 

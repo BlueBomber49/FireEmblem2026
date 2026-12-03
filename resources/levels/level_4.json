@@ -2845,6 +2845,7 @@
 			},
 			"arvess": {
 				"character": "arvess",
+				"death_quote": "level_4_boss_death",
 				"commander": true,
 				"drops": [
 					{

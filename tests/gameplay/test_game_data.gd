@@ -61,6 +61,13 @@ func test_every_character_file_is_loaded() -> void:
 		assert_not_null(GameData.get_character(StringName(id)), "character " + id)
 
 
+func test_character_death_quotes_name_real_dialogue() -> void:
+	for id in GameData.all_character_ids():
+		var quote := GameData.get_character(id).death_quote
+		if not quote.is_empty():
+			assert_true(FileAccess.file_exists(DialogueData.path_for(StringName(quote))), "%s: %s" % [id, quote])
+
+
 func test_every_character_validates() -> void:
 	for id in GameData.all_character_ids():
 		assert_eq(GameData.get_character(id).validate(), PackedStringArray(), String(id))

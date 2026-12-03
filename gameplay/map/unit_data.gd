@@ -22,6 +22,9 @@ const MAX_LEVEL := 20
 ## Sprite sheet path with a {color} placeholder, overriding the class's default.
 ## Empty uses the class's sprite.
 @export var sprite := ""
+## A character's death quote (a dialogue id) in every level, unless the level's
+## placement names its own. Empty: none.
+@export var death_quote := ""
 
 
 ## Returns a list of problems with this definition; empty when it's valid.

@@ -1,0 +1,6 @@
+{
+	"id": "level_5_boss_death",
+	"lines": [
+		{ "portrait": "bandit", "name": "Bandit Lord", "side": "right", "text": "No...  The plan...  It was supposed to... make us... unstoppable..." }
+	]
+}

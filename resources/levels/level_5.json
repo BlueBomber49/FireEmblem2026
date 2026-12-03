@@ -3778,6 +3778,7 @@
 			},
 			"bandit_lord_3": {
 				"character": "bandit_lord_3",
+				"death_quote": "level_5_boss_death",
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [

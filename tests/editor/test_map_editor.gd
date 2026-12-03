@@ -1544,6 +1544,18 @@ func test_a_death_quote_for_a_player_and_an_enemy_but_not_an_ally() -> void:
 	assert_true(editor.death_quote_option.disabled)
 
 
+func test_a_characters_default_death_quote_shows_in_the_dropdown() -> void:
+	var lyn := GameData.get_character(&"lyn")
+	var saved := lyn.death_quote
+	lyn.death_quote = "prologue_outro"
+	editor._select_unit("lyn")
+	assert_eq(editor.death_quote_option.get_item_text(0), "Default (prologue_outro)")
+	assert_eq(_map_units()["lyn"].death_quote, "", "the placement itself stays unset")
+	lyn.death_quote = saved
+	editor._select_unit("bandit")
+	assert_eq(editor.death_quote_option.get_item_text(0), "None", "a generic unit has no default")
+
+
 func test_changing_faction_clears_quotes_it_cant_have() -> void:
 	var ref: UnitReference = _map_units()["bandit"]
 	ref.quotes = [{"dialogue": "prologue_outro"}] as Array[Dictionary]
