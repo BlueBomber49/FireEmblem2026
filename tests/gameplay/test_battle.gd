@@ -1924,3 +1924,101 @@ func test_cancelling_the_heal_forecast_goes_back_to_the_unit_menu() -> void:
 	assert_eq(battle.state, Battle.State.UNIT_MENU)
 	assert_false(battle.heal_forecast.visible)
 	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")
+
+
+# Click to heal: Wil (Heal only) three cells left of Lyn.
+
+
+func _wil_three_cells_away() -> LevelUnitState:
+	var wil := _make_wil_a_healer()
+	battle.level.place_unit(battle.level.unit_nodes["wil"], LYN_CELL + Vector2i(-3, 0))
+	return wil
+
+
+func _click_lyn_with_wil(wil: LevelUnitState) -> void:
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	await wait_until(func() -> bool: return battle.state == Battle.State.STAFF_TARGETING, 3.0)
+
+
+func test_the_staff_reach_shows_while_choosing_a_move() -> void:
+	var wil := _wil_three_cells_away()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_false(battle.selected_staff_fringe.is_empty())
+	assert_eq(battle.range_overlay.heal_cells, battle.selected_staff_fringe)
+	battle.cancel()
+	assert_true(battle.selected_staff_fringe.is_empty(), "cleared with the selection")
+
+
+func test_hovering_a_hurt_ally_points_the_arrow_where_it_can_be_healed_from() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	battle.cursor.set_cell(LYN_CELL)
+	assert_false(battle.arrow.path.is_empty())
+	assert_eq(Battle._gap(battle.arrow.path[-1], LYN_CELL), 1, "Heal reaches 1 tile")
+
+
+func test_clicking_a_hurt_ally_walks_there_and_opens_the_heal_forecast() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	assert_eq(Combat.distance(wil, lyn), 1)
+	assert_true(battle.heal_forecast.visible)
+	assert_eq(battle.heal_targets[battle.heal_target_index], lyn)
+	await battle._on_heal_confirmed()
+	assert_eq(lyn.current_hp, lyn.unit.max_hp())
+	assert_true(wil.has_acted)
+
+
+func test_cancelling_a_clicked_heal_goes_back_to_the_start_still_selected() -> void:
+	var wil := _wil_three_cells_away()
+	var start := wil.cell
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_SELECTED)
+	assert_eq(wil.cell, start)
+	assert_false(wil.has_moved)
+	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()  # on its own cell: the unit menu
+	battle.unit_menu.option_selected.emit(&"wait")
+	assert_true(wil.has_acted)
+
+
+func test_a_clicked_heal_then_a_menu_heal_cancels_back_to_the_menu() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	battle.cancel()
+	battle.cursor.set_cell(LYN_CELL + Vector2i.LEFT)
+	battle.confirm()
+	await wait_until(func() -> bool: return battle.state == Battle.State.UNIT_MENU, 3.0)
+	battle.unit_menu.option_selected.emit(&"staff")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_MENU, "a normal heal still cancels to the menu")
+	assert_eq(wil.cell, LYN_CELL + Vector2i.LEFT, "the move is kept")
+
+
+func test_an_ally_at_full_hp_cant_be_clicked_to_heal() -> void:
+	var wil := _wil_three_cells_away()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_null(battle.healable_ally_at(LYN_CELL))
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_SELECTED, "nothing happens")
+	assert_eq(wil.cell, LYN_CELL + Vector2i(-3, 0))
+
+
+func test_an_enemy_is_never_a_heal_target() -> void:
+	var wil := _wil_three_cells_away()
+	bandit.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_null(battle.healable_ally_at(bandit.cell))

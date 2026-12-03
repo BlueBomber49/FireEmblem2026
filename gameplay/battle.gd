@@ -107,6 +107,9 @@ var staff_cells: Dictionary = {}
 ## cell -> true; what the selected unit could attack after moving (its red fringe
 ## while choosing a destination). Separate from attack_cells, the targeting cells.
 var selected_fringe: Dictionary = {}
+## The green fringe beyond the red: what the selected unit's staves reach after
+## moving, shown while choosing where to move (UnitRanges.staff_cells).
+var selected_staff_fringe: Dictionary = {}
 ## Which enemy threat is shown: the global toggle and the marked enemies.
 var danger_zone := DangerZone.new()
 ## Where the selected unit stood before moving, so cancel can put it back.
@@ -115,6 +118,8 @@ var origin_has_moved := false
 ## The forecast was opened by clicking an enemy while choosing a destination, so
 ## cancelling it goes back to choosing one, with the unit on its start cell.
 var direct_attack := false
+## Like direct_attack, for the heal forecast opened by clicking a hurt ally.
+var direct_heal := false
 ## Player units next to the selected one while choosing whom to trade with.
 var partners: Array[LevelUnitState] = []
 var partner_index := 0
@@ -344,6 +349,10 @@ func confirm() -> void:
 			if enemy != null:
 				_attack_directly(enemy)
 				return
+			var ally := healable_ally_at(cursor.cell)
+			if ally != null:
+				_heal_directly(ally)
+				return
 			if not reachable.has(cursor.cell):
 				return
 			if cursor.cell == level.selected.state.cell:
@@ -421,12 +430,14 @@ func _select(unit: LevelUnit) -> void:
 	sound_effects.play()
 	level.select(unit)
 	direct_attack = false
+	direct_heal = false
 	has_traded = false
 	move_origin = unit.state.cell
 	origin_has_moved = unit.state.has_moved
 	var ranges := _ranges_for(unit.state)
 	reachable = ranges.move_cells
 	selected_fringe = ranges.attack_cells
+	selected_staff_fringe = ranges.staff_cells
 	state = State.UNIT_SELECTED
 	_redraw_selection()
 	_update_arrow()
@@ -439,6 +450,7 @@ func _deselect() -> void:
 	attack_cells = {}
 	staff_cells = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	targets = []
 	heal_targets = []
 	_redraw_selection()
@@ -449,6 +461,7 @@ func _move_along(path: Array[Vector2i]) -> void:
 	state = State.MOVING
 	reachable = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	_redraw_selection()
 	arrow.set_path([])
 	_update_panels()
@@ -555,6 +568,7 @@ func _on_unit_menu_cancelled() -> void:
 	var ranges := _ranges_for(unit.state)
 	reachable = ranges.move_cells
 	selected_fringe = ranges.attack_cells
+	selected_staff_fringe = ranges.staff_cells
 	state = State.UNIT_SELECTED
 	_redraw_selection()
 	cursor.set_cell(move_origin)
@@ -800,6 +814,7 @@ func _fight(target: LevelUnitState) -> void:
 	attack_cells = {}
 	on_hit_heal_cells = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	_redraw_selection()
 	_update_panels()
 	# Keep the state, not the node: a fallen attacker's node is gone by the end.
@@ -995,6 +1010,7 @@ func point_at_heal_target(cell: Vector2i) -> void:
 ## Heals the target with the compared staff (staves always hit), awards the
 ## staff's EXP, then spends the healer's action.
 func _on_heal_confirmed() -> void:
+	direct_heal = false
 	state = State.COMBAT
 	staff_cells = {}
 	_redraw_selection()
@@ -1008,9 +1024,15 @@ func _on_heal_confirmed() -> void:
 	_finish_action()
 
 
+## Back to the unit menu, or after a clicked heal, back to choosing a
+## destination with the unit on its start cell (like _on_forecast_cancelled).
 func _on_heal_cancelled() -> void:
 	staff_preview = -1
 	staff_cells = {}
+	if direct_heal:
+		direct_heal = false
+		_on_unit_menu_cancelled()
+		return
 	_open_unit_menu()
 
 
@@ -1122,9 +1144,14 @@ func attack_cells_for(enemy: LevelUnitState) -> Array[Vector2i]:
 ## Otherwise it goes to the attack cell closest to where the cursor just was;
 ## ties go to the shorter walk, then to the first cell in map order.
 func _arrow_for_enemy(enemy: LevelUnitState) -> void:
+	_arrow_to_one_of(attack_cells_for(enemy))
+
+
+## The arrow stays if it already ends on one of `cells` (where the unit can act
+## from); otherwise it goes to the best of them (_attack_cell_key).
+func _arrow_to_one_of(cells: Array[Vector2i]) -> void:
 	var me := level.selected.state
 	var end: Vector2i = arrow.path[-1] if not arrow.path.is_empty() else me.cell
-	var cells := attack_cells_for(enemy)
 	if cells.has(end):
 		return
 	var best := cells[0]
@@ -1159,6 +1186,7 @@ func _attack_directly(enemy: LevelUnitState) -> void:
 		state = State.MOVING
 		reachable = {}
 		selected_fringe = {}
+		selected_staff_fringe = {}
 		_redraw_selection()
 		arrow.set_path([])
 		_update_panels()
@@ -1168,6 +1196,50 @@ func _attack_directly(enemy: LevelUnitState) -> void:
 	target_index = maxi(targets.find(enemy), 0)
 	state = State.TARGETING
 	_show_forecast()
+
+
+## A hurt unit on `cell` the selected unit could heal after moving: not hostile,
+## not itself, below max HP, and in some usable staff's reach from a cell it can
+## stop on. Units at full HP never count, so clicking them does nothing.
+func healable_ally_at(cell: Vector2i) -> LevelUnitState:
+	if state != State.UNIT_SELECTED or level.selected == null:
+		return null
+	var unit := level.unit_at(cell)
+	if unit == null or unit == level.selected 			or UnitReference.are_hostile(level.selected.reference, unit.reference) 			or unit.state.current_hp >= unit.state.unit.max_hp():
+		return null
+	return unit.state if not heal_cells_for(unit.state).is_empty() else null
+
+
+## Cells the selected unit can stop on and heal `ally` from with a usable staff.
+func heal_cells_for(ally: LevelUnitState) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var me := level.selected.state
+	for cell: Vector2i in reachable:
+		if not Healing.staves_reaching(me.unit, _gap(cell, ally.cell)).is_empty():
+			cells.append(cell)
+	return cells
+
+
+## Walks along the arrow (if it goes anywhere), then opens the heal forecast on
+## `ally`, as _attack_directly does for an enemy.
+func _heal_directly(ally: LevelUnitState) -> void:
+	var me := level.selected
+	var path := arrow.path
+	if not path.is_empty() and path[-1] != me.state.cell:
+		state = State.MOVING
+		reachable = {}
+		selected_fringe = {}
+		selected_staff_fringe = {}
+		_redraw_selection()
+		arrow.set_path([])
+		_update_panels()
+		await level.walk(me, path)
+	direct_heal = true
+	heal_targets = Healing.heal_targets(me.state, level.level_state)
+	heal_target_index = maxi(heal_targets.find(ally), 0)
+	staff_preview = -1
+	state = State.STAFF_TARGETING
+	_show_heal_forecast()
 
 
 # --- Status screen -------------------------------------------------------------
@@ -1265,8 +1337,11 @@ func _on_cursor_moved(cell: Vector2i) -> void:
 	previous_cursor_cell = _cursor_cell
 	_cursor_cell = cell
 	var enemy := attackable_enemy_at(cell)
+	var ally := healable_ally_at(cell) if enemy == null else null
 	if enemy != null:
 		_arrow_for_enemy(enemy)
+	elif ally != null:
+		_arrow_to_one_of(heal_cells_for(ally))
 	else:
 		_update_arrow()
 	_update_panels()
@@ -1440,7 +1515,7 @@ func _redraw_selection() -> void:
 		State.FREE:
 			return
 		State.UNIT_SELECTED:
-			range_overlay.set_cells(reachable, selected_fringe)
+			range_overlay.set_cells(reachable, selected_fringe, selected_staff_fringe)
 		State.TARGETING:
 			range_overlay.set_cells(reachable, attack_cells, on_hit_heal_cells)
 		State.STAFF_TARGETING:
