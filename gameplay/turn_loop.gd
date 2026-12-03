@@ -232,7 +232,9 @@ func _execute_enemy_action(enemy: LevelUnitState, action: EnemyAIAction) -> void
 
 	match action.type:
 		EnemyAIAction.Type.HEAL:
-			enemy.unit.use_item(action.inventory_index)
+			var hp_before := enemy.unit.current_hp
+			if enemy.unit.use_item(action.inventory_index) and enemy.unit.current_hp > hp_before:
+				battle.play_heal_effect(enemy)
 		EnemyAIAction.Type.MOVE:
 			await _move_enemy(enemy, node, action.destination)
 		EnemyAIAction.Type.ATTACK:
@@ -280,7 +282,10 @@ func heal_on_terrain(faction: UnitReference.Faction) -> void:
 		if state.unit_ref.faction == faction and state.is_alive():
 			var td: TerrainData = level.pathfinding.terrain_at(state.cell)
 			if td != null and td.heal_percent > 0:
+				var hp_before := state.unit.current_hp
 				state.unit.heal((td.heal_percent * state.unit.max_hp())/100)
+				if state.unit.current_hp > hp_before and battle != null:
+					battle.play_heal_effect(state)
 
 
 ## Finishes the level if the objective says it's over. True when it did, or when

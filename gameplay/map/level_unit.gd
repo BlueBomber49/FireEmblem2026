@@ -116,6 +116,13 @@ func play_once(action: String, direction := Vector2i.ZERO) -> void:
 	play_animation("idle")
 
 
+## Draws a brief healing effect centered over this unit.
+func play_heal_effect() -> void:
+	var effect := HealingEffect.new()
+	effect.name = "HealingEffect"
+	add_child(effect)
+
+
 ## Plays "idle", "walk" or "attack" for the given facing. The sheets only have a
 ## right-facing side view, so facing left mirrors it.
 func play_animation(action: String, direction := Vector2i.ZERO) -> void:

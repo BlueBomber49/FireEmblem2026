@@ -621,8 +621,12 @@ func selected_unit_items() -> UnitInfo:
 func use_item(index: int) -> bool:
 	if not _can_command_items():
 		return false
-	if not level.selected.state.unit.use_item(index):
+	var target := level.selected
+	var hp_before := target.state.unit.current_hp
+	if not target.state.unit.use_item(index):
 		return false
+	if target.state.unit.current_hp > hp_before:
+		play_heal_effect(target.state)
 	unit_menu.close()
 	item_menu.close()
 	_finish_action()
@@ -824,12 +828,25 @@ func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 ## hp_after, and a mid-fight self-heal would be overwritten. A fallen striker
 ## heals no one.
 func _apply_area_heals(strikes: Array[Combat.Strike]) -> void:
+	var healed: Dictionary = {}
 	for strike in strikes:
 		if not strike.hit:
 			continue
 		var weapon := strike.attacker.unit.equipped_weapon()
 		for unit: LevelUnitState in Combat.area_heal(strike.attacker, level.level_state):
+			var hp_before := unit.unit.current_hp
 			unit.unit.heal(weapon.heal_amount)
+			if unit.unit.current_hp > hp_before:
+				healed[unit.unit_ref.id] = unit
+	for unit: LevelUnitState in healed.values():
+		play_heal_effect(unit)
+
+
+## Plays a random one-shot effect over a unit whose HP just increased.
+func play_heal_effect(target: LevelUnitState) -> void:
+	var node := level.unit_nodes.get(target.unit_ref.id) as LevelUnit
+	if node != null:
+		node.play_heal_effect()
 
 
 func _play_strike(strike: Combat.Strike) -> void:
@@ -957,7 +974,10 @@ func _on_heal_confirmed() -> void:
 	var target := heal_targets[heal_target_index]
 	var staff := healer.unit.inventory.get_item(staff_preview).data as StaffData
 	staff_preview = -1
+	var hp_before := target.unit.current_hp
 	target.unit.heal(Healing.heal_amount(healer.unit, staff, target.unit))
+	if target.unit.current_hp > hp_before:
+		play_heal_effect(target)
 	await award_staff_experience(healer, staff)
 	_finish_action()
 
