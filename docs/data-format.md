@@ -275,7 +275,7 @@ What the credits show, after the last chapter and from the title screen's **Cred
 
 ### Campaign saves: `user://saves/slot_N.json`
 
-Three files, written between chapters (the "Save your progress?" prompt) and listed by **Load** on the title screen:
+Eight files, written between chapters (the "Save your progress?" prompt) and listed by **Load** on the title screen:
 
 ```json
 { "version": 1, "chapter_id": "chapter_2", "chapter_index": 1, "saved_at": "2026-11-07 15:07:48",
