@@ -1,8 +1,10 @@
 {
 	"id": "level_4_intro",
-	"background": "cutscene_background_1",
+	"background": "cutscene_background_3",
 	"music": "intense_cutscene",
 	"lines": [
-		{ "speaker": "adelard", "side": "back_right", "face_outside": true, "text":"Placeholder text" }
+		{ "speaker": "fortuna", "side": "back_right", "face_outside": true, "text":"Around this next bend... Ah!  There it is!" },
+		{"speaker": "leora", "side": "right", "face_outside": true, "text":"That little fort?" },
+		{"speaker": "fortuna", "side": "back_right", "face_outside": true, "text":"It's an underground hideout, that's the entrance." },
 	]
 }
