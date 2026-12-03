@@ -326,3 +326,62 @@ func test_defender_that_cant_counter_never_strikes() -> void:
 	var strikes := Combat.resolve(archer, bandit, state, _always(10))
 	for strike in strikes:
 		assert_eq(strike.attacker, archer)
+
+
+# --- Heal-on-hit weapons ---------------------------------------------------------
+
+
+## Gives `unit` only an Iron Sword that heals `amount` within `radius` on a hit.
+func give_healing_sword(unit: LevelUnitState, amount: int, radius := 0) -> void:
+	var sword := (GameData.get_item(&"iron_sword") as WeaponData).duplicate() as WeaponData
+	sword.heal_amount = amount
+	sword.heal_radius = radius
+	unit.unit.inventory = Inventory.new()
+	unit.unit.inventory.add(sword)
+
+
+func test_a_healing_hit_heals_before_the_next_strike() -> void:
+	give_healing_sword(lyn, 3)
+	lyn.current_hp = 10
+	var strikes := Combat.resolve(lyn, bandit, state, _always(10))
+	assert_eq(strikes.size(), 3)
+	assert_eq(strikes[0].heals, [{"unit": lyn, "amount": 3}], "10 -> 13 straight after the hit")
+	assert_eq(strikes[1].hp_after, 1, "the counter's 12 lands on 13, so Lyn lives")
+	assert_eq(strikes[2].heals, [{"unit": lyn, "amount": 3}], "1 -> 4")
+	assert_eq(lyn.current_hp, 10, "resolve still writes nothing")
+
+
+func test_a_healing_hit_is_capped_at_max_hp() -> void:
+	give_healing_sword(lyn, 3)
+	lyn.current_hp = lyn.unit.max_hp() - 1
+	var strikes := Combat.resolve(lyn, bandit, state, _always(10))
+	assert_eq(strikes[0].heals, [{"unit": lyn, "amount": 1}])
+
+
+func test_a_healing_hit_at_full_hp_lists_nothing() -> void:
+	give_healing_sword(lyn, 3)
+	var strikes := Combat.resolve(lyn, bandit, state, _always(10))
+	assert_eq(strikes[0].heals, [] as Array[Dictionary])
+
+
+func test_a_miss_heals_no_one() -> void:
+	# A healing axe for the bandit; its 46 hit misses rolls of 99, Lyn's 100 doesn't.
+	var axe := (GameData.get_item(&"iron_axe") as WeaponData).duplicate() as WeaponData
+	axe.heal_amount = 3
+	bandit.unit.inventory = Inventory.new()
+	bandit.unit.inventory.add(axe)
+	var strikes := Combat.resolve(lyn, bandit, state, _always(99))
+	assert_eq(strikes[1].attacker, bandit)
+	assert_false(strikes[1].hit)
+	assert_eq(strikes[1].heals, [] as Array[Dictionary], "hurt (17 of 24), but missed")
+
+
+func test_a_bystander_is_healed_per_hit_and_capped_across_them() -> void:
+	give_healing_sword(lyn, 3, 2)
+	var ally := add_unit(state, "ally", "archer", ["iron_bow"], "player", lyn.cell + Vector2i.DOWN)
+	ally.current_hp = ally.unit.max_hp() - 4
+	var strikes := Combat.resolve(lyn, bandit, state, _always(10))
+	assert_eq(strikes[0].heals, [{"unit": ally, "amount": 3}], "Lyn is full, so only the ally")
+	assert_true(strikes[2].heals.has({"unit": ally, "amount": 1}), "the double's heal is capped by the first")
+	assert_false(strikes[1].heals.any(func(h: Dictionary) -> bool: return h["unit"] == bandit),
+		"the bandit's counter heals nothing")

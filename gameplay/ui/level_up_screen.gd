@@ -22,8 +22,8 @@ const LEVEL_FLASH := Color(1, 0.85, 0.3)
 ## hold_time instead.
 @export var wait_for_player := true
 @export var hold_time := 0.8
-## Played as the level ticks up, and as each stat rises. Empty for now: a
-## teammate can drop sounds in without touching the code.
+## Played as the screen pops up (the level-up jingle), and as each stat rises.
+## Both are set in the scene; swap them there without touching code.
 @export var fanfare_stream: AudioStream
 @export var ding_stream: AudioStream
 
@@ -61,12 +61,12 @@ func play(stage: LevelUpInfo) -> void:
 	_revealing = true
 	modulate.a = 0.0
 	show()
+	_play_sound(_fanfare, fanfare_stream)
 	create_tween().tween_property(self, ^"modulate:a", 1.0, FADE_TIME)
 	_pop_banner()
 	await _wait(step_time)
 	_level.text = str(stage.new_level)
 	_flash_level()
-	_play_sound(_fanfare, fanfare_stream)
 	for row_def: Array in LevelUpInfo.ROWS:
 		var field: StringName = row_def[1]
 		if int(stage.gains.get(field, 0)) == 0:

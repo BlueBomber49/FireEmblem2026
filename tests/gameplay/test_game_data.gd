@@ -61,6 +61,13 @@ func test_every_character_file_is_loaded() -> void:
 		assert_not_null(GameData.get_character(StringName(id)), "character " + id)
 
 
+func test_character_death_quotes_name_real_dialogue() -> void:
+	for id in GameData.all_character_ids():
+		var quote := GameData.get_character(id).death_quote
+		if not quote.is_empty():
+			assert_true(FileAccess.file_exists(DialogueData.path_for(StringName(quote))), "%s: %s" % [id, quote])
+
+
 func test_every_character_validates() -> void:
 	for id in GameData.all_character_ids():
 		assert_eq(GameData.get_character(id).validate(), PackedStringArray(), String(id))
@@ -140,6 +147,12 @@ func test_cavalier_wields_swords_and_lances() -> void:
 	assert_true(Enums.WeaponType.SWORD in c.usable_weapon_types)
 	assert_true(Enums.WeaponType.LANCE in c.usable_weapon_types)
 	assert_true(c.has_tag(&"mounted"))
+
+
+func test_thief_wields_swords_and_knives() -> void:
+	var c := GameData.get_class_data(&"thief")
+	assert_true(c.can_wield(GameData.get_item(&"iron_sword") as WeaponData), "sword")
+	assert_true(c.can_wield(GameData.get_item(&"iron_knife") as WeaponData), "knife")
 
 
 func test_caps_are_fe7_unpromoted() -> void:
@@ -240,6 +253,7 @@ func test_game_tiles_map_to_fe7_terrain() -> void:
 	assert_eq(GameData.terrain_for_tile(MapData.WALL_TILE).id, &"wall")
 	assert_eq(GameData.terrain_for_tile(MapData.DOOR_TILE).id, &"door")
 	assert_eq(GameData.terrain_for_tile(MapData.FORT_TILE).id, &"fort")
+	assert_eq(GameData.terrain_for_tile(MapData.CHEST_TILE).id, &"chest")
 
 
 func test_empty_tile_has_no_terrain() -> void:

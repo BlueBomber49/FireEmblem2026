@@ -1431,6 +1431,38 @@ func test_a_dialogue_step_whose_file_is_gone_is_a_problem() -> void:
 	assert_string_contains((_step(id, 1, &"option") as OptionButton).text, "(missing) deleted_file")
 
 
+func test_a_goal_step_is_added_picked_and_removed() -> void:
+	_events_mode()
+	var id := _add_event()
+	var add_goal := editor.event_control(id, &"add_goal") as Button
+	add_goal.pressed.emit()
+	assert_eq(_steps(id)[1], {"type": "objective", "win": [{"type": "faction_defeated", "faction": "enemy"}]},
+			"starts as a rout")
+	assert_true((editor.event_control(id, &"add_goal") as Button).disabled, "one goal step per event")
+	var goal := _step(id, 1, &"goal") as OptionButton
+	goal.select(2)
+	goal.item_selected.emit(2)
+	assert_eq(_steps(id)[1]["win"], [{"type": "survive", "turns": 1}])
+	var turns := _step(id, 1, &"turns") as SpinBox
+	turns.value = 6
+	assert_eq(_steps(id)[1]["win"], [{"type": "survive", "turns": 6}])
+	assert_eq(editor.event_problems(), PackedStringArray(), "a goal change is something happening")
+	(_step(id, 1, &"remove") as Button).pressed.emit()
+	assert_eq(_steps(id), [{"type": "spawn"}])
+
+
+func test_a_goal_step_to_defeat_a_commander_needs_one() -> void:
+	_events_mode()
+	var id := _add_event()
+	(editor.event_control(id, &"add_goal") as Button).pressed.emit()
+	var goal := _step(id, 1, &"goal") as OptionButton
+	goal.select(1)
+	goal.item_selected.emit(1)
+	assert_string_contains(" ".join(editor.event_problems()), "commander")
+	editor.level.level_state.map_data.units["bandit"].commander = true
+	assert_eq(editor.event_problems(), PackedStringArray())
+
+
 func test_step_edits_undo() -> void:
 	_events_mode()
 	var id := _add_event()
@@ -1510,6 +1542,18 @@ func test_a_death_quote_for_a_player_and_an_enemy_but_not_an_ally() -> void:
 	_map_units()["wil"].faction = UnitReference.Faction.ALLY
 	editor._select_unit("wil")
 	assert_true(editor.death_quote_option.disabled)
+
+
+func test_a_characters_default_death_quote_shows_in_the_dropdown() -> void:
+	var lyn := GameData.get_character(&"lyn")
+	var saved := lyn.death_quote
+	lyn.death_quote = "prologue_outro"
+	editor._select_unit("lyn")
+	assert_eq(editor.death_quote_option.get_item_text(0), "Default (prologue_outro)")
+	assert_eq(_map_units()["lyn"].death_quote, "", "the placement itself stays unset")
+	lyn.death_quote = saved
+	editor._select_unit("bandit")
+	assert_eq(editor.death_quote_option.get_item_text(0), "None", "a generic unit has no default")
 
 
 func test_changing_faction_clears_quotes_it_cant_have() -> void:

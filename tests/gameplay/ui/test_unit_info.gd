@@ -109,6 +109,19 @@ func test_from_level_unit_adds_faction_and_portrait() -> void:
 	assert_not_null(info.portrait, "the map sprite stands in for a portrait")
 
 
+func test_only_player_units_carry_growths() -> void:
+	for faction: String in ["player", "enemy", "ally"]:
+		var ref := UnitReference.fromJson("lyn", {"character": "lyn", "faction": faction, "start_cell": [1, 1]})
+		var node := LevelUnit.create(ref, LevelUnitState.from_reference(ref))
+		autofree(node)
+		var info := UnitInfo.from_level_unit(node)
+		if faction == "player":
+			assert_eq(info.growths, node.state.unit.growths().to_dict())
+			assert_true(info.growths.has("hp"))
+		else:
+			assert_eq(info.growths, {}, faction)
+
+
 func test_portrait_for_missing_character_is_null() -> void:
 	assert_null(UnitInfo.portrait_for("nobody"))
 

@@ -81,6 +81,7 @@ Named units that can appear in more than one map. Maps place them by id.
 | `growths` | Optional. Personal growth rates; without them the class's are used |
 | `items` | Optional. Item ids in inventory order; the first weapon the class can use is equipped |
 | `sprite` | Optional. A sprite template (with `{color}`) overriding the class's |
+| `death_quote` | Optional. A dialogue id played when the character falls, in every level, unless its placement sets its own `death_quote` |
 
 ## Terrain rules: `resources/terrain_data/<id>.json`
 
@@ -118,7 +119,7 @@ or a **generic unit** defined right there:
 - `"strategy"` (optional, enemies only) is how the enemy AI moves it: `aggressive` (the default, not written), `stationary` (never moves; attacks what it can reach from its cell, and its danger zone shows only that) or `defensive` (waits until a player unit is within its reach, then turns aggressive for good). `"team"` (optional) groups defensive enemies: when one of a team could reach a player unit, the whole team wakes. A defensive enemy with no team wakes on its own. An unknown strategy is warned about and read as aggressive.
 - `"event"` (optional, enemies only) is the id of the event that brings it onto the map (a reinforcement; see **Events**). Without it, the unit is there from the start.
 - `"quotes"` (optional, enemies only) are battle quotes: `[{ "dialogue": "boss_vs_adelard", "with": "adelard" }, { "dialogue": "boss_taunt" }]`. Before this enemy's first fight with a player unit (whoever attacks), its quote `"with"` that character plays, else its quote with no `"with"` (anyone). Each unit plays a given dialogue at most once per attempt (a retry resets them), and if the quote that fits has already played, nothing plays: it doesn't fall back to the anyone quote. The dialogue file can have both sides speaking. Allies never trigger quotes.
-- `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out.
+- `"death_quote"` (optional, player and enemy units) is a dialogue id played when the unit falls, whoever the killer, before it fades out. Left out on a character's placement, the character file's `death_quote` plays (the editor's dropdown shows it as "Default (id)").
 - `"drops"` (optional) lists items the unit may leave the player unit that kills it: `[{"item": "vulnerary", "chance": 25}]`, `chance` a percent (0–100). Each entry is rolled on its own, so one kill can give several. A drop is lost when the killer's inventory is full. Unknown item ids are warned about ("Drops:") when the level loads. Not editable in the map editor yet, but kept when the editor saves.
 - A generic unit is **auto-levelled**: it starts with its class's base stats plus the average gain from `level - 1` level-ups at the class's growth rates (movement and constitution never grow; caps still apply). The same placement always builds the same stats.
 - A generic unit's `stats` are optional **overrides**, used as written (not levelled further): any stat left out uses the auto-levelled value.
@@ -137,11 +138,11 @@ Under `map_data`, `walls` and `doors` are lists of cells and `forts` is a list o
 
 - A wall cell always plays as the Wall terrain rules, a closed door as Door, and a fort as Fort, whatever terrain is painted under them. They work on cells with no terrain too. Their tile ids in the terrain rules' `tiles` lists are `wall`, `door` and `fort`.
 - A closed door blocks everyone but fliers. A player unit next to one (not diagonally) gets **Open** in its unit menu, which opens every closed door next to it and ends its action. An open door plays as whatever terrain is painted under it, so paint floor under doors: with nothing under it, an open door is impassable. Opened doors are saved with play state (`opened_doors` at the top level of a save), never in an authored level.
-- A fort heals each unit standing on it by its `heal_percent` (20%) of max HP at the start of that unit's side's phase, and gives its defense and avoid in combat.
+- A fort heals each unit standing on it by its `heal_percent` (20%) of max HP at the start of that unit's side's phase, and gives its defense and avoid in combat. After the phase banner every unit that gained HP plays the heal animation and a green "+N" at once, as any heal does.
 - Wall tiles are picked automatically from `assets/tilesets/wall_tileset.png` by the neighbouring cells: a wall with wall below it draws its flat top, otherwise its brick front face, and the walls to its left and right pick the end or middle piece. Doors count as wall for their neighbours, open or closed.
 - Door tiles come from `assets/tilesets/door_tilesest.png`. A door with wall (or door) above or below it and none beside it is vertical; anything else is horizontal. An open horizontal door draws its open tile; an open vertical door draws nothing.
 - Fort tiles come from `assets/tilesets/fort_tileset.png`; `variant` picks the look (0 or 1).
-- A cell holds one of a wall, a door, a fort or a chest (chests are below). If a hand-edited file lists a cell in more than one of wall, door and fort, it plays as the fort, else the door.
+- A cell holds one of a wall, a door, a fort or a chest (chests are below). If a hand-edited file lists a cell in more than one of wall, door, fort and chest, it plays as the chest, else the fort, else the door.
 
 ### Chests
 
@@ -151,8 +152,8 @@ Under `map_data`, `chests` is an optional list of chests, each a cell and the id
 "chests": [{"cell": [6, 3], "item": "vulnerary"}]
 ```
 
-- A chest stands on the terrain painted under it and doesn't change its rules, so put it on walkable ground.
-- Any player unit standing on a closed chest can choose **Chest** in its unit menu, as long as its inventory isn't full. The item goes into its inventory with full uses, the chest shows open (`assets/tilesets/chest_tileset.png`: closed, then open), and the unit's action ends.
+- A chest blocks movement like a wall (the `chest` terrain in `resources/terrain_data/chest.json`: fliers pass over it, as over walls), whether it's open or not. Keep at least one side of it reachable.
+- Any player unit next to a closed chest (up, down, left or right) can choose **Chest** in its unit menu, as long as its inventory isn't full. The item goes into its inventory with full uses, the chest shows open (`assets/tilesets/chest_tileset.png`: closed, then open), and the unit's action ends. With two closed chests next to it, it opens the first going up, right, down, left.
 - An unknown item id is reported as a warning when the level loads.
 - In the map editor's Walls mode, pick **Chest** and its **Contents**, then left-click to place (painting over a chest changes what it holds) and right-click to erase. Hover a chest to see its contents in the status line. A cell holds one wall, door, chest or fort.
 
@@ -192,7 +193,7 @@ The map editor edits all of it in **Objective** mode: add or remove conditions i
 
 ### Events
 
-Optional `events` at the top level of the level file, by id: things that happen at the start of a turn. Each brings in its reinforcements and/or plays dialogue over the map:
+Optional `events` at the top level of the level file, by id: things that happen at the start of a turn. Each brings in its reinforcements, plays dialogue over the map and/or changes the goal:
 
 ```json
 "events": {
@@ -212,12 +213,13 @@ Optional `events` at the top level of the level file, by id: things that happen 
 - `actions` run **in order**, after that phase's banner:
   - `spawn` brings in every enemy placed with `"event": "wave_1"`, at its `start_cell`, or the nearest free cell it can stand on when that one's taken. They run in together from the next cell toward the map's nearest edge (or fade in where there's no room). An event with units but no `spawn` brings them in after its other actions.
   - `dialogue` plays `resources/dialogue/<dialogue>.json` over the map: portraits and the text box, with the map showing through (a `background` in the file is ignored in battle). A file that's missing or has no lines that load is skipped with a warning.
+  - `objective` changes the goal: `{ "type": "objective", "win": [{ "type": "defeat_commander" }] }` replaces the level's win conditions with `win` (written like the objective's `win` list); the lose conditions stay. It applies as the event fires, so the objective panel and the end checks use it straight away. Turn counts (`survive`) still count from the level's first turn. Chapter 3 uses it: Rout until the Bandit Lord arrives, then Defeat Commander.
 - The board changes as the event fires: arrivals count for the objective and act in that enemy phase straight away; the dialogue and run-in only show it.
 - An enemy-phase arrival acts that same phase; a player-phase one waits for the enemy phase. Arrivals on turn 1's player phase are there from the start.
 - Until they arrive, reinforcements don't count for the objective: **Rout is won when every enemy on the map is defeated**, even with a wave still to come.
-- An event with an unknown or broken trigger, an unknown action type or a dialogue action with no file, or a unit pointing at a missing event, or a non-enemy with an event, is warned about and its units start on the map. The editor won't save an event that's broken, names a dialogue file that doesn't exist, or has neither units nor dialogue, or a Rout level whose every enemy arrives later.
+- An event with an unknown or broken trigger, an unknown action type, a dialogue action with no file or a goal action without valid win conditions, or a unit pointing at a missing event, or a non-enemy with an event, is warned about and its units start on the map. The editor won't save an event that's broken, names a dialogue file that doesn't exist, changes the goal to one that can't work (Defeat Commander with no commander marked), or does nothing at all, or a Rout level whose every enemy arrives later.
 
-The map editor's **Events** mode lists the events: "WHEN turn N's enemy/player phase starts, THEN, in order:" its steps. The **Enemies arrive** step (always there) lists its units: add them by choosing them on the map, or **Place new units** to place enemies straight into the event. **+ Add dialogue** adds a dialogue step (a dropdown of every file in `resources/dialogue`); ^ and v reorder the steps. Units mode's **Arrives** dropdown sets an enemy's event too, and its **Quotes** rows and **Death quote** dropdown set quotes. Reinforcements are drawn faded with their turn ("T3") in the editor.
+The map editor's **Events** mode lists the events: "WHEN turn N's enemy/player phase starts, THEN, in order:" its steps. The **Enemies arrive** step (always there) lists its units: add them by choosing them on the map, or **Place new units** to place enemies straight into the event. **+ Add dialogue** adds a dialogue step (a dropdown of every file in `resources/dialogue`); **+ Change goal** adds a "Goal becomes:" step (Rout, Defeat Commander, or Survive N turns; at most one per event; Seize and Escape aren't offered since their cells are picked in Objective mode); ^ and v reorder the steps and X removes one. Units mode's **Arrives** dropdown sets an enemy's event too, and its **Quotes** rows and **Death quote** dropdown set quotes. Reinforcements are drawn faded with their turn ("T3") in the editor.
 
 ## Campaign: `resources/campaign.json`
 
@@ -275,7 +277,7 @@ What the credits show, after the last chapter and from the title screen's **Cred
 
 ### Campaign saves: `user://saves/slot_N.json`
 
-Three files, written between chapters (the "Save your progress?" prompt) and listed by **Load** on the title screen:
+Eight files, written between chapters (the "Save your progress?" prompt) and listed by **Load** on the title screen:
 
 ```json
 { "version": 1, "chapter_id": "chapter_2", "chapter_index": 1, "saved_at": "2026-11-07 15:07:48",

@@ -16,5 +16,6 @@
 	},
 	"items": [
 		"iron_bow", "iron_knife", "vulnerary"
-	]
+	],
+	"death_quote": "death_leora"
 }

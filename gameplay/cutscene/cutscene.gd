@@ -11,6 +11,9 @@ signal finished
 
 const CHARS_PER_SECOND := 40.0
 const DIM_TINT := Color(0.4, 0.4, 0.4)
+## Played when a press moves the dialogue on: to the next line, or closing it
+## after the last. Not when the press only finishes the line being typed.
+const CLICK_SFX: AudioStream = preload("res://assets/audio/SFX/dialogue_click.ogg")
 
 ## For running this scene on its own (F6); GameFlow calls play() instead.
 @export_file("*.json") var dialogue_path := ""
@@ -26,6 +29,8 @@ var _inward_flip: Dictionary = {}
 var _occupants: Dictionary = {}
 
 @onready var music: AudioStreamPlayer = $Music
+## How many times the click has played (for tests).
+var clicks := 0
 @onready var _backdrop: TextureRect = %Backdrop
 ## side (one of DialogueData.SIDES) -> the portrait slot drawn there.
 @onready var _slots: Dictionary = {
@@ -67,9 +72,18 @@ func advance() -> void:
 		_typing.kill()
 		_text.visible_ratio = 1.0
 	elif line_index + 1 < dialogue.lines.size():
+		_click()
 		_show_line(line_index + 1)
 	else:
+		_click()
 		_finish()
+
+
+## The click, on a player of its own so it isn't cut off when the last line
+## closes the cutscene.
+func _click() -> void:
+	clicks += 1
+	UiSound.play(self, CLICK_SFX)
 
 
 ## What cancel does: ends the cutscene now.

@@ -2,7 +2,8 @@ class_name CombatHpWindow
 extends HBoxContainer
 ## The HP window pinned bottom-centre (above the hint) during a fight: the attacker's name and HP
 ## bar on the left, the defender's on the right. Each strike shows its damage
-## ("-7", or "0" on a miss) and counts the defender's HP down.
+## ("-7", or "0" on a miss) and counts the defender's HP down; a heal-on-hit
+## strike then shows "+N" and counts the healed fighter's HP back up.
 ##
 ## It only shows what it's handed. Battle opens it, awaits [method play_strike]
 ## once per strike, then awaits [method close]. Holding confirm speeds it up but
@@ -58,14 +59,28 @@ func open(left: UnitInfo, right: UnitInfo) -> void:
 ## to [param hp_after], holds, then hides the tag. A miss (0) just holds.
 func play_strike(side: int, damage: int, hp_after: int) -> void:
 	_tags[side].text = "-%d" % damage if damage > 0 else "0"
-	var shown := float(_hp[side])
-	while _hp[side] != hp_after:
-		await get_tree().process_frame
-		shown = move_toward(shown, hp_after, get_process_delta_time() * speed() / tick_time)
-		# Round toward the start so the last point only drops once it's fully gone.
-		_set_hp(side, ceili(shown) if hp_after < _hp[side] else floori(shown))
+	await _count_to(side, hp_after)
 	await _hold(pause_time)
 	_tags[side].text = ""
+
+
+## Shows "+[param amount]" on [param side] and counts its HP up to
+## [param hp_after], for a heal-on-hit weapon healing mid-fight.
+func play_heal(side: int, amount: int, hp_after: int) -> void:
+	_tags[side].text = "+%d" % amount
+	await _count_to(side, hp_after)
+	await _hold(pause_time)
+	_tags[side].text = ""
+
+
+## Counts [param side]'s HP toward [param target], up or down.
+func _count_to(side: int, target: int) -> void:
+	var shown := float(_hp[side])
+	while _hp[side] != target:
+		await get_tree().process_frame
+		shown = move_toward(shown, target, get_process_delta_time() * speed() / tick_time)
+		# Round toward the start so the last point only changes once it's fully moved.
+		_set_hp(side, ceili(shown) if target < _hp[side] else floori(shown))
 
 
 ## Holds briefly after the last strike, then hides.

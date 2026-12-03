@@ -6,7 +6,7 @@ extends RefCounted
 ## { "version": 1, "chapter_id": "...", "chapter_index": 0, "saved_at": "...",
 ##   "roster": { ... } }
 
-const COUNT := 3
+const COUNT := 8
 const VERSION := 1
 
 ## Where the files go. Tests point this at their own folder, so they never touch

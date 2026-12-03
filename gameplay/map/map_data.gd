@@ -2,10 +2,11 @@ class_name MapData
 extends RefCounted
 ## Everything authored for a map: its terrain layers, walls, doors, forts and chests, structures, and the units placed on it.
 
-## Tile ids walls, closed doors and forts go by in the terrain rules (TerrainData.tiles).
+## Tile ids walls, closed doors, forts and chests go by in the terrain rules (TerrainData.tiles).
 const WALL_TILE := "wall"
 const DOOR_TILE := "door"
 const FORT_TILE := "fort"
+const CHEST_TILE := "chest"
 
 ## name -> MapLayer
 var layers: Dictionary = {}
@@ -18,9 +19,9 @@ var doors: Array[Vector2i] = []
 var opened_doors: Array[Vector2i] = []
 ## Cells with a fort -> which fort art it draws (WallTiles.FORT_VARIANTS).
 var forts: Dictionary = {}
-## cell -> id of the item inside. A chest stands on terrain, so unlike walls,
-## doors and forts it doesn't change the rules terrain. The editor keeps chests
-## off wall, door and fort cells.
+## cell -> id of the item inside. A chest blocks movement like a wall, opened or
+## not (its cell plays as CHEST_TILE); units open it from a cell next to it. The
+## editor keeps chests off wall, door and fort cells.
 var chests: Dictionary = {}
 ## Chests opened in play. Play state like opened_doors: LevelState saves it only
 ## with unit state.
@@ -136,6 +137,8 @@ func _build_rules_terrain() -> void:
 			_rules_terrain[cell] = DOOR_TILE
 	for cell in forts:
 		_rules_terrain[cell] = FORT_TILE
+	for cell in chests:
+		_rules_terrain[cell] = CHEST_TILE
 	_rules_terrain_ready = true
 
 

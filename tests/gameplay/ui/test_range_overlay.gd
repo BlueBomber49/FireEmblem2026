@@ -93,3 +93,9 @@ func test_set_escape_cells_stores_them_and_animates() -> void:
 	assert_eq(overlay.escape_cells, {Vector2i(2, 3): true})
 	overlay.set_escape_cells([] as Array[Vector2i])
 	assert_true(overlay.escape_cells.is_empty())
+
+
+func test_heal_cells_alone_keep_the_shimmer_animating() -> void:
+	overlay.set_cells({}, {}, {Vector2i(2, 3): true})
+	overlay._process(1.0 / RangeOverlay.FPS)
+	assert_eq(overlay.frame, 1)

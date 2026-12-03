@@ -73,6 +73,7 @@ func choose(side: int, slot: int) -> void:
 
 ## Cancel: drops a pick, or closes the screen.
 func back() -> void:
+	UiSound.play_cancel(self)
 	if not picked.is_empty():
 		var side: int = picked[0]
 		var slot: int = picked[1]

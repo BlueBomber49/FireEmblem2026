@@ -398,6 +398,17 @@ static func title_of(type_name: String) -> String:
 	return CONDITION_TYPES[type_name]["title"]
 
 
+## Why `win`, an objective event step's new win list, can't be used, or "": it
+## must be a non-empty list of conditions allowed on the win side.
+static func win_list_problem(win: Variant) -> String:
+	if not win is Array or (win as Array).is_empty():
+		return "a goal step needs a win condition"
+	for d: Variant in win:
+		if _condition_from_json(d, WIN) == null:
+			return "a goal step has a bad win condition %s" % JSON.stringify(d)
+	return ""
+
+
 static func settings_of(type_name: String) -> Array[StringName]:
 	var out: Array[StringName] = []
 	out.assign(CONDITION_TYPES[type_name]["settings"])

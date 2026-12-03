@@ -75,7 +75,7 @@ func test_a_used_file_asks_before_overwriting() -> void:
 	SaveSlots.write(1, &"prologue", 0, {})
 	_open(false)
 	_choose(&"save")
-	assert_string_contains(_menu.menu.labels[&"slot_1"], "prologue")
+	assert_string_starts_with(_menu.menu.labels[&"slot_1"], "File 2   Prologue   ")
 	_choose(&"slot_1")
 	assert_string_contains(_menu.title_text(), "Overwrite File 2")
 	_choose(&"no")
@@ -85,6 +85,21 @@ func test_a_used_file_asks_before_overwriting() -> void:
 	_choose(&"yes")
 	assert_signal_emit_count(_menu, "finished", 1)
 	assert_eq(SaveSlots.read(1)["chapter_id"], "chapter_2")
+
+
+func test_chapter_labels_use_the_level_number_not_the_id() -> void:
+	assert_eq(SaveMenu.chapter_label("prologue", 0), "Prologue")
+	assert_eq(SaveMenu.chapter_label("level_1", 1), "Chapter 1")
+	assert_eq(SaveMenu.chapter_label("level_3", 3), "Chapter 3")
+	assert_eq(SaveMenu.chapter_label("chapter_2", 1), "Chapter 2", "other ids: place in the campaign")
+	assert_eq(SaveMenu.chapter_label("level_x", 4), "Chapter 5", "level_ without a number: place in the campaign")
+
+
+func test_a_used_file_shows_its_chapter_label() -> void:
+	SaveSlots.write(3, &"level_2", 2, {})
+	_open(true)
+	assert_string_starts_with(_menu.menu.labels[&"slot_3"], "File 4   Chapter 2   ")
+	assert_false(_menu.menu.labels[&"slot_3"].contains("level_"), "no raw id")
 
 
 func test_cancel_in_the_file_list_goes_back_to_the_question() -> void:

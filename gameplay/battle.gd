@@ -31,7 +31,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -61,6 +61,15 @@ const RANGED_SFX: AudioStream = preload("res://assets/audio/SFX/shoot-arrow.mp3"
 const MISS_SFX: AudioStream = preload("res://assets/audio/SFX/whoosh-miss.mp3")
 const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.wav")
 const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
+const CHEST_SFX: AudioStream = preload("res://assets/audio/SFX/chest_open.ogg")
+const DOOR_SFX: AudioStream = preload("res://assets/audio/SFX/door_open.ogg")
+## The "+N" that rises over any healed unit: colour, rise and timing.
+const HEAL_NUMBER_COLOR := Color(0.45, 1.0, 0.5)
+const HEAL_NUMBER_RISE := 12.0
+const HEAL_NUMBER_SECONDS := 0.8
+## How far the music drops under the level-up screen, and how long the fade takes.
+const MUSIC_DUCK_DB := -12.0
+const MUSIC_DUCK_SECONDS := 0.25
 const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tscn")
 
 @onready var level: Level = $Level
@@ -76,6 +85,7 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var terrain_panel: TerrainPanel = %TerrainPanel
 @onready var unit_panel: UnitPanel = %UnitPanel
 @onready var status_screen: StatusScreen = %StatusScreen
+@onready var chapter_status: ChapterStatus = %ChapterStatus
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
@@ -86,6 +96,31 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var turn_loop: TurnLoop = $TurnLoop
 @onready var music: AudioStreamPlayer = $Music
 @onready var sound_effects: AudioStreamPlayer = $SoundEffects
+@onready var hint: Label = $UI/Hint
+
+## The controls line at the bottom, for each state the player acts in. A state
+## missing here (walking, a run-in) hides the line; see hint_text.
+const HINTS := {
+	State.FREE: "Arrows/mouse: move    Z/click: select    A: act in place    R/right-click: status    D: danger zone",
+	State.UNIT_SELECTED: "Z/click: move    X/right-click: cancel",
+	State.UNIT_MENU: "Up/down: choose    Z/click: pick    X/right-click: undo the move",
+	State.ITEM_MENU: "Up/down: choose    Z/click: pick    X/right-click: back",
+	State.MAP_MENU: "Up/down: choose    Z/click: pick    X/right-click: close",
+	State.TARGETING: "Up/down: target    Left/right: weapon    Z/click: attack    X/right-click: back",
+	State.STAFF_TARGETING: "Up/down: target    Left/right: staff    Z/click: heal    X/right-click: back",
+	State.TRADE_PICK: "Up/down or click: partner    Z: trade    X/right-click: back",
+	State.TRADING: "Z/click: pick an item, then where it goes    X/right-click: back",
+	State.CHAPTER_STATUS: "Z/X/click: close",
+	State.COMBAT: "Hold Z: speed up",
+}
+## Added to the UNIT_SELECTED line when the selected unit has a weapon / a staff
+## it can use.
+const ATTACK_CLICK_HINT := "Click an enemy: attack"
+const HEAL_CLICK_HINT := "Click a hurt ally: heal"
+## While dialogue plays over the map (events and quotes), whatever the state.
+const DIALOGUE_HINT := "Z/click: next line    X: skip"
+## While an item popup waits (a chest, a drop).
+const POPUP_HINT := "Z/click: continue"
 
 ## Play the "Player Phase" / "Enemy Phase" banners. Tests turn this off before
 ## adding the scene, so phases change instantly.
@@ -108,6 +143,9 @@ var staff_cells: Dictionary = {}
 ## cell -> true; what the selected unit could attack after moving (its red fringe
 ## while choosing a destination). Separate from attack_cells, the targeting cells.
 var selected_fringe: Dictionary = {}
+## The green fringe beyond the red: what the selected unit's staves reach after
+## moving, shown while choosing where to move (UnitRanges.staff_cells).
+var selected_staff_fringe: Dictionary = {}
 ## Which enemy threat is shown: the global toggle and the marked enemies.
 var danger_zone := DangerZone.new()
 ## Where the selected unit stood before moving, so cancel can put it back.
@@ -116,6 +154,13 @@ var origin_has_moved := false
 ## The forecast was opened by clicking an enemy while choosing a destination, so
 ## cancelling it goes back to choosing one, with the unit on its start cell.
 var direct_attack := false
+## Like direct_attack, for the heal forecast opened by clicking a hurt ally.
+var direct_heal := false
+## True while play_dialogue has a dialogue up, for the controls line.
+var _dialogue_up := false
+## The music's volume before _duck_music lowered it; restored when it comes back up.
+var _music_db := 0.0
+var _music_tween: Tween
 ## Player units next to the selected one while choosing whom to trade with.
 var partners: Array[LevelUnitState] = []
 var partner_index := 0
@@ -131,8 +176,9 @@ var target_index := 0
 ## Units the selected unit can heal while picking a staff target.
 var heal_targets: Array[LevelUnitState] = []
 var heal_target_index := 0
-## Heal effects still playing; heal_effects_finished() waits for them.
-var _heal_effects: Array[HealingEffect] = []
+## Heal visuals still playing (animations and "+N" numbers); heal_effects_finished()
+## waits for them. Each frees itself when done, which takes it off the list.
+var _heal_effects: Array[Node] = []
 ## Inventory index of the staff the heal forecast shows; -1 when not healing.
 var staff_preview := -1
 ## The state to go back to when the status screen closes.
@@ -146,6 +192,42 @@ var roll: Callable = _random_roll
 var rng := RandomNumberGenerator.new()
 ## The unit on the HP window's left (the one that started the current fight).
 var _combat_left: LevelUnitState
+
+
+## Keeps the controls line in step with the state. Cheap: it only touches the
+## label when the text changes.
+func _process(_delta: float) -> void:
+	var text := hint_text()
+	if hint.text != text:
+		hint.text = text
+	hint.visible = not text.is_empty()
+
+
+## What the controls line should say right now: dialogue and popups first, then
+## the state's line, and nothing outside the player phase (the status screen
+## shows its own keys).
+func hint_text() -> String:
+	if _dialogue_up:
+		return DIALOGUE_HINT
+	if item_popup.visible:
+		return POPUP_HINT
+	if turn_loop != null and not turn_loop.is_player_turn() and state != State.COMBAT:
+		return ""
+	if state == State.UNIT_SELECTED and level.selected != null:
+		return _unit_selected_hint(level.selected.state.unit)
+	return HINTS.get(state, "")
+
+
+## "Z/click: move", then the clicks this unit can use: attack only with a
+## weapon its class wields, heal only with a staff it can use.
+func _unit_selected_hint(unit: Unit) -> String:
+	var parts := PackedStringArray(["Z/click: move"])
+	if not unit.usable_weapon_indices().is_empty():
+		parts.append(ATTACK_CLICK_HINT)
+	if not unit.usable_staff_indices().is_empty():
+		parts.append(HEAL_CLICK_HINT)
+	parts.append("X/right-click: cancel")
+	return "    ".join(parts)
 
 
 func _ready() -> void:
@@ -163,6 +245,7 @@ func _ready() -> void:
 	heal_forecast.cancelled.connect(_on_heal_cancelled)
 	status_screen.cycle_requested.connect(_on_status_cycle)
 	status_screen.closed.connect(_on_status_closed)
+	chapter_status.closed.connect(_enter_free_state)
 	cursor.moved.connect(_on_cursor_moved)
 	turn_loop.phase_changed.connect(_on_phase_changed)
 	# Before setup: a level can be over at once (no enemies), ending inside it.
@@ -349,6 +432,10 @@ func confirm() -> void:
 			if enemy != null:
 				_attack_directly(enemy)
 				return
+			var ally := healable_ally_at(cursor.cell)
+			if ally != null:
+				_heal_directly(ally)
+				return
 			if not reachable.has(cursor.cell):
 				return
 			if cursor.cell == level.selected.state.cell:
@@ -363,8 +450,11 @@ func confirm() -> void:
 
 
 ## Backs out one step: deselect, undo a move, leave the item menu or the forecast,
-## or close the map menu or the status screen.
+## or close the map menu or the status screen. Each plays the cancel sound.
 func cancel() -> void:
+	if state in [State.UNIT_SELECTED, State.UNIT_MENU, State.TARGETING, State.STAFF_TARGETING,
+			State.TRADE_PICK, State.MAP_MENU, State.STATUS, State.CHAPTER_STATUS]:
+		UiSound.play_cancel(self)  # the item and trade menus' back() plays their own
 	match state:
 		State.UNIT_SELECTED:
 			_deselect()
@@ -390,6 +480,9 @@ func cancel() -> void:
 		State.STATUS:
 			status_screen.close()
 			_on_status_closed()
+		State.CHAPTER_STATUS:
+			chapter_status.close()
+			_enter_free_state()
 
 
 ## Right click on `cell`: the status screen of a unit there while nothing is
@@ -426,12 +519,14 @@ func _select(unit: LevelUnit) -> void:
 	sound_effects.play()
 	level.select(unit)
 	direct_attack = false
+	direct_heal = false
 	has_traded = false
 	move_origin = unit.state.cell
 	origin_has_moved = unit.state.has_moved
 	var ranges := _ranges_for(unit.state)
 	reachable = ranges.move_cells
 	selected_fringe = ranges.attack_cells
+	selected_staff_fringe = ranges.staff_cells
 	state = State.UNIT_SELECTED
 	_redraw_selection()
 	_update_arrow()
@@ -444,6 +539,7 @@ func _deselect() -> void:
 	attack_cells = {}
 	staff_cells = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	targets = []
 	heal_targets = []
 	_redraw_selection()
@@ -454,6 +550,7 @@ func _move_along(path: Array[Vector2i]) -> void:
 	state = State.MOVING
 	reachable = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	_redraw_selection()
 	arrow.set_path([])
 	_update_panels()
@@ -536,6 +633,8 @@ func _on_unit_menu_option(option_id: StringName) -> void:
 		&"open":
 			for cell in adjacent_closed_doors():
 				level.open_door(cell)
+			sound_effects.stream = DOOR_SFX
+			sound_effects.play()
 			_finish_action()
 		&"escape":
 			# Ends like Seize: the completion check then sees the escape and wins.
@@ -560,6 +659,7 @@ func _on_unit_menu_cancelled() -> void:
 	var ranges := _ranges_for(unit.state)
 	reachable = ranges.move_cells
 	selected_fringe = ranges.attack_cells
+	selected_staff_fringe = ranges.staff_cells
 	state = State.UNIT_SELECTED
 	_redraw_selection()
 	cursor.set_cell(move_origin)
@@ -571,20 +671,31 @@ func _on_unit_menu_cancelled() -> void:
 # --- Chests --------------------------------------------------------------------
 
 
-## Whether `unit` can open the chest on its cell, so the unit menu offers Chest.
+## Whether `unit` can open a chest next to it, so the unit menu offers Chest.
 func can_open_chest(unit: LevelUnitState) -> bool:
-	if not unit.unit.inventory.is_full() and not level.level_state.map_data.chest_item_at(unit.cell).is_empty():
-		return true
-	return false
+	return not unit.unit.inventory.is_full() and not adjacent_chests(unit).is_empty()
 
 
-## The selected unit takes the item from the chest it stands on, the chest
-## shows open, and the unit's action ends, like Wait.
+## The closed chests next to `unit`, in up, right, down, left order. Chests
+## block movement, so they're opened from a neighbouring cell.
+func adjacent_chests(unit: LevelUnitState) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for offset in Pathfinding.NEIGHBOURS:
+		if not level.level_state.map_data.chest_item_at(unit.cell + offset).is_empty():
+			found.append(unit.cell + offset)
+	return found
+
+
+## The selected unit takes the item from the first chest next to it, the chest
+## shows open (and still blocks), and the unit's action ends, like Wait.
 func open_chest() -> void:
 	var me := level.selected.state
-	var item := GameData.get_item(StringName(level.level_state.map_data.chest_item_at(me.cell)))
+	var chest: Vector2i = adjacent_chests(me)[0]
+	var item := GameData.get_item(StringName(level.level_state.map_data.chest_item_at(chest)))
 	me.unit.inventory.add(item)
-	level.level_state.map_data.opened_chests.append(me.cell)
+	level.level_state.map_data.opened_chests.append(chest)
+	sound_effects.stream = CHEST_SFX
+	sound_effects.play()
 	level.repaint_walls()
 	if show_banners:
 		state = State.SCENE  # the popup takes confirm; the map waits
@@ -804,6 +915,7 @@ func _fight(target: LevelUnitState) -> void:
 	attack_cells = {}
 	on_hit_heal_cells = {}
 	selected_fringe = {}
+	selected_staff_fringe = {}
 	_redraw_selection()
 	_update_panels()
 	# Keep the state, not the node: a fallen attacker's node is gone by the end.
@@ -824,32 +936,16 @@ func execute_enemy_attack(attacker: LevelUnitState, target: LevelUnitState) -> v
 	_enter_free_state()
 
 
-## The part of a fight both phases share: quote, strikes, EXP, the area heals
-## from the hits, then the attacker's action is spent.
+## The part of a fight both phases share: quote, strikes (each heal-on-hit
+## strike heals as it lands), EXP, then the attacker's action is spent.
 func _play_fight(attacker: LevelUnitState, target: LevelUnitState) -> void:
 	await play_quote(Quotes.battle_quote(attacker.unit_ref, target.unit_ref, level.level_state.played_quotes))
 	var strikes := await _run_fight(attacker, target)
 	await award_experience(attacker, target, strikes)
 	await award_drops(strikes)
-	_apply_area_heals(strikes)
-	await heal_effects_finished()
 	if attacker.is_alive():
 		attacker.has_moved = true
 		attacker.has_acted = true
-
-
-## After a fight, every strike that hit heals around its striker when the
-## striker's weapon heals, so a double that lands twice heals twice. Applied after
-## the strikes, not between them: Combat.resolve has already fixed each strike's
-## hp_after, and a mid-fight self-heal would be overwritten. A fallen striker
-## heals no one.
-func _apply_area_heals(strikes: Array[Combat.Strike]) -> void:
-	for strike in strikes:
-		if not strike.hit:
-			continue
-		var weapon := strike.attacker.unit.equipped_weapon()
-		for unit: LevelUnitState in Combat.area_heal(strike.attacker, level.level_state):
-			unit.unit.heal(weapon.heal_amount)
 
 ## Every heal, whatever caused it, shows here: each unit on the map is watched
 ## from the moment it's there (start, or arriving as a reinforcement).
@@ -859,14 +955,36 @@ func _watch_heals(state: LevelUnitState) -> void:
 		state.unit.healed.connect(on_healed)
 
 
-func _on_unit_healed(_amount: int, state: LevelUnitState) -> void:
+func _on_unit_healed(amount: int, state: LevelUnitState) -> void:
 	sound_effects.stream = HEAL_SFX
 	sound_effects.play()
 	var node := level.unit_nodes.get(state.unit_ref.id) as LevelUnit
-	if node != null:
-		var effect := node.play_heal_effect()
-		_heal_effects.append(effect)
-		effect.tree_exited.connect(func() -> void: _heal_effects.erase(effect))
+	if node == null:
+		return
+	for visual: Node in [node.play_heal_effect(), _rise_heal_number(state.cell, amount)]:
+		_heal_effects.append(visual)
+		visual.tree_exited.connect(func() -> void: _heal_effects.erase(visual))
+
+
+## A green "+amount" that rises from `cell`, fades out and frees itself.
+## Returned unawaited so it can play alongside the heal animation.
+func _rise_heal_number(cell: Vector2i, amount: int) -> Label:
+	var label := Label.new()
+	label.text = "+%d" % amount
+	label.theme = preload("res://resources/ui_theme.tres")
+	label.add_theme_color_override(&"font_color", HEAL_NUMBER_COLOR)
+	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.2, 0.05))
+	label.add_theme_constant_override(&"outline_size", 4)
+	label.add_theme_font_size_override(&"font_size", 16)
+	label.z_index = 200
+	add_child(label)
+	label.reset_size()
+	label.position = level.cell_center(cell) - Vector2(label.size.x / 2.0, label.size.y + 4.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y - HEAL_NUMBER_RISE, HEAL_NUMBER_SECONDS)
+	tween.tween_property(label, "modulate:a", 0.0, HEAL_NUMBER_SECONDS * 0.4).set_delay(HEAL_NUMBER_SECONDS * 0.6)
+	tween.finished.connect(label.queue_free)
+	return label
 
 
 ## Returns once every heal effect on screen, and the heal sound, has finished.
@@ -906,6 +1024,26 @@ func _play_strike(strike: Combat.Strike) -> void:
 		# Last words come before the fade, while the unit is still on the map.
 		await play_quote(Quotes.death_quote(strike.defender.unit_ref, level.level_state.played_quotes))
 		await level.fade_out_unit(target)
+	await _play_strike_heals(strike)
+
+
+## A heal-on-hit strike's heals, straight after it lands: exactly the amounts
+## Combat.resolve counted (so later hp_after values stay right). Each heal shows
+## its animation and "+N" through _on_unit_healed; a fighter's half of the HP
+## window counts up alongside them.
+func _play_strike_heals(strike: Combat.Strike) -> void:
+	if strike.heals.is_empty():
+		return
+	for heal: Dictionary in strike.heals:
+		var unit: LevelUnitState = heal["unit"]
+		unit.unit.heal(heal["amount"])
+	if show_combat_hp:
+		for heal: Dictionary in strike.heals:
+			var unit: LevelUnitState = heal["unit"]
+			if unit == strike.attacker or unit == strike.defender:
+				var side := CombatHpWindow.LEFT if unit == _combat_left else CombatHpWindow.RIGHT
+				await combat_hp.play_heal(side, heal["amount"], unit.current_hp)
+	await heal_effects_finished()
 
 
 func play_strike_sound_effect(strike: Combat.Strike) -> void:
@@ -963,8 +1101,25 @@ func _show_exp_gain(unit: LevelUnitState, start: int, amount: int,
 			unit.unit.experience)
 	if not level_ups.is_empty():
 		var info := UnitInfo.from_level_unit(level.unit_nodes[unit.unit_ref.id])
+		# Once around every level gained, so back-to-back screens don't pump the volume.
+		_duck_music(true)
 		for stage in LevelUpInfo.stages(info, level_ups):
 			await level_up_screen.play(stage)
+		_duck_music(false)
+
+
+## Fades the music down by MUSIC_DUCK_DB (down = true) or back to where it was.
+## Not awaited: the fade runs alongside whatever comes next.
+func _duck_music(down: bool) -> void:
+	var fading := _music_tween != null and _music_tween.is_valid()
+	# Remember the volume only when no fade is mid-way, or we'd save a half-ducked one.
+	if down and not fading:
+		_music_db = music.volume_db
+	if fading:
+		_music_tween.kill()
+	var target := _music_db + MUSIC_DUCK_DB if down else _music_db
+	_music_tween = create_tween()
+	_music_tween.tween_property(music, ^"volume_db", target, MUSIC_DUCK_SECONDS)
 
 
 # --- Staff heals -------------------------------------------------------------
@@ -1024,6 +1179,7 @@ func point_at_heal_target(cell: Vector2i) -> void:
 ## Heals the target with the compared staff (staves always hit), awards the
 ## staff's EXP, then spends the healer's action.
 func _on_heal_confirmed() -> void:
+	direct_heal = false
 	state = State.COMBAT
 	staff_cells = {}
 	_redraw_selection()
@@ -1038,9 +1194,15 @@ func _on_heal_confirmed() -> void:
 	_finish_action()
 
 
+## Back to the unit menu, or after a clicked heal, back to choosing a
+## destination with the unit on its start cell (like _on_forecast_cancelled).
 func _on_heal_cancelled() -> void:
 	staff_preview = -1
 	staff_cells = {}
+	if direct_heal:
+		direct_heal = false
+		_on_unit_menu_cancelled()
+		return
 	_open_unit_menu()
 
 
@@ -1152,9 +1314,14 @@ func attack_cells_for(enemy: LevelUnitState) -> Array[Vector2i]:
 ## Otherwise it goes to the attack cell closest to where the cursor just was;
 ## ties go to the shorter walk, then to the first cell in map order.
 func _arrow_for_enemy(enemy: LevelUnitState) -> void:
+	_arrow_to_one_of(attack_cells_for(enemy))
+
+
+## The arrow stays if it already ends on one of `cells` (where the unit can act
+## from); otherwise it goes to the best of them (_attack_cell_key).
+func _arrow_to_one_of(cells: Array[Vector2i]) -> void:
 	var me := level.selected.state
 	var end: Vector2i = arrow.path[-1] if not arrow.path.is_empty() else me.cell
-	var cells := attack_cells_for(enemy)
 	if cells.has(end):
 		return
 	var best := cells[0]
@@ -1189,6 +1356,7 @@ func _attack_directly(enemy: LevelUnitState) -> void:
 		state = State.MOVING
 		reachable = {}
 		selected_fringe = {}
+		selected_staff_fringe = {}
 		_redraw_selection()
 		arrow.set_path([])
 		_update_panels()
@@ -1198,6 +1366,50 @@ func _attack_directly(enemy: LevelUnitState) -> void:
 	target_index = maxi(targets.find(enemy), 0)
 	state = State.TARGETING
 	_show_forecast()
+
+
+## A hurt unit on `cell` the selected unit could heal after moving: not hostile,
+## not itself, below max HP, and in some usable staff's reach from a cell it can
+## stop on. Units at full HP never count, so clicking them does nothing.
+func healable_ally_at(cell: Vector2i) -> LevelUnitState:
+	if state != State.UNIT_SELECTED or level.selected == null:
+		return null
+	var unit := level.unit_at(cell)
+	if unit == null or unit == level.selected 			or UnitReference.are_hostile(level.selected.reference, unit.reference) 			or unit.state.current_hp >= unit.state.unit.max_hp():
+		return null
+	return unit.state if not heal_cells_for(unit.state).is_empty() else null
+
+
+## Cells the selected unit can stop on and heal `ally` from with a usable staff.
+func heal_cells_for(ally: LevelUnitState) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var me := level.selected.state
+	for cell: Vector2i in reachable:
+		if not Healing.staves_reaching(me.unit, _gap(cell, ally.cell)).is_empty():
+			cells.append(cell)
+	return cells
+
+
+## Walks along the arrow (if it goes anywhere), then opens the heal forecast on
+## `ally`, as _attack_directly does for an enemy.
+func _heal_directly(ally: LevelUnitState) -> void:
+	var me := level.selected
+	var path := arrow.path
+	if not path.is_empty() and path[-1] != me.state.cell:
+		state = State.MOVING
+		reachable = {}
+		selected_fringe = {}
+		selected_staff_fringe = {}
+		_redraw_selection()
+		arrow.set_path([])
+		_update_panels()
+		await level.walk(me, path)
+	direct_heal = true
+	heal_targets = Healing.heal_targets(me.state, level.level_state)
+	heal_target_index = maxi(heal_targets.find(ally), 0)
+	staff_preview = -1
+	state = State.STAFF_TARGETING
+	_show_heal_forecast()
 
 
 # --- Status screen -------------------------------------------------------------
@@ -1252,10 +1464,15 @@ func _open_map_menu() -> void:
 	_update_panels()
 
 
-## Danger Zone toggles the enemy threat and End ends the turn; the other options
-## just close the menu.
+## Status shows the chapter status page, Danger Zone toggles the enemy threat
+## and End ends the turn.
 func _on_map_menu_option(option_id: StringName) -> void:
 	match option_id:
+		&"status":
+			state = State.CHAPTER_STATUS
+			chapter_status.open(ChapterStatus.Info.from_level(level.level_state))
+			_update_panels()
+			return
 		&"danger_zone":
 			toggle_danger_zone()
 		&"end":
@@ -1295,8 +1512,11 @@ func _on_cursor_moved(cell: Vector2i) -> void:
 	previous_cursor_cell = _cursor_cell
 	_cursor_cell = cell
 	var enemy := attackable_enemy_at(cell)
+	var ally := healable_ally_at(cell) if enemy == null else null
 	if enemy != null:
 		_arrow_for_enemy(enemy)
+	elif ally != null:
+		_arrow_to_one_of(heal_cells_for(ally))
 	else:
 		_update_arrow()
 	_update_panels()
@@ -1470,7 +1690,7 @@ func _redraw_selection() -> void:
 		State.FREE:
 			return
 		State.UNIT_SELECTED:
-			range_overlay.set_cells(reachable, selected_fringe)
+			range_overlay.set_cells(reachable, selected_fringe, selected_staff_fringe)
 		State.TARGETING:
 			range_overlay.set_cells(reachable, attack_cells, on_hit_heal_cells)
 		State.STAFF_TARGETING:
@@ -1595,6 +1815,7 @@ func play_dialogue(dialogue_id: StringName) -> void:
 		push_warning("Battle: dialogue '%s' has no lines that load; skipped." % dialogue_id)
 		return
 	var scene: Cutscene = CutsceneScene.instantiate()
+	_dialogue_up = true
 	scene.get_node("Background").visible = false
 	scene.get_node("%Backdrop").visible = false
 	var done := [false]
@@ -1604,6 +1825,7 @@ func play_dialogue(dialogue_id: StringName) -> void:
 	dialogue_shown.emit(dialogue_id)
 	while not done[0]:
 		await scene.finished
+	_dialogue_up = false
 	$UI.remove_child(scene)
 	scene.queue_free()
 

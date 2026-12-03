@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/ui/trade_menu.tscn" id="19_trade_menu"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/item_popup.tscn" id="20_item_popup"]
 [ext_resource type="PackedScene" path="res://gameplay/ui/heal_forecast.tscn" id="21_heal_forecast"]
+[ext_resource type="PackedScene" path="res://gameplay/ui/chapter_status.tscn" id="22_chapter_status"]
 
 [node name="Battle" type="Node2D" unique_id=1245554179]
 script = ExtResource("1_battle")
@@ -100,6 +101,9 @@ unique_name_in_owner = true
 visible = false
 
 [node name="StatusScreen" parent="UI" unique_id=1514398062 instance=ExtResource("15_status_screen")]
+unique_name_in_owner = true
+
+[node name="ChapterStatus" parent="UI" instance=ExtResource("22_chapter_status")]
 unique_name_in_owner = true
 
 [node name="PhaseBanner" parent="UI" unique_id=363991679 instance=ExtResource("16_phase_banner")]

@@ -17,5 +17,6 @@
 	},
 	"items": [
 		"fire", "heal"
-	]
+	],
+	"death_quote": "death_fortuna"
 }
