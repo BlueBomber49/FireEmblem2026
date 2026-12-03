@@ -142,6 +142,12 @@ func test_cavalier_wields_swords_and_lances() -> void:
 	assert_true(c.has_tag(&"mounted"))
 
 
+func test_thief_wields_swords_and_knives() -> void:
+	var c := GameData.get_class_data(&"thief")
+	assert_true(c.can_wield(GameData.get_item(&"iron_sword") as WeaponData), "sword")
+	assert_true(c.can_wield(GameData.get_item(&"iron_knife") as WeaponData), "knife")
+
+
 func test_caps_are_fe7_unpromoted() -> void:
 	var c := GameData.get_class_data(&"fighter")
 	assert_eq(c.caps.hp, 60)

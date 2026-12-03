@@ -3,7 +3,8 @@
 	"name": "Thief",
 	"movement_type": "foot",
 	"weapon_types": [
-		"sword"
+		"sword",
+		"knife"
 	],
 	"base_stats": {
 		"hp": 16,
