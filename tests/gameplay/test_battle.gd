@@ -440,6 +440,8 @@ func test_using_a_vulnerary_heals_and_ends_the_action() -> void:
 	assert_true(battle.use_item(1))
 	assert_eq(lyn.current_hp, 15)
 	assert_eq(lyn.unit.inventory.get_item(1).uses_left, 2)
+	assert_eq(battle.state, Battle.State.COMBAT, "input waits while the heal shows")
+	await battle.heal_effects_finished()
 	assert_true(lyn.has_acted, "using an item ends the unit's action, as in FE")
 	assert_eq(battle.state, Battle.State.FREE)
 
@@ -539,6 +541,7 @@ func test_use_from_the_item_menu_ends_the_action() -> void:
 	_lyn_in_item_menu()
 	battle.item_menu.action_chosen.emit(&"use", 1)
 	assert_eq(lyn.current_hp, 15)
+	await battle.heal_effects_finished()
 	assert_true(lyn.has_acted)
 	assert_eq(battle.state, Battle.State.FREE)
 	assert_false(battle.item_menu.visible)

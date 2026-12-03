@@ -117,10 +117,11 @@ func play_once(action: String, direction := Vector2i.ZERO) -> void:
 
 
 ## Draws a brief healing effect centered over this unit.
-func play_heal_effect() -> void:
+func play_heal_effect() -> HealingEffect:
 	var effect := HealingEffect.new()
 	effect.name = "HealingEffect"
 	add_child(effect)
+	return effect
 
 
 ## Plays "idle", "walk" or "attack" for the given facing. The sheets only have a
