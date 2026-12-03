@@ -1,18 +1,22 @@
 class_name UnitPanel
 extends PanelContainer
-## The small window in the top-left corner showing the unit under the cursor:
-## its portrait, name, class and level, and HP.
+## The small window in a top corner showing the unit under the cursor: its
+## portrait, name, class and level, and HP. Battle puts it in the corner away
+## from the cursor with [method set_side].
 ##
 ## It only displays what it's given through [method set_unit]. Whoever owns
 ## the cursor decides when to show or hide it.
 
-const MARGIN := 8
 ## Faction -> the panel's theme type variation.
 const FACTION_VARIATIONS := {
 	UnitReference.Faction.PLAYER: &"UnitPanelPlayer",
 	UnitReference.Faction.ENEMY: &"UnitPanelEnemy",
 	UnitReference.Faction.ALLY: &"UnitPanelAlly",
 }
+
+enum ScreenSide { LEFT, RIGHT }
+
+var _side := ScreenSide.LEFT
 
 @onready var _portrait: TextureRect = %Portrait
 @onready var _unit_name: Label = %UnitName
@@ -24,7 +28,7 @@ const FACTION_VARIATIONS := {
 
 func _ready() -> void:
 	# It sits over map tiles, so the cursor must keep following the mouse under it.
-	TerrainPanel.ignore_mouse(self)
+	UiLayout.ignore_mouse(self)
 
 
 func set_unit(info: UnitInfo) -> void:
@@ -35,10 +39,14 @@ func set_unit(info: UnitInfo) -> void:
 	_level.text = "Lv %d" % info.level
 	_hp.text = "%d/%d" % [info.hp, info.max_hp]
 	show_hp(_hp_bar, info.hp, info.max_hp)
-	# Size first, then pin by that size, as in TerrainPanel.set_side. Long names
-	# clip instead of widening the panel.
-	reset_size()
-	set_anchors_and_offsets_preset(PRESET_TOP_LEFT, PRESET_MODE_KEEP_SIZE, MARGIN)
+	set_side(_side)
+
+
+## Pins the panel to the top-left or top-right corner. Long names clip instead
+## of widening the panel.
+func set_side(side: ScreenSide) -> void:
+	_side = side
+	UiLayout.pin(self, PRESET_TOP_LEFT if side == ScreenSide.LEFT else PRESET_TOP_RIGHT)
 
 
 ## Fills [param bar] to [param current] / [param maximum] in UnitInfo.hp_color.

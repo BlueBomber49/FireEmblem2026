@@ -118,6 +118,22 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unit_player"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.12, 0.2, 0.52, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.9, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.12, 0.2, 0.52, 0.95)
 border_width_left = 1
@@ -221,22 +237,6 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unit_player"]
-content_margin_left = 5.0
-content_margin_top = 3.0
-content_margin_right = 5.0
-content_margin_bottom = 3.0
-bg_color = Color(0.12, 0.2, 0.52, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.9, 1, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [resource]
 default_font = ExtResource("1_0hks0")
 default_font_size = 16
@@ -282,6 +282,14 @@ ItemStatsPanel/styles/panel = SubResource("StyleBoxFlat_terrain")
 Label/colors/font_color = Color(1, 1, 1, 1)
 Label/colors/font_outline_color = Color(0, 0, 0, 1)
 Label/constants/outline_size = 2
+LevelUpGain/base_type = &"Label"
+LevelUpGain/colors/font_color = Color(0.55, 0.95, 0.5, 1)
+LevelUpPanel/base_type = &"PanelContainer"
+LevelUpPanel/styles/panel = SubResource("StyleBoxFlat_unit_player")
+LevelUpStrip/base_type = &"PanelContainer"
+LevelUpStrip/styles/panel = SubResource("StyleBoxFlat_unit_player")
+ObjectivePanel/base_type = &"PanelContainer"
+ObjectivePanel/styles/panel = SubResource("StyleBoxFlat_unit_player")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
 PhaseBannerEnemy/base_type = &"PanelContainer"
 PhaseBannerEnemy/styles/panel = SubResource("StyleBoxFlat_banner_enemy")

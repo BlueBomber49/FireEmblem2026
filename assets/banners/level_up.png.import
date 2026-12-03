@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5qj8shnsjnn0"
-path="res://.godot/imported/cutscene_background_2.webp-8dfb65f4a67e90fff0602374fa5a3650.ctex"
+uid="uid://dj7wr2kp03sk6"
+path="res://.godot/imported/level_up.png-f74e31139a74dfbe5b7e553ab3404bd3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cutscenes/cutscene_background_2.webp"
-dest_files=["res://.godot/imported/cutscene_background_2.webp-8dfb65f4a67e90fff0602374fa5a3650.ctex"]
+source_file="res://assets/banners/level_up.png"
+dest_files=["res://.godot/imported/level_up.png-f74e31139a74dfbe5b7e553ab3404bd3.ctex"]
 
 [params]
 

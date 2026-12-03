@@ -15,6 +15,7 @@ func before_each() -> void:
 	battle = BattleScene.instantiate()
 	(battle.get_node("Level") as Level).level_path = LEVEL_PATH
 	battle.show_banners = false
+	battle.show_combat_hp = false
 	add_child_autofree(battle)
 	lyn = battle.level.level_state.level_units["lyn"]
 	bandit = battle.level.level_state.level_units["bandit"]
@@ -676,6 +677,20 @@ func test_the_unit_panel_shows_the_unit_under_the_cursor() -> void:
 	battle.cursor.set_cell(LYN_CELL + Vector2i.UP)
 	assert_true(battle.unit_panel.visible, "nobody there: keeps the last unit")
 	assert_eq((battle.unit_panel.get_node("%UnitName") as Label).text, "Bandit")
+
+
+func test_the_unit_panel_sits_in_the_top_corner_away_from_the_cursor() -> void:
+	var bounds := battle.level.level_state.map_data.bounds()
+	var left := Vector2i(bounds.position.x, LYN_CELL.y)
+	var right := Vector2i(bounds.end.x - 1, LYN_CELL.y)
+	battle.cursor.set_cell(LYN_CELL)
+	battle.cursor.set_cell(left)
+	assert_eq(battle.unit_panel.anchor_left, 1.0, "cursor on the left: panel top-right")
+	assert_eq(battle.objective_panel.anchor_left, 0.0, "objective moves to the top-left")
+	battle.cursor.set_cell(right)
+	assert_eq(battle.unit_panel.anchor_left, 0.0, "cursor on the right: panel top-left")
+	assert_eq(battle.objective_panel.anchor_left, 1.0, "objective back top-right")
+	assert_eq(battle.unit_panel.anchor_top, 0.0)
 
 
 func test_the_unit_panel_hides_during_the_enemy_phase() -> void:
@@ -1403,15 +1418,69 @@ func test_the_popup_ends_on_the_units_real_exp_at_level_twenty() -> void:
 	bandit.current_hp = 1
 	battle.roll = _always(10)
 	battle.show_banners = true
-	battle.exp_popup.fill_time = 0.01
-	battle.exp_popup.wait_for_player = false
-	battle.exp_popup.hold_time = 0.0
+	_speed_up_exp_screens()
 	_lyn_in_unit_menu()
 	battle.unit_menu.option_selected.emit(&"attack")
 	await battle._fight(bandit)
 	assert_eq(lyn.unit.level, 20)
 	assert_eq(battle.exp_popup.get_node("%Bar").value, 0.0, "level 20: no leftover EXP")
 
+
+func _speed_up_exp_screens() -> void:
+	battle.exp_popup.fill_time = 0.01
+	battle.exp_popup.hold_time = 0.0
+	battle.level_up_screen.step_time = 0.01
+	battle.level_up_screen.wait_for_player = false
+	battle.level_up_screen.hold_time = 0.0
+
+
+func test_a_level_up_plays_the_level_up_screen_with_the_new_stats() -> void:
+	lyn.unit.experience = 99
+	bandit.cell = LYN_CELL + Vector2i.RIGHT
+	bandit.current_hp = 1
+	battle.roll = _always(0)  # kills, and every growth roll succeeds
+	battle.show_banners = true
+	_speed_up_exp_screens()
+	var level_before := lyn.unit.level
+	_lyn_in_unit_menu()
+	battle.unit_menu.option_selected.emit(&"attack")
+	battle._fight(bandit)  # not awaited
+	await wait_until(func() -> bool: return battle.level_up_screen.visible, 3.0)
+	assert_true(battle.level_up_screen.visible, "the level-up screen opens")
+	assert_false(battle.exp_popup.visible, "after the EXP popup has closed")
+	await wait_until(func() -> bool: return battle.state == Battle.State.FREE, 5.0)
+	assert_eq(lyn.unit.level, level_before + 1)
+	assert_eq(battle.level_up_screen.get_node("%Level").text, str(level_before + 1))
+	assert_eq(battle.level_up_screen.value_text(&"strength"), str(lyn.unit.stats.strength))
+	assert_eq(battle.level_up_screen.value_text(&"hp"), str(lyn.unit.max_hp()))
+
+# --- Objective panel -----------------------------------------------------------
+
+
+func test_the_objective_panel_shows_the_goal_while_the_cursor_is_free() -> void:
+	assert_true(battle.objective_panel.visible)
+	assert_eq(battle.objective_panel.get_node("%Goal").text, "Rout the enemy")
+	assert_eq(battle.objective_panel.get_node("%Progress").text, "Enemies left: 1")
+
+
+func test_the_objective_panel_hides_in_the_unit_menu() -> void:
+	_select_lyn()
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_false(battle.objective_panel.visible)
+
+
+func test_the_objective_panel_hides_during_a_fight() -> void:
+	bandit.cell = LYN_CELL + Vector2i.RIGHT
+	battle.roll = _always(99)
+	_select_lyn()
+	battle.confirm()
+	battle.unit_menu.option_selected.emit(&"attack")
+	battle.forecast.close()
+	battle.forecast.confirmed.emit()
+	assert_false(battle.objective_panel.visible)
+	await wait_until(func() -> bool: return battle.state == Battle.State.FREE, FIGHT_TIME)
+	assert_true(battle.objective_panel.visible, "back once the fight is over")
 
 # --- Clicking an enemy to attack ------------------------------------------------
 # Lyn (move 5, sword) at (6, 5); the stationary bandit at (10, 5).
@@ -1781,9 +1850,7 @@ func test_a_retry_starts_with_no_quotes_played() -> void:
 
 func test_a_quote_whose_file_is_missing_doesnt_stop_the_fight() -> void:
 	battle.show_banners = true
-	battle.exp_popup.fill_time = 0.01
-	battle.exp_popup.wait_for_player = false
-	battle.exp_popup.hold_time = 0.0
+	_speed_up_exp_screens()
 	bandit.unit_ref.quotes = [{"dialogue": "no_such_quote"}] as Array[Dictionary]
 	var hp := bandit.current_hp
 	await _lyn_fights_bandit()
