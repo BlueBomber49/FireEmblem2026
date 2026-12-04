@@ -3694,6 +3694,13 @@
 			},
 			{
 				"cell": [
+					-1,
+					-1
+				],
+				"item": "damping_robe"
+			},
+			{
+				"cell": [
 					9,
 					7
 				],
@@ -3704,7 +3711,7 @@
 					3,
 					12
 				],
-				"item": "javelin"
+				"item": "damping_robe"
 			},
 			{
 				"cell": [
@@ -3769,21 +3776,6 @@
 				"start_cell": [
 					9,
 					6
-				],
-				"facing": [
-					0,
-					1
-				],
-				"strategy": "defensive"
-			},
-			"bandit_lord_3": {
-				"character": "bandit_lord_3",
-				"death_quote": "level_5_boss_death",
-				"faction": "enemy",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					19,
-					0
 				],
 				"facing": [
 					0,
@@ -3938,7 +3930,7 @@
 			"knight_1": {
 				"class": "knight",
 				"name": "Knight",
-				"level": 1,
+				"level": 4,
 				"items": [
 					"iron_lance",
 					"javelin"
@@ -3964,8 +3956,9 @@
 					"javelin"
 				],
 				"stats": {
-					"luck": 2,
-					"skill": 4
+					"strength": 8,
+					"skill": 4,
+					"luck": 2
 				},
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Red.png",
@@ -3976,7 +3969,8 @@
 				"facing": [
 					0,
 					1
-				]
+				],
+				"strategy": "defensive"
 			},
 			"leora": {
 				"character": "leora",
@@ -4041,7 +4035,7 @@
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [
 					18,
-					-1
+					-2
 				],
 				"facing": [
 					0,
@@ -4061,7 +4055,7 @@
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [
 					20,
-					-1
+					-2
 				],
 				"facing": [
 					0,
@@ -4151,7 +4145,8 @@
 			},
 			"nomad_1": {
 				"class": "nomad",
-				"level": 1,
+				"name": "Nomad",
+				"level": 3,
 				"items": [
 					"iron_bow"
 				],
@@ -4170,7 +4165,8 @@
 			},
 			"nomad_2": {
 				"class": "nomad",
-				"level": 1,
+				"name": "Nomad",
+				"level": 3,
 				"items": [
 					"iron_bow"
 				],
@@ -4222,7 +4218,8 @@
 			},
 			"soldier_1": {
 				"class": "soldier",
-				"level": 1,
+				"name": "Soldier",
+				"level": 4,
 				"items": [
 					"iron_lance"
 				],
@@ -4241,7 +4238,8 @@
 			},
 			"soldier_2": {
 				"class": "soldier",
-				"level": 1,
+				"name": "Soldier",
+				"level": 4,
 				"items": [
 					"iron_lance"
 				],
@@ -4323,8 +4321,12 @@
 				"name": "Soldier",
 				"level": 5,
 				"items": [
-					"steel_lance"
+					"steel_lance",
+					"javelin"
 				],
+				"stats": {
+					"skill": 5
+				},
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
@@ -4340,9 +4342,9 @@
 			"thief_1": {
 				"class": "thief",
 				"name": "Thief",
-				"level": 2,
+				"level": 6,
 				"items": [
-					"iron_sword"
+					"steel_sword"
 				],
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
@@ -4393,6 +4395,39 @@
 					1
 				],
 				"strategy": "defensive"
+			},
+			"bandit_lord_3": {
+				"character": "bandit_lord_3",
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
+				"start_cell": [
+					19,
+					0
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive",
+				"team": "boss"
+			},
+			"knight_3": {
+				"class": "knight",
+				"name": "Knight",
+				"level": 4,
+				"items": [
+					"iron_lance"
+				],
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/LanceKnight/LanceKnight_Red.png",
+				"start_cell": [
+					19,
+					2
+				],
+				"facing": [
+					0,
+					1
+				]
 			}
 		}
 	},

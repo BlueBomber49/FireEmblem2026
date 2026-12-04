@@ -5200,10 +5200,15 @@
 			},
 			"archer_1": {
 				"class": "archer",
+				"name": "Archer",
 				"level": 1,
 				"items": [
 					"iron_bow"
 				],
+				"stats": {
+					"hp": 16,
+					"strength": 3
+				},
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Archer/Archer_Red1.png",
 				"start_cell": [
@@ -5318,8 +5323,8 @@
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
-					10,
-					8
+					6,
+					7
 				],
 				"facing": [
 					0,
@@ -5381,21 +5386,26 @@
 			},
 			"thief_1": {
 				"class": "thief",
+				"name": "Thief",
 				"level": 1,
 				"items": [
 					"iron_sword"
 				],
+				"stats": {
+					"hp": 14
+				},
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
 				"start_cell": [
-					-7,
-					3
+					11,
+					9
 				],
 				"facing": [
 					0,
 					1
 				],
-				"event": "wave_1"
+				"strategy": "defensive",
+				"team": "team1"
 			},
 			"fighter": {
 				"class": "fighter",
@@ -5404,6 +5414,9 @@
 				"items": [
 					"iron_axe"
 				],
+				"stats": {
+					"skill": 1
+				},
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
@@ -5458,6 +5471,10 @@
 			"actions": [
 				{
 					"type": "spawn"
+				},
+				{
+					"type": "dialogue",
+					"dialogue": "level_1_dialogue_3"
 				}
 			],
 			"name": "Turn 2 reinforcements",
@@ -5475,7 +5492,7 @@
 			],
 			"trigger": {
 				"phase": "enemy",
-				"turn": 5.0,
+				"turn": 6.0,
 				"type": "turn_start"
 			}
 		},

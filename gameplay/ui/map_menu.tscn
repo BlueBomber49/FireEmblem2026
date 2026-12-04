@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bq30110ggvj28"]
 
-[ext_resource type="PackedScene" path="res://gameplay/ui/action_menu.tscn" id="1_menu"]
+[ext_resource type="PackedScene" uid="uid://db6r7lledy23i" path="res://gameplay/ui/action_menu.tscn" id="1_menu"]
 
-[node name="MapMenu" instance=ExtResource("1_menu")]
-options = Array[StringName]([&"status", &"danger_zone", &"end"])
+[node name="MapMenu" unique_id=956865647 instance=ExtResource("1_menu")]
+options = Array[StringName]([&"status", &"danger_zone", &"retry", &"end"])
