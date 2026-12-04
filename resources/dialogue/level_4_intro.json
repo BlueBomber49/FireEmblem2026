@@ -5,6 +5,16 @@
 	"lines": [
 		{ "speaker": "fortuna", "side": "back_right", "face_outside": true, "text":"Around this next bend... Ah!  There it is!" },
 		{"speaker": "leora", "side": "right", "face_outside": true, "text":"That little fort?" },
-		{"speaker": "fortuna", "side": "back_right", "face_outside": true, "text":"It's an underground hideout, that's the entrance." },
+		{"speaker": "fortuna", "side": "back_right", "face_outside": true, "text":"I think that's the entrance to their underground fortress." },
+		{"speaker": "rowland", "side": "left", "face_outside": false, "text":"And it's heavily guarded.  Will we ever catch a break?" },
+		{"speaker": "adelard", "side": "right", "face_outside": false, "text":"We're almost there!  We can do this!" },
+		{"speaker": "arvess", "side": "left", "face_outside": false, "text":"I wouldn't be so sure." },
+		{"speaker": "adelard", "side": "right", "face_outside": false, "text":"Ah!  Who are you?" },
+		{"speaker": "arvess", "side": "left", "face_outside": false, "text":"You're meddling in things you hardly understand, fools.  " },
+		{"speaker": "", "side": "", "face_outside": false, "text":"" },
+		{"speaker": "", "side": "", "face_outside": false, "text":"" },
+		{"speaker": "", "side": "", "face_outside": false, "text":"" },
+
+
 	]
 }
