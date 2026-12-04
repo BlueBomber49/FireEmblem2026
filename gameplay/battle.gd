@@ -1565,6 +1565,7 @@ func terrain_info_at(cell: Vector2i) -> TerrainInfo:
 func _on_cursor_moved(cell: Vector2i) -> void:
 	previous_cursor_cell = _cursor_cell
 	_cursor_cell = cell
+	level.follow_cell(cell)
 	var enemy := attackable_enemy_at(cell)
 	var ally := healable_ally_at(cell) if enemy == null else null
 	if enemy != null:

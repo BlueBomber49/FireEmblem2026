@@ -3,6 +3,39 @@ extends GutTest
 const LEVEL_PATH := "res://resources/levels/test_level.json"
 
 
+func test_the_camera_scrolls_to_show_the_edge_rows_of_a_tall_map() -> void:
+	var level := Level.new()
+	level.level_path = "res://resources/levels/level_2.json"  # 24 rows: taller than the screen
+	add_child_autofree(level)
+	var view := level.get_viewport_rect().size / level.camera.zoom
+	var bounds := level.level_state.map_data.bounds()
+	var top := float(bounds.position.y * level.tile_size.y)
+	var bottom := float(bounds.end.y * level.tile_size.y)
+	assert_gt(bottom - top, view.y, "the map is taller than the screen")
+	level.follow_cell(Vector2i(bounds.position.x, bounds.position.y))
+	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
+	var screen_top := level.camera.position.y - view.y / 2.0
+	assert_lte(screen_top, top, "the top row is fully on screen")
+	assert_gte(screen_top, top - Level.CAMERA_MARGIN, "no more than the margin past the edge")
+	level.follow_cell(Vector2i(bounds.position.x, bounds.end.y - 1))
+	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
+	var screen_bottom := level.camera.position.y + view.y / 2.0
+	assert_gte(screen_bottom, bottom, "the bottom row is fully on screen")
+	assert_lte(screen_bottom, bottom + Level.CAMERA_MARGIN)
+
+
+func test_a_map_that_fits_keeps_the_camera_centred() -> void:
+	var level := Level.new()
+	level.level_path = LEVEL_PATH
+	add_child_autofree(level)
+	var centre := level.camera.position
+	var bounds := level.level_state.map_data.bounds()
+	level.follow_cell(bounds.position)
+	level.follow_cell(bounds.end - Vector2i.ONE)
+	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
+	assert_eq(level.camera.position, centre)
+
+
 func _loaded_level() -> Level:
 	var level := Level.new()
 	add_child_autofree(level)

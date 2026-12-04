@@ -4414,7 +4414,8 @@
 					{
 						"dialogue": "level_5_boss_attack"
 					}
-				]
+				],
+				"death_quote": "level_5_boss_death"
 			},
 			"knight_3": {
 				"class": "knight",
