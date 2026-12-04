@@ -3,4 +3,4 @@
 [ext_resource type="PackedScene" uid="uid://db6r7lledy23i" path="res://gameplay/ui/action_menu.tscn" id="1_menu"]
 
 [node name="MapMenu" unique_id=956865647 instance=ExtResource("1_menu")]
-options = Array[StringName]([&"status", &"stat_guide", &"danger_zone", &"retry", &"end"])
+options = Array[StringName]([&"status", &"stat_guide", &"danger_zone", &"retry", &"quit", &"end"])

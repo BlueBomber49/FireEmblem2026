@@ -20,6 +20,8 @@ extends Node2D
 
 ## The level is over; GameFlow decides what plays next.
 signal ended(won: bool)
+## The player chose Quit in the map menu: GameFlow goes back to the title.
+signal quit_requested
 ## A player unit gained EXP after a fight: [param level_ups] holds one entry per
 ## level gained (stat -> amount), from Experience.gain. A hook for UI.
 signal experience_gained(unit_id: String, amount: int, level_ups: Array[Dictionary])
@@ -31,7 +33,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS, RETRY_CONFIRM, STAT_GUIDE }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS, RETRY_CONFIRM, STAT_GUIDE, QUIT_CONFIRM }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -111,6 +113,7 @@ const HINTS := {
 	State.ITEM_MENU: "Up/down: choose    Z/click: pick    X/right-click: back",
 	State.MAP_MENU: "Up/down: choose    Z/click: pick    X/right-click: close",
 	State.RETRY_CONFIRM: "Restart the chapter from its start?    Z/click: pick    X/right-click: back",
+	State.QUIT_CONFIRM: "Quit to the title? This chapter's progress is lost.    Z/click: pick    X/right-click: back",
 	State.TARGETING: "Up/down: target    Left/right: weapon    Z/click: attack    X/right-click: back",
 	State.STAFF_TARGETING: "Up/down: target    Left/right: staff    Z/click: heal    X/right-click: back",
 	State.TRADE_PICK: "Up/down or click: partner    Z: trade    X/right-click: back",
@@ -462,7 +465,7 @@ func confirm() -> void:
 ## or close the map menu or the status screen. Each plays the cancel sound.
 func cancel() -> void:
 	if state in [State.UNIT_SELECTED, State.UNIT_MENU, State.TARGETING, State.STAFF_TARGETING,
-			State.TRADE_PICK, State.MAP_MENU, State.RETRY_CONFIRM, State.STATUS, State.CHAPTER_STATUS,
+			State.TRADE_PICK, State.MAP_MENU, State.RETRY_CONFIRM, State.QUIT_CONFIRM, State.STATUS, State.CHAPTER_STATUS,
 			State.STAT_GUIDE]:
 		UiSound.play_cancel(self)  # the item and trade menus' back() plays their own
 	match state:
@@ -487,7 +490,7 @@ func cancel() -> void:
 		State.MAP_MENU:
 			map_menu.close()
 			_on_map_menu_cancelled()
-		State.RETRY_CONFIRM:
+		State.RETRY_CONFIRM, State.QUIT_CONFIRM:
 			retry_menu.close()
 			_open_map_menu()
 		State.STATUS:
@@ -1485,8 +1488,8 @@ func _open_map_menu() -> void:
 	_update_panels()
 
 
-## Status shows the chapter status page, Stat Guide what each stat does, Danger Zone toggles the enemy threat
-## and End ends the turn.
+## Status shows the chapter status page, Stat Guide what each stat does, Danger Zone toggles the enemy threat,
+## Retry and Quit ask first, and End ends the turn.
 func _on_map_menu_option(option_id: StringName) -> void:
 	match option_id:
 		&"status":
@@ -1504,6 +1507,9 @@ func _on_map_menu_option(option_id: StringName) -> void:
 		&"retry":
 			_open_retry_menu()
 			return
+		&"quit":
+			_open_quit_menu()
+			return
 		&"end":
 			turn_loop.end_player_turn()
 	_enter_free_state()
@@ -1517,15 +1523,35 @@ func _on_map_menu_cancelled() -> void:
 ## first so a double-tapped Z can't restart by accident.
 func _open_retry_menu() -> void:
 	state = State.RETRY_CONFIRM
-	retry_menu.open([], {&"back": "Keep playing", &"retry": "Restart chapter"})
+	retry_menu.open([&"back", &"retry"], {&"back": "Keep playing", &"retry": "Restart chapter"})
+	_update_panels()
+
+
+## The same "Are you sure?" menu as Retry, Back first, for going to the title.
+func _open_quit_menu() -> void:
+	state = State.QUIT_CONFIRM
+	retry_menu.open([&"back", &"quit"], {&"back": "Keep playing", &"quit": "Quit to title"})
 	_update_panels()
 
 
 func _on_retry_menu_option(option_id: StringName) -> void:
-	if option_id == &"retry":
-		retry()
-	else:
-		_open_map_menu()
+	match option_id:
+		&"retry":
+			retry()
+		&"quit":
+			quit_to_title()
+		_:
+			_open_map_menu()
+
+
+## Leaves the chapter for the title. Like Retry, nothing from this attempt is
+## kept: the roster only changes on a win, and saves are made between chapters.
+## Run on its own (F6) nothing listens, so the game closes instead.
+func quit_to_title() -> void:
+	if quit_requested.get_connections().is_empty():
+		get_tree().quit()
+		return
+	quit_requested.emit()
 
 
 ## Restarts the chapter. GameFlow treats this like a loss: the roster only
