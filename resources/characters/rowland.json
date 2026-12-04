@@ -7,10 +7,10 @@
 		"hp": 21,
 		"strength": 7,
 		"magic": 0,
-		"skill": 3,
-		"speed": 5,
+		"skill": 4,
+		"speed": 6,
 		"luck": 1,
-		"defense": 2,
+		"defense": 4,
 		"resistance": 0,
 		"constitution": 11,
 		"movement": 5

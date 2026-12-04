@@ -3,6 +3,11 @@
 	"background": "cutscene_background_1",
 	"music": "intense_cutscene",
 	"lines": [
-		{ "speaker": "adelard", "side": "back_right", "face_outside": true, "text":"Placeholder text" }
+		{ "portrait": "bandit","name":"guard", "side": "left", "face_outside": false, "text":"Sir!  Arvess has fallen!  They approach the inner sanctum!  What do we do?" },
+		{"speaker": "darth_bandit_lord", "side": "right", "face_outside": false, "text":"... Why must I be surrounded by such incompetence?" },
+		{ "portrait": "bandit","name":"guard", "side": "left", "face_outside": false, "text":"Sir?  Arvess was one of our best!  She could hardly be called incompetent." },
+		{"speaker": "darth_bandit_lord", "side": "right", "face_outside": false, "text":"I wasn't speaking of her, imbecile." },
+		{ "portrait": "bandit","name":"guard", "side": "left", "face_outside": false, "text":"... oh." },
+		{"speaker": "", "side": "left", "face_outside": false, "text":"Let them come. They may breach our walls and kill as many of our pathetic guards as they like.  They will all fall in the end to my superior might and magic!" },
 	]
 }

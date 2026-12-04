@@ -1,6 +1,6 @@
 {
 	"id": "level_3_boss_death",
 	"lines": [
-		{ "portrait": "bandit", "name": "Bandit Lord", "side": "right", "text": "Should've... left this one... to the others..." }
+		{ "portrait": "bandit", "name": "Bandit Lord", "side": "right", "text": "I'm sorry... brother... I have failed you..." }
 	]
 }

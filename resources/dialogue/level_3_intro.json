@@ -10,5 +10,6 @@
 		{ "speaker": "gerrard", "side": "right", "face_outside": false, "text":"He's probably right.  If they've made camp for the night, we can probably get some rest, too." },
 		{"speaker": "", "text": "Early the next morning...", "background": "cutscene_background_1"},
 		{"name":"Bandit","portrait":"bandit","text":"Wake up, you fools!  We have you surrounded!"},
+		{ "speaker": "rowland", "side": "left", "text":"Oh, great.  Not again." },
 		]
 }
