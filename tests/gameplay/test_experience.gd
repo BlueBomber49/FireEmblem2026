@@ -114,6 +114,37 @@ func test_a_level_where_every_roll_fails_still_raises_one_stat() -> void:
 			assert_eq(lyn.stats.get(other), before.get(other), "only %s changed" % field)
 
 
+func test_the_forced_stat_is_never_movement_or_constitution() -> void:
+	# The pick is random, so try it many times.
+	for i in 200:
+		var up := Experience._level_up(lyn, _always(99))
+		for field: StringName in up:
+			assert_false(field in Experience.FIXED_STATS, "%s was forced up" % field)
+
+
+## Puts every growing stat but `left` at its class cap.
+func _cap_all_but(left: StringName) -> void:
+	var caps := lyn.class_data().caps
+	for field: StringName in Stats.FIELDS:
+		if field != left and not field in Experience.FIXED_STATS:
+			lyn.stats.set(field, caps.get(field))
+
+
+func test_the_forced_stat_skips_capped_stats() -> void:
+	_cap_all_but(&"luck")
+	var before := lyn.stats.luck
+	var up := Experience._level_up(lyn, _always(99))
+	assert_eq(up, {&"luck": 1}, "luck is the only stat with room")
+	assert_eq(lyn.stats.luck, before + 1)
+
+
+func test_nothing_is_forced_when_every_stat_is_capped() -> void:
+	_cap_all_but(&"")
+	var before := lyn.stats.to_dict()
+	assert_eq(Experience._level_up(lyn, _always(99)), {})
+	assert_eq(lyn.stats.to_dict(), before)
+
+
 func test_stats_stop_at_the_class_cap() -> void:
 	lyn.stats.speed = lyn.class_data().caps.speed
 	Experience.gain(lyn, 100, _always(0))
