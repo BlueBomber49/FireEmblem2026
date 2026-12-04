@@ -5,13 +5,13 @@
 	"level": 6,
 	"stats": {
 		"hp": 25,
-		"strength": 7,
+		"strength": 8,
 		"magic": 0,
 		"skill": 14,
-		"speed": 13,
-		"luck": 2,
-		"defense": 3,
-		"resistance": 0,
+		"speed": 15,
+		"luck": 5,
+		"defense": 4,
+		"resistance": 2,
 		"constitution": 8,
 		"movement": 5
 	},

@@ -31,7 +31,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS, RETRY_CONFIRM }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -79,6 +79,7 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var arrow: PathArrow = $Arrow
 @onready var cursor: MapCursor = $Cursor
 @onready var map_menu: ActionMenu = %MapMenu
+@onready var retry_menu: ActionMenu = %RetryMenu
 @onready var unit_menu: ActionMenu = %UnitMenu
 @onready var item_menu: ItemMenu = %ItemMenu
 @onready var trade_menu: TradeMenu = %TradeMenu
@@ -108,6 +109,7 @@ const HINTS := {
 	State.UNIT_MENU: "Up/down: choose    Z/click: pick    X/right-click: undo the move",
 	State.ITEM_MENU: "Up/down: choose    Z/click: pick    X/right-click: back",
 	State.MAP_MENU: "Up/down: choose    Z/click: pick    X/right-click: close",
+	State.RETRY_CONFIRM: "Restart the chapter from its start?    Z/click: pick    X/right-click: back",
 	State.TARGETING: "Up/down: target    Left/right: weapon    Z/click: attack    X/right-click: back",
 	State.STAFF_TARGETING: "Up/down: target    Left/right: staff    Z/click: heal    X/right-click: back",
 	State.TRADE_PICK: "Up/down or click: partner    Z: trade    X/right-click: back",
@@ -235,6 +237,8 @@ func _unit_selected_hint(unit: Unit) -> String:
 func _ready() -> void:
 	map_menu.option_selected.connect(_on_map_menu_option)
 	map_menu.cancelled.connect(_on_map_menu_cancelled)
+	retry_menu.option_selected.connect(_on_retry_menu_option)
+	retry_menu.cancelled.connect(_open_map_menu)
 	unit_menu.option_selected.connect(_on_unit_menu_option)
 	unit_menu.cancelled.connect(_on_unit_menu_cancelled)
 	item_menu.action_chosen.connect(_on_item_action)
@@ -455,7 +459,7 @@ func confirm() -> void:
 ## or close the map menu or the status screen. Each plays the cancel sound.
 func cancel() -> void:
 	if state in [State.UNIT_SELECTED, State.UNIT_MENU, State.TARGETING, State.STAFF_TARGETING,
-			State.TRADE_PICK, State.MAP_MENU, State.STATUS, State.CHAPTER_STATUS]:
+			State.TRADE_PICK, State.MAP_MENU, State.RETRY_CONFIRM, State.STATUS, State.CHAPTER_STATUS]:
 		UiSound.play_cancel(self)  # the item and trade menus' back() plays their own
 	match state:
 		State.UNIT_SELECTED:
@@ -479,6 +483,9 @@ func cancel() -> void:
 		State.MAP_MENU:
 			map_menu.close()
 			_on_map_menu_cancelled()
+		State.RETRY_CONFIRM:
+			retry_menu.close()
+			_open_map_menu()
 		State.STATUS:
 			status_screen.close()
 			_on_status_closed()
@@ -1482,6 +1489,9 @@ func _on_map_menu_option(option_id: StringName) -> void:
 			return
 		&"danger_zone":
 			toggle_danger_zone()
+		&"retry":
+			_open_retry_menu()
+			return
 		&"end":
 			turn_loop.end_player_turn()
 	_enter_free_state()
@@ -1489,6 +1499,31 @@ func _on_map_menu_option(option_id: StringName) -> void:
 
 func _on_map_menu_cancelled() -> void:
 	_enter_free_state()
+
+
+## "Are you sure?" before Retry throws the chapter's progress away. Back is
+## first so a double-tapped Z can't restart by accident.
+func _open_retry_menu() -> void:
+	state = State.RETRY_CONFIRM
+	retry_menu.open([], {&"back": "Keep playing", &"retry": "Restart chapter"})
+	_update_panels()
+
+
+func _on_retry_menu_option(option_id: StringName) -> void:
+	if option_id == &"retry":
+		retry()
+	else:
+		_open_map_menu()
+
+
+## Restarts the chapter. GameFlow treats this like a loss: the roster only
+## changes on a win, so the level reloads as it was when the chapter began.
+## Run on its own (F6) nothing listens, so the scene reloads instead.
+func retry() -> void:
+	if ended.get_connections().is_empty():
+		get_tree().reload_current_scene()
+		return
+	ended.emit(false)
 
 
 # --- Panels and drawing ------------------------------------------------------

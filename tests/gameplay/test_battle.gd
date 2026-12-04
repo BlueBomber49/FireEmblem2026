@@ -808,7 +808,31 @@ func test_end_turn_refreshes_every_unit() -> void:
 func test_the_map_menu_offers_only_what_works() -> void:
 	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
 	battle.confirm()
-	assert_eq(battle.map_menu.options, [&"status", &"danger_zone", &"end"] as Array[StringName])
+	assert_eq(battle.map_menu.options, [&"status", &"danger_zone", &"retry", &"end"] as Array[StringName])
+
+
+func test_retry_asks_first_and_backing_out_returns_to_the_map_menu() -> void:
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	battle.confirm()
+	battle.map_menu.option_selected.emit(&"retry")
+	assert_eq(battle.state, Battle.State.RETRY_CONFIRM)
+	assert_true(battle.retry_menu.visible)
+	assert_eq(battle.retry_menu.options[0], &"back", "the safe choice is under the cursor")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.MAP_MENU)
+	assert_false(battle.retry_menu.visible)
+	assert_true(battle.map_menu.visible)
+
+
+func test_confirming_retry_ends_the_battle_as_not_won() -> void:
+	var results: Array[bool] = []
+	# A listener, as GameFlow would be; without one retry() reloads the scene.
+	battle.ended.connect(func(won: bool) -> void: results.append(won))
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	battle.confirm()
+	battle.map_menu.option_selected.emit(&"retry")
+	battle.retry_menu.option_selected.emit(&"retry")
+	assert_eq(results, [false] as Array[bool])
 
 
 func test_map_menu_status_shows_the_chapter_and_closes_back_to_the_map() -> void:

@@ -100,11 +100,18 @@ func test_a_level_up_raises_each_stat_its_growth_allows() -> void:
 		assert_eq(lyn.stats.magic, before.magic, "a 0% growth never rises")
 
 
-func test_a_failed_roll_raises_nothing() -> void:
+func test_a_level_where_every_roll_fails_still_raises_one_stat() -> void:
 	var before := lyn.stats.copy()
-	var ups := Experience.gain(lyn, 100, _always(99))
-	assert_eq(ups, [{}] as Array[Dictionary], "a level, but no stats")
-	assert_eq(lyn.stats.to_dict(), before.to_dict())
+	var up: Dictionary = Experience.gain(lyn, 100, _always(99))[0]
+	assert_eq(up.size(), 1, "exactly one stat is forced up")
+	var field: StringName = up.keys()[0]
+	assert_ne(field, &"movement", "movement never grows")
+	assert_ne(field, &"constitution", "nor constitution")
+	assert_eq(up[field], 1)
+	assert_eq(lyn.stats.get(field), before.get(field) + 1, "the stat really rose")
+	for other: StringName in Stats.FIELDS:
+		if other != field:
+			assert_eq(lyn.stats.get(other), before.get(other), "only %s changed" % field)
 
 
 func test_stats_stop_at_the_class_cap() -> void:

@@ -2,9 +2,9 @@
 	"id": "wind_axe",
 	"name": "Wind Axe",
 	"type": "axe",
-	"might": 6,
+	"might": 7,
 	"hit": 75,
-	"crit": 7,
+	"crit": 8,
 	"weight": 7,
 	"min_range": 1,
 	"max_range": 2
