@@ -24,7 +24,7 @@ Scenes report back only through signals: `Cutscene.finished`, `Battle.ended(won)
 
 `boot.tscn` is the main scene. Its only job is to call `GameFlow.show_title()`. `GameFlow` is an autoload with no `class_name`, because a `class_name` would clash with the autoload name. It works through the chapters in `resources/campaign.json` as a small state machine (`INTRO → BATTLE → OUTRO → DONE`), and swaps scenes with `_swap_to()`, which frees the old scene first.
 
-`Campaign.read()` parses the campaign file strictly and drops any chapter whose dialogue or level file is missing. Empty intros and outros are skipped. If you lose a battle, or choose Retry from the map menu, that battle replays from the chapter's start: the roster only changes on a win. After the last outro, `GameFlow` rolls the credits and then returns to the title.
+`Campaign.read()` parses the campaign file strictly and drops any chapter whose dialogue or level file is missing. Empty intros and outros are skipped. If you lose a battle, or choose Retry from the map menu, that battle replays from the chapter's start: the roster only changes on a win. Choosing Quit from the map menu goes back to the title, and likewise keeps nothing from the attempt; saves are untouched. After the last outro, `GameFlow` rolls the credits and then returns to the title.
 
 The title screen shows "Press Start", then an `ActionMenu` with New Game, Credits and Quit. Load is added at the top only when a save exists. The title music keeps playing into the credits instead of starting over.
 
@@ -61,13 +61,15 @@ The same dialogue files also play over the map during a battle, for level events
 
 ## Battle controller (input)
 
-`Battle` is the input state machine for a level. Its states are `FREE`, `UNIT_SELECTED`, `MOVING`, `UNIT_MENU`, `ITEM_MENU`, `TARGETING`, `STAFF_TARGETING`, `TRADE_PICK`, `TRADING`, `COMBAT`, `SCENE`, `MAP_MENU`, `RETRY_CONFIRM`, `STATUS`, `CHAPTER_STATUS` and `STAT_GUIDE`. Input is ignored while the phase banner plays, outside the player phase, and while a unit moves, a fight plays out or dialogue is on screen. A controls hint along the bottom of the screen changes with the state.
+`Battle` is the input state machine for a level. Its states are `FREE`, `UNIT_SELECTED`, `MOVING`, `UNIT_MENU`, `ITEM_MENU`, `TARGETING`, `STAFF_TARGETING`, `TRADE_PICK`, `TRADING`, `COMBAT`, `SCENE`, `MAP_MENU`, `RETRY_CONFIRM`, `QUIT_CONFIRM`, `STATUS`, `CHAPTER_STATUS` and `STAT_GUIDE`. Input is ignored while the phase banner plays, outside the player phase, and while a unit moves, a fight plays out or dialogue is on screen. A controls hint along the bottom of the screen changes with the state.
 
 - **Free:** confirm on one of your units that hasn't acted selects it. Confirm on an enemy marks its danger zone. Confirm anywhere else opens the map menu.
 - **Selected:** confirm on a cell in range walks the unit along the traced arrow, or along the shortest path if the arrow doesn't end there. The unit menu then opens. Confirming on an enemy in reach (or a hurt ally, with a staff) walks there and opens the forecast straight away.
 - **Unit menu:** built in this order: Escape, Seize, Attack, Staff, Chest, Open (a door), Item, Trade, Status, Wait. Each option appears only when it applies.
 - **Targeting:** shows the `CombatForecast`. Up and down cycle targets. Left and right preview the other weapons that reach (`weapon_preview`). Confirming equips the previewed weapon, runs `Combat.resolve`, plays any battle quote, plays the strikes in the `CombatHpWindow`, awards drops and EXP, and marks the unit as having acted.
-- **Map menu:** Status (the chapter status page), Stat Guide (what each stat does), Danger Zone, Retry and End. Retry asks first, with "Keep playing" as the first option so a double-tapped confirm can't restart by accident. Retrying makes `Battle` emit `ended(false)`; run on its own (F6) it reloads the scene instead.
+- **Map menu:** Status (the chapter status page), Stat Guide (what each stat does), Danger Zone, Retry, Quit and End. Retry and Quit share one confirmation menu, with "Keep playing" as the first option so a double-tapped confirm can't restart or quit by accident.
+  - **Retry** makes `Battle` emit `ended(false)`. Run on its own (F6), it reloads the scene instead.
+  - **Quit** makes `Battle` emit `quit_requested`, and `GameFlow` shows the title. Run on its own (F6), it closes the game instead.
 - **Cancel:** backs out one step at a time. Cancelling out of the unit menu undoes the move.
 - **Keys and mouse:** the unit key (A) acts without moving, the status key (R) opens the status screen of the unit under the cursor, and D toggles the danger zone. The mouse moves the cursor, left click confirms and right click cancels, or opens a unit's status screen when nothing is selected.
 
@@ -393,8 +395,8 @@ Everything in `gameplay/ui/` is display-only and reports back through signals. `
 
 | Widget | What it does |
 |---|---|
-| `ActionMenu` (`action_menu.gd`, `.tscn`) | Generic command list. Used as the unit menu, the retry confirm, and also by TitleScreen and SaveMenu |
-| `map_menu.tscn` | An `ActionMenu` with Status, Stat Guide, Danger Zone, Retry and End |
+| `ActionMenu` (`action_menu.gd`, `.tscn`) | Generic command list. Used as the unit menu, the Retry and Quit confirmation, and also by TitleScreen and SaveMenu |
+| `map_menu.tscn` | An `ActionMenu` with Status, Stat Guide, Danger Zone, Retry, Quit and End |
 | `ChapterStatus` | The map menu's Status page: goal, what loses it, turn, and units left on each side |
 | `StatGuide` | The map menu's Stat Guide page: one line on what each stat does. Keep its text in step with `Combat`'s formulas |
 | `ItemMenu` | Inventory list with an Equip or Use submenu |
