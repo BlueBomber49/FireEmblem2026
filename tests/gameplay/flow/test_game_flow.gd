@@ -125,6 +125,12 @@ func test_a_new_game_clears_the_roster() -> void:
 	assert_eq(_flow.roster, {})
 
 
+func test_quitting_a_battle_goes_to_the_title() -> void:
+	var battle: Battle = _flow._make_battle(_flow.campaign.chapters[0])
+	assert_true(battle.quit_requested.is_connected(_flow.show_title), "Quit in the map menu shows the title")
+	battle.free()
+
+
 # --- The end of the campaign ----------------------------------------------------------
 
 
