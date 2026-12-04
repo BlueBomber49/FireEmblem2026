@@ -68,27 +68,33 @@ static func _bonus_b(unit: Unit) -> int:
 	return 60 if unit.class_data().promoted else 0
 
 
+## Stats that never grow on a level-up.
+const FIXED_STATS: Array[StringName] = [&"movement", &"constitution"]
+
+
 ## Rolls each growing stat once. Movement and constitution don't grow, and no stat
-## passes the class cap. An HP rise raises max HP only; current HP stays as it
-## was, even for a unit at full HP (20/20 becomes 20/21).
+## passes the class cap. A level where every roll fails still raises one stat,
+## picked at random from the growing stats below their cap (none when all are
+## capped). An HP rise raises max HP only; current HP stays as it was, even for
+## a unit at full HP (20/20 becomes 20/21).
 static func _level_up(unit: Unit, roll: Callable) -> Dictionary:
 	var up := {}
 	var growths := unit.growths()
 	var caps := unit.class_data().caps
+	var can_grow: Array[StringName] = []
 	for field: StringName in Stats.FIELDS:
-		if field == &"movement" or field == &"constitution":
+		if field in FIXED_STATS:
 			continue
 		var value: int = unit.stats.get(field)
-		if roll.call() < int(growths.get(field)) and value < int(caps.get(field)):
+		var below_cap := value < int(caps.get(field))
+		if below_cap:
+			can_grow.append(field)
+		# Rolled even when capped, so each stat always gets the same roll.
+		if roll.call() < int(growths.get(field)) and below_cap:
 			unit.stats.set(field, value + 1)
 			up[field] = 1
-	if up.is_empty():
-		var fields := Stats.FIELDS.duplicate()
-		fields.erase("&movement")
-		fields.erase("&constitution")
-		var field = fields.pick_random()
-		var value: int = unit.stats.get(field)
-		if value < int(caps.get(field)):
-			unit.stats.set(field, value + 1)
-			up[field] = 1
+	if up.is_empty() and not can_grow.is_empty():
+		var field: StringName = can_grow.pick_random()
+		unit.stats.set(field, int(unit.stats.get(field)) + 1)
+		up[field] = 1
 	return up
