@@ -6,7 +6,7 @@
 		{ "speaker": "adelard", "side": "right", "text":"That... was tough." },
 		{"speaker": "rowland", "side": "left", "face_outside": false, "text":"But hey, at least we got a cool sword out of it!  Lifedrinker, she called it?  Adelard, you'd be unstoppable with that thing!" },
 		{"speaker": "adelard", "side": "right", "face_outside": false, "text":"I hope so.  Who knows how tough those inner guards will be?" },
-		{"speaker": "gerrard", "side": "right", "face_outside": false, "text":"However tough they are, we'll be tougher.  You've grown, son.  We all have." },
+		{"speaker": "gerrard", "side": "back_right", "face_outside": false, "text":"However tough they are, we'll be tougher.  You've grown, son.  We all have." },
 		{"speaker": "leora", "side": "back_left", "face_outside": false, "text":"We can do this, Adelard.  At this point, you're almost as good as I am." },
 		{"speaker": "fortuna", "side": "right", "face_outside": false, "text":"This was fate, bringing you all to rescue me.  We haven't come this far to stop now!" },
 		{"speaker": "rowland", "side": "left", "face_outside": false, "text":"That's right!" },

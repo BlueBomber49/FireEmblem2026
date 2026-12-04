@@ -1,0 +1,7 @@
+{
+	"id": "level_1_dialogue_3",
+	"lines": [
+		{ "speaker": "leora", "side": "left", "text": "Ah, archers.  As I expected.  There are probably more on the way, too." },
+		{ "speaker": "leora", "side": "left", "text": "That fort would be a good defensive position.  We can use the cover to dodge enemy attacks and heal a little every turn we're on it." },
+	]
+}

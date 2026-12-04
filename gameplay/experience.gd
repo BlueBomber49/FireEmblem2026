@@ -82,4 +82,13 @@ static func _level_up(unit: Unit, roll: Callable) -> Dictionary:
 		if roll.call() < int(growths.get(field)) and value < int(caps.get(field)):
 			unit.stats.set(field, value + 1)
 			up[field] = 1
+	if up.is_empty():
+		var fields := Stats.FIELDS.duplicate()
+		fields.erase("movement")
+		fields.erase("constitution")
+		var field = fields.pick_random()
+		var value: int = unit.stats.get(field)
+		if value < int(caps.get(field)):
+			unit.stats.set(field, value + 1)
+			up[field] = 1
 	return up

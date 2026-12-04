@@ -5975,7 +5975,9 @@
 				"facing": [
 					0,
 					1
-				]
+				],
+				"strategy": "defensive",
+				"team": "archer"
 			},
 			"bandit_lord": {
 				"character": "bandit_lord",
@@ -6082,7 +6084,8 @@
 				"facing": [
 					0,
 					1
-				]
+				],
+				"strategy": "defensive"
 			},
 			"fighter_5": {
 				"class": "fighter",
@@ -6190,7 +6193,8 @@
 				"facing": [
 					0,
 					1
-				]
+				],
+				"strategy": "defensive"
 			},
 			"mercenary_1": {
 				"class": "mercenary",

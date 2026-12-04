@@ -70,6 +70,14 @@ offset_top = 8.0
 offset_right = 8.0
 offset_bottom = 8.0
 
+[node name="RetryMenu" parent="UI" unique_id=1873402291 instance=ExtResource("5_action_menu")]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 8.0
+offset_bottom = 8.0
+options = Array[StringName]([&"back", &"retry"])
+
 [node name="UnitMenu" parent="UI" unique_id=340764788 instance=ExtResource("5_action_menu")]
 unique_name_in_owner = true
 offset_left = 8.0

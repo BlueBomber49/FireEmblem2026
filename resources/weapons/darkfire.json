@@ -1,0 +1,12 @@
+{
+	"id": "darkfire",
+	"name": "DarkFire",
+	"type": "anima",
+	"might": 8,
+	"hit": 90,
+	"crit": 6,
+	"weight": 4,
+	"min_range": 1,
+	"max_range": 4,
+	"heal_amount": 3, "heal_radius": 5
+}
