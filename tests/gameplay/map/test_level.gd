@@ -3,25 +3,35 @@ extends GutTest
 const LEVEL_PATH := "res://resources/levels/test_level.json"
 
 
-func test_the_camera_scrolls_to_show_the_edge_rows_of_a_tall_map() -> void:
+## The game's screen size (project.godot); passed in so the window doesn't matter.
+const SCREEN := Vector2(640, 360)
+
+
+func test_on_a_tall_map_the_camera_only_nudges_down_for_the_top_rows() -> void:
 	var level := Level.new()
-	level.level_path = "res://resources/levels/level_2.json"  # 24 rows: taller than the screen
+	level.level_path = "res://resources/levels/level_2.json"  # taller than the screen
 	add_child_autofree(level)
-	var view := level.get_viewport_rect().size / level.camera.zoom
+	var view := SCREEN / level.camera.zoom
 	var bounds := level.level_state.map_data.bounds()
 	var top := float(bounds.position.y * level.tile_size.y)
 	var bottom := float(bounds.end.y * level.tile_size.y)
 	assert_gt(bottom - top, view.y, "the map is taller than the screen")
-	level.follow_cell(Vector2i(bounds.position.x, bounds.position.y))
+	var centre := level.camera.position
+	level.follow_cell(Vector2i(bounds.position.x + 3, bounds.position.y), SCREEN)
 	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
-	var screen_top := level.camera.position.y - view.y / 2.0
-	assert_lte(screen_top, top, "the top row is fully on screen")
-	assert_gte(screen_top, top - Level.CAMERA_MARGIN, "no more than the margin past the edge")
-	level.follow_cell(Vector2i(bounds.position.x, bounds.end.y - 1))
+	assert_almost_eq(level.camera.position.y - view.y / 2.0, top - Level.CAMERA_MARGIN, 0.01,
+			"the top row shows whole, with the margin above it")
+	assert_eq(level.camera.position.x, centre.x, "no sideways scroll")
+	var nudged := level.camera.position
+	level.follow_cell(Vector2i(bounds.position.x + 3, bounds.position.y + Level.CAMERA_RETURN_ROWS - 1), SCREEN)
 	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
-	var screen_bottom := level.camera.position.y + view.y / 2.0
-	assert_gte(screen_bottom, bottom, "the bottom row is fully on screen")
-	assert_lte(screen_bottom, bottom + Level.CAMERA_MARGIN)
+	assert_eq(level.camera.position, nudged, "stays nudged a few rows down, so it doesn't bounce")
+	level.follow_cell(Vector2i(bounds.position.x + 3, bounds.position.y + Level.CAMERA_RETURN_ROWS), SCREEN)
+	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
+	assert_eq(level.camera.position, centre, "back to the centre away from the top")
+	level.follow_cell(Vector2i(bounds.position.x + 3, bounds.end.y - 1), SCREEN)
+	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
+	assert_eq(level.camera.position, centre, "the bottom row doesn't scroll")
 
 
 func test_a_map_that_fits_keeps_the_camera_centred() -> void:
@@ -30,8 +40,8 @@ func test_a_map_that_fits_keeps_the_camera_centred() -> void:
 	add_child_autofree(level)
 	var centre := level.camera.position
 	var bounds := level.level_state.map_data.bounds()
-	level.follow_cell(bounds.position)
-	level.follow_cell(bounds.end - Vector2i.ONE)
+	level.follow_cell(bounds.position, SCREEN)
+	level.follow_cell(bounds.end - Vector2i.ONE, SCREEN)
 	await wait_seconds(Level.CAMERA_SCROLL_TIME + 0.1)
 	assert_eq(level.camera.position, centre)
 

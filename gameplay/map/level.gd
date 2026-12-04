@@ -11,11 +11,14 @@ const STEP_TIME := 0.15
 const FADE_TIME := 0.3
 ## Seconds an arriving unit takes to run in from the next cell.
 const RUN_IN_TIME := 0.3
-## On a map bigger than the screen, the camera scrolls to keep the cursor this
-## many cells from the screen's edge, and may show up to CAMERA_MARGIN pixels
-## past the map's edge so edge rows aren't cut off.
-const CAMERA_EDGE_CELLS := 1
-const CAMERA_MARGIN := 16.0
+## On a map taller than the screen the camera stays centred, except that once
+## the cursor comes within CAMERA_TOP_ROWS rows of the top it nudges down just
+## enough to show the top row whole, plus CAMERA_MARGIN pixels. It goes back
+## only when the cursor is CAMERA_RETURN_ROWS rows or more from the top, so
+## working near the top doesn't make it bounce.
+const CAMERA_TOP_ROWS := 2
+const CAMERA_RETURN_ROWS := 6
+const CAMERA_MARGIN := 4.0
 const CAMERA_SCROLL_TIME := 0.12
 const SELECTED_TINT := Color(1.0, 1.0, 0.5)
 const ACTED_TINT := Color(0.55, 0.55, 0.55)
@@ -50,6 +53,8 @@ var selected: LevelUnit = null
 var acting_faction := UnitReference.Faction.PLAYER
 var moving := false
 var _camera_tween: Tween
+## The camera is nudged down to show the top row (see follow_cell).
+var _camera_nudged := false
 
 
 ## Character id -> Unit.save_state(): the army's progress from earlier chapters
@@ -290,31 +295,29 @@ func _setup_camera() -> void:
 	camera.make_current()
 
 
-## Scrolls the camera, when the map is bigger than the screen, so `cell` stays
-## on screen with CAMERA_EDGE_CELLS of room around it. It never goes more than
-## CAMERA_MARGIN past the map's edge; a map that fits stays centred.
-func follow_cell(cell: Vector2i) -> void:
+## On a map taller than the screen, nudges the camera down once `cell` is in
+## the top CAMERA_TOP_ROWS rows, so the top row shows whole, and back to the
+## centre once it's CAMERA_RETURN_ROWS rows or more down. Nothing else scrolls:
+## the bottom row and the sides stay as the centred camera shows them.
+## `screen` is the visible area in pixels; zero means the viewport's (tests
+## pass their own, so the window doesn't matter).
+func follow_cell(cell: Vector2i, screen := Vector2.ZERO) -> void:
 	if camera == null or level_state == null:
 		return
-	var view := get_viewport_rect().size / camera.zoom
+	var view := (screen if screen != Vector2.ZERO else get_viewport_rect().size) / camera.zoom
 	var bounds := level_state.map_data.bounds()
-	var tile := Vector2(tile_size)
-	var map_min := Vector2(bounds.position) * tile
-	var map_max := Vector2(bounds.end) * tile
-	var target := camera.position
-	var cell_min := Vector2(cell) * tile - tile * CAMERA_EDGE_CELLS
-	var cell_max := Vector2(cell + Vector2i.ONE) * tile + tile * CAMERA_EDGE_CELLS
-	for axis in 2:
-		if map_max[axis] - map_min[axis] <= view[axis]:
-			target[axis] = (map_min[axis] + map_max[axis]) / 2.0
-			continue
-		var half := view[axis] / 2.0
-		if cell_min[axis] < target[axis] - half:
-			target[axis] = cell_min[axis] + half
-		elif cell_max[axis] > target[axis] + half:
-			target[axis] = cell_max[axis] - half
-		target[axis] = clampf(target[axis], map_min[axis] - CAMERA_MARGIN + half,
-				map_max[axis] + CAMERA_MARGIN - half)
+	var top := float(bounds.position.y * tile_size.y)
+	var bottom := float(bounds.end.y * tile_size.y)
+	var row := cell.y - bounds.position.y
+	if bottom - top <= view.y:
+		_camera_nudged = false
+	elif row < CAMERA_TOP_ROWS:
+		_camera_nudged = true
+	elif row >= CAMERA_RETURN_ROWS:
+		_camera_nudged = false
+	var target := Vector2(bounds.position + bounds.end) * Vector2(tile_size) / 2.0
+	if _camera_nudged:
+		target.y = top - CAMERA_MARGIN + view.y / 2.0
 	if target.is_equal_approx(camera.position):
 		return
 	if _camera_tween != null:
