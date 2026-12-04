@@ -3,7 +3,25 @@
 	"background": "cutscene_background_1",
 	"music": "victorious_cutscene",
 	"lines": [
-		{ "speaker": "adelard", "side": "right", "text":"Placeholder text" },
-		
+		{ "speaker": "rowland", "side": "left", "text":"Adelard!  We did it!" },
+		{ "speaker": "adelard", "side": "back_right", "text":"We did!  Good work, Rowland!" },
+		{ "speaker": "fortuna", "side": "right", "text":"Excellent work, all of you.  That was an awful group of bandits with far too much power.  The world will be safer without them." },
+		{ "speaker": "gerrard", "side": "back_left", "text":"Hear, hear!" },
+		{ "speaker": "leora", "side": "left", "text":"Honestly, I'm impressed.  They were quite the piece of work." },
+		{ "speaker": "adelard", "side": "back_right", "text":"None of us could have done it alone, that's for sure.  You were all critical to our success." },
+		{ "speaker": "leora", "side": "left", "text":"Well, I maybe could have.  But the help was much appreciated regardless." },
+		{ "speaker": "gerrard", "side": "back_left", "text":"You all have been excellent comrades in arms, and excellent friends.  I hope that next time there's a bandit uprising, you call on me, eh?  Assuming it's sometime in the next five years or so." },
+		{ "speaker": "leora", "side": "right", "text":"What happens in 5 years?" },
+		{ "speaker": "gerrard", "side": "back_left", "text":"I retire!  Have you seen how old I am?" },
+		{ "speaker": "fortuna", "side": "left", "text":"He's ready for the quiet life.  He talks about it in his sleep sometimes." },
+		{ "speaker": "gerrard", "side": "back_left", "text":"I've always wondered what it would be like to raise quails... anyway.  Farewell, friends!" },
+		{ "speaker": "rowland", "side": "right", "text":"I like him." },
+		{ "speaker": "adelard", "side": "left", "text":"Me, too.  I'm glad we found him." },
+		{ "speaker": "leora", "side": "back_left", "text":"We'd probably better head back home. Considering how we never told anyone where we were going, I'm surprised a search party hasn't found us already." },
+		{ "speaker": "adelard", "side": "left", "text":"I suppose we should.  Come on, Rowland!" },
+		{ "speaker": "leora", "side": "back_left", "text":"Oh, and next time?" },
+		{ "speaker": "rowland", "side": "right", "text":"Yeah?" },
+		{ "speaker": "leora", "side": "left", "text":"Try not to get kidnapped, ok?  It's unprofessional." },
+		{ "speaker": "rowland", "side": "right", "text":"Thanks for the tip.  I'll remember that next time I get clubbed over the head." },
 	]
 }
