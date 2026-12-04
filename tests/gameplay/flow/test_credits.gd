@@ -42,6 +42,18 @@ func test_shows_the_title_the_team_and_a_closing_line() -> void:
 	assert_eq(texts[-1], "Thanks for playing!")
 
 
+func test_opens_with_the_title_over_the_logo() -> void:
+	var logo := credits.get_node("%Column").get_child(0) as TextureRect
+	assert_not_null(logo, "the logo comes first")
+	assert_eq(logo.texture, Credits.LOGO)
+	assert_eq(logo.custom_minimum_size, Credits.LOGO.get_size() * Credits.LOGO_SCALE)
+	var title := logo.get_child(0) as Label
+	assert_eq(title.text, "Flame Insignia")
+	assert_eq(title.get_theme_constant("outline_size"), Credits.TITLE_OUTLINE)
+	assert_almost_eq(title.anchor_top, Credits.TITLE_AT, 0.001, "the title sits on the logo, part way down")
+	assert_eq(title.anchor_left, 0.5, "centred on it")
+
+
 func test_starts_below_the_screen_and_rolls_up() -> void:
 	var start := _column_y()
 	assert_gte(start, credits.get_viewport_rect().size.y - 1.0)
