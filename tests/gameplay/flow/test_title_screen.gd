@@ -53,6 +53,17 @@ func test_starts_on_press_start_with_the_menu_hidden() -> void:
 	assert_false(_menu.visible)
 
 
+func test_shows_the_title_over_the_logo() -> void:
+	var logo: TextureRect = _title.get_node("Logo")
+	assert_not_null(logo.texture)
+	assert_true(logo.visible)
+	var title: Label = logo.get_node("Title")
+	assert_eq(title.text, "Flame Insignia")
+	assert_gt(title.get_theme_constant("outline_size"), 0, "outlined so it reads over the fire")
+	var logo_height := logo.offset_bottom - logo.offset_top
+	assert_true(title.offset_top > 0.0 and title.offset_bottom < logo_height, "the title sits on the logo")
+
+
 func test_confirm_opens_the_menu() -> void:
 	_title._unhandled_input(_action(&"confirm"))
 	assert_eq(_title.stage, TitleScreen.Stage.MENU)

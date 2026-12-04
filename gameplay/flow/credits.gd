@@ -1,6 +1,6 @@
 class_name Credits
 extends Control
-## The credits: the game's title, each person and their role, then a closing
+## The credits: the logo with the game's title over it, each person and their role, then a closing
 ## line, rolling up the screen over the title music. The text comes from
 ## resources/credits.json, so the team can change it without touching code.
 ##
@@ -13,11 +13,18 @@ extends Control
 signal finished
 
 const DATA_PATH := "res://resources/credits.json"
-const TITLE_SIZE := 56
+const TITLE_SIZE := 40
 const NAME_SIZE := 32
 const ROLE_SIZE := 22
 const TITLE_COLOR := Color(1, 0.88, 0.55)
 const ROLE_COLOR := Color(0.75, 0.75, 0.8)
+## Shown behind the title (as on the title screen), scaled up by whole pixels so
+## it stays crisp. The title sits this far down it, outlined to read over the fire.
+const LOGO: Texture2D = preload("res://assets/ui/logo.png")
+const LOGO_SCALE := 2
+const TITLE_AT := 0.6
+const TITLE_OUTLINE := 10
+const TITLE_OUTLINE_COLOR := Color(0.06, 0.03, 0.02)
 
 ## Pixels per second while rolling.
 @export var speed := 50.0
@@ -101,7 +108,32 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build(data: Dictionary) -> void:
 	_column.size.x = _screen_size().x
-	_column.add_child(_label(str(data["title"]), TITLE_SIZE, TITLE_COLOR))
+	var logo := TextureRect.new()
+	logo.name = "Logo"
+	logo.texture = LOGO
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = LOGO.get_size() * LOGO_SCALE
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_column.add_child(logo)
+	var title := _label(str(data["title"]), TITLE_SIZE, TITLE_COLOR)
+	title.add_theme_color_override("font_outline_color", TITLE_OUTLINE_COLOR)
+	title.add_theme_constant_override("outline_size", TITLE_OUTLINE)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	title.add_theme_constant_override("shadow_offset_x", 3)
+	title.add_theme_constant_override("shadow_offset_y", 4)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	logo.add_child(title)
+	# As wide as the screen, centred on the logo, at TITLE_AT of its height.
+	title.anchor_left = 0.5
+	title.anchor_right = 0.5
+	title.anchor_top = TITLE_AT
+	title.anchor_bottom = TITLE_AT
+	title.offset_left = -_screen_size().x / 2.0
+	title.offset_right = _screen_size().x / 2.0
+	title.offset_top = -TITLE_SIZE
+	title.offset_bottom = TITLE_SIZE
 	for person: Dictionary in data["people"]:
 		var entry := VBoxContainer.new()
 		entry.add_theme_constant_override("separation", 0)
