@@ -208,6 +208,7 @@ func _make_battle(chapter: Campaign.Chapter) -> Battle:
 		if won:
 			keep_progress(level))
 	battle.ended.connect(advance, CONNECT_DEFERRED)
+	battle.quit_requested.connect(show_title, CONNECT_DEFERRED)
 	return battle
 
 
