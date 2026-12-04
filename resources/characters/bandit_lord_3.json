@@ -1,7 +1,7 @@
 {
 	"id": "bandit_lord_3",
 	"name": "Bandit Lord 3",
-	"class": "mage",
+	"class": "fighter",
 	"level": 3,
 	"stats": {
 		"hp": 24,

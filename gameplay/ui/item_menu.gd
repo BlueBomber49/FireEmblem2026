@@ -60,6 +60,7 @@ func close() -> void:
 
 ## Steps back once: from the submenu to the list, or out of the menu.
 func back() -> void:
+	UiSound.play_cancel(self)
 	if _submenu.visible:
 		_submenu.close()
 		_on_submenu_cancelled()

@@ -30,11 +30,21 @@ static func battle_quote(a: UnitReference, b: UnitReference, played: Dictionary)
 	return _mark(enemy, chosen, played)
 
 
-## `unit`'s death quote, or "" when it has none or it already played.
+## `unit`'s death quote, or "" when it has none or it already played: its
+## placement's, else its character file's (UnitData.death_quote).
 static func death_quote(unit: UnitReference, played: Dictionary) -> String:
 	if unit.faction == UnitReference.Faction.ALLY:
 		return ""
-	return _mark(unit, unit.death_quote, played)
+	return _mark(unit, death_quote_of(unit), played)
+
+
+## The dialogue `unit` says when it falls: its placement's death quote, or its
+## character's default; "" for none.
+static func death_quote_of(unit: UnitReference) -> String:
+	if not unit.death_quote.is_empty() or unit.character_id.is_empty():
+		return unit.death_quote
+	var character := GameData.get_character(StringName(unit.character_id))
+	return character.death_quote if character != null else ""
 
 
 ## The dialogue of `unit`'s quote for `character_id` ("" = the anyone quote).

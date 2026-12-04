@@ -43,6 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"cancel"):
 		get_viewport().set_input_as_handled()
+		UiSound.play_cancel(self)
 		close()
 		cancelled.emit()
 	# Confirm needs no handling here. Z, Enter, Space and gamepad A are all

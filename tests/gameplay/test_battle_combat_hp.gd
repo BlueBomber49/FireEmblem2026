@@ -107,3 +107,19 @@ func test_with_the_window_off_the_fight_resolves_as_before() -> void:
 	await _wait_for_free()
 	assert_false(window.visible)
 	assert_eq(bandit.current_hp, 10)
+
+
+func test_a_healing_hit_heals_mid_fight_in_hp_and_window() -> void:
+	# Lyn hits for 7 and heals 3: 10 -> 13, the counter's 12 -> 1, the double -> 4.
+	# Healed only after the fight, the counter would have killed her.
+	var sword := (GameData.get_item(&"iron_sword") as WeaponData).duplicate() as WeaponData
+	sword.heal_amount = 3
+	lyn.unit.inventory = Inventory.new()
+	lyn.unit.inventory.add(sword)
+	lyn.current_hp = 10
+	battle.roll = _always(10)
+	_attack_bandit()
+	await _wait_for_free()
+	assert_true(lyn.is_alive())
+	assert_eq(lyn.current_hp, 4)
+	assert_eq(window.shown_hp(CombatHpWindow.LEFT), 4, "the window counted the heals up")

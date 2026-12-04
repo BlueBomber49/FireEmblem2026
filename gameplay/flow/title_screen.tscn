@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://db6r7lledy23i" path="res://gameplay/ui/action_menu.tscn" id="3_menu"]
 [ext_resource type="AudioStream" uid="uid://x7orxxb0811q" path="res://assets/audio/Music/main_menu.ogg" id="4_841yk"]
 [ext_resource type="AudioStream" uid="uid://bi5locmf4rry1" path="res://assets/audio/SFX/button-press.wav" id="4_eoxm1"]
+[ext_resource type="Texture2D" uid="uid://cdm7mtxhk4hhu" path="res://assets/ui/logo.png" id="5_logo"]
 
 [node name="TitleScreen" type="Control" unique_id=2128637055]
 layout_mode = 3
@@ -26,11 +27,47 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.05, 0.05, 0.08, 1)
 
+[node name="Logo" type="TextureRect" parent="." unique_id=1785309461]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34.0
+offset_top = 59.0
+offset_right = 34.0
+offset_bottom = 199.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("5_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Logo" unique_id=1431806763]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 66.0
+offset_right = 120.0
+offset_bottom = 102.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_outline_color = Color(0.06, 0.03, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 32
+text = "Flame Insignia"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Center" type="CenterContainer" parent="." unique_id=1335884687]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 162.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -38,15 +75,8 @@ mouse_filter = 2
 [node name="VBox" type="VBoxContainer" parent="Center" unique_id=1215836992]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 alignment = 1
-
-[node name="Title" type="Label" parent="Center/VBox" unique_id=1431806763]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_font_sizes/font_size = 32
-text = "Flame Insignia"
-horizontal_alignment = 1
 
 [node name="PressStart" type="Label" parent="Center/VBox" unique_id=1322399850]
 unique_name_in_owner = true

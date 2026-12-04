@@ -64,7 +64,21 @@ func test_death_quotes_play_once_for_any_killer() -> void:
 	assert_eq(Quotes.death_quote(boss, played), "")
 	var hero := _ref("hero", "player", {"character": "adelard", "death_quote": "adelard_falls"})
 	assert_eq(Quotes.death_quote(hero, played), "adelard_falls", "player units have them too")
-	assert_eq(Quotes.death_quote(adelard, played), "", "none set")
+	var generic := _ref("soldier", "player")
+	assert_eq(Quotes.death_quote(generic, played), "", "none set")
+
+
+## Adelard's character file gives him a default death quote; tests put it back.
+func test_a_character_file_death_quote_plays_in_every_level() -> void:
+	var data := GameData.get_character(&"adelard")
+	var saved := data.death_quote
+	data.death_quote = "adelard_default"
+	assert_eq(Quotes.death_quote_of(adelard), "adelard_default", "from the character file")
+	var placed := _ref("adelard_here", "player", {"character": "adelard", "death_quote": "adelard_here_falls"})
+	assert_eq(Quotes.death_quote_of(placed), "adelard_here_falls", "the placement's own wins")
+	assert_eq(Quotes.death_quote(adelard, played), "adelard_default")
+	assert_eq(Quotes.death_quote(adelard, played), "", "once per attempt, like any quote")
+	data.death_quote = saved
 
 
 func test_allies_have_no_death_quote() -> void:

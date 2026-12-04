@@ -805,11 +805,22 @@ func test_end_turn_refreshes_every_unit() -> void:
 	assert_eq(battle.level.unit_nodes["lyn"].modulate, Color.WHITE)
 
 
-func test_other_map_menu_options_just_close() -> void:
+func test_the_map_menu_offers_only_what_works() -> void:
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	battle.confirm()
+	assert_eq(battle.map_menu.options, [&"status", &"danger_zone", &"end"] as Array[StringName])
+
+
+func test_map_menu_status_shows_the_chapter_and_closes_back_to_the_map() -> void:
 	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
 	battle.confirm()
 	battle.map_menu.option_selected.emit(&"status")
+	assert_eq(battle.state, Battle.State.CHAPTER_STATUS)
+	assert_true(battle.chapter_status.visible)
+	assert_false(battle.terrain_panel.visible, "the panels step aside")
+	battle.cancel()
 	assert_eq(battle.state, Battle.State.FREE)
+	assert_false(battle.chapter_status.visible)
 	assert_false(lyn.has_acted)
 
 
@@ -1088,31 +1099,44 @@ func test_choosing_open_opens_the_door_and_ends_the_action() -> void:
 	assert_ne(battle.level.pathfinding.terrain_at(door), GameData.get_terrain(&"door"))
 	assert_true(lyn.has_acted)
 	assert_eq(battle.state, Battle.State.FREE)
+	assert_eq(battle.sound_effects.stream, Battle.DOOR_SFX, "with the click")
 
 
 # --- Chests -----------------------------------------------------------------------
 
 
-func _chest_under_lyn(item_id := "vulnerary") -> void:
-	battle.level.level_state.map_data.chests[LYN_CELL] = item_id
+const CHEST_CELL := LYN_CELL + Vector2i.UP
+
+
+## A chest on the cell above Lyn.
+func _chest_by_lyn(item_id := "vulnerary") -> void:
+	battle.level.level_state.map_data.chests[CHEST_CELL] = item_id
+	battle.level.pathfinding.rebuild()
 	battle.level.repaint_walls()
 
 
-func test_chest_is_offered_on_a_closed_chest() -> void:
-	_chest_under_lyn()
+func test_chest_is_offered_next_to_a_closed_chest() -> void:
+	_chest_by_lyn()
 	battle.cursor.set_cell(LYN_CELL)
 	battle.act_in_place()
 	assert_true(battle.unit_menu.options.has(&"chest"))
 
 
-func test_chest_is_not_offered_off_a_chest() -> void:
+func test_a_chest_blocks_movement() -> void:
+	_chest_by_lyn()
+	assert_false(battle.level.pathfinding.is_passable(lyn, CHEST_CELL))
+	_select_lyn()
+	assert_false(battle.reachable.has(CHEST_CELL))
+
+
+func test_chest_is_not_offered_away_from_a_chest() -> void:
 	battle.cursor.set_cell(LYN_CELL)
 	battle.act_in_place()
 	assert_false(battle.unit_menu.options.has(&"chest"))
 
 
 func test_chest_is_not_offered_with_a_full_inventory() -> void:
-	_chest_under_lyn()
+	_chest_by_lyn()
 	while not lyn.unit.inventory.is_full():
 		lyn.unit.inventory.add(GameData.get_item(&"vulnerary"))
 	battle.cursor.set_cell(LYN_CELL)
@@ -1121,7 +1145,7 @@ func test_chest_is_not_offered_with_a_full_inventory() -> void:
 
 
 func test_opening_a_chest_gives_the_item_and_ends_the_action() -> void:
-	_chest_under_lyn("elixir")
+	_chest_by_lyn("elixir")
 	var before := lyn.unit.inventory.size()
 	battle.cursor.set_cell(LYN_CELL)
 	battle.act_in_place()
@@ -1130,8 +1154,10 @@ func test_opening_a_chest_gives_the_item_and_ends_the_action() -> void:
 	assert_eq(lyn.unit.inventory.get_item(before).data.id, &"elixir")
 	assert_true(lyn.has_acted)
 	assert_eq(battle.state, Battle.State.FREE)
-	assert_eq(battle.level.walls_layer.get_cell_atlas_coords(LYN_CELL), ChestTiles.OPEN_COORDS)
+	assert_eq(battle.level.walls_layer.get_cell_atlas_coords(CHEST_CELL), ChestTiles.OPEN_COORDS)
 	assert_false(battle.can_open_chest(lyn), "an open chest is empty")
+	assert_false(battle.level.pathfinding.is_passable(lyn, CHEST_CELL), "and still in the way")
+	assert_eq(battle.sound_effects.stream, Battle.CHEST_SFX, "with the latch sound")
 
 
 # --- Seize and the end of the level ----------------------------------------------
@@ -1914,3 +1940,172 @@ func test_cancelling_the_heal_forecast_goes_back_to_the_unit_menu() -> void:
 	assert_eq(battle.state, Battle.State.UNIT_MENU)
 	assert_false(battle.heal_forecast.visible)
 	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")
+
+
+# Click to heal: Wil (Heal only) three cells left of Lyn.
+
+
+func _wil_three_cells_away() -> LevelUnitState:
+	var wil := _make_wil_a_healer()
+	battle.level.place_unit(battle.level.unit_nodes["wil"], LYN_CELL + Vector2i(-3, 0))
+	return wil
+
+
+func _click_lyn_with_wil(wil: LevelUnitState) -> void:
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	await wait_until(func() -> bool: return battle.state == Battle.State.STAFF_TARGETING, 3.0)
+
+
+func test_the_staff_reach_shows_while_choosing_a_move() -> void:
+	var wil := _wil_three_cells_away()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_false(battle.selected_staff_fringe.is_empty())
+	assert_eq(battle.range_overlay.heal_cells, battle.selected_staff_fringe)
+	battle.cancel()
+	assert_true(battle.selected_staff_fringe.is_empty(), "cleared with the selection")
+
+
+func test_hovering_a_hurt_ally_points_the_arrow_where_it_can_be_healed_from() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	battle.cursor.set_cell(LYN_CELL)
+	assert_false(battle.arrow.path.is_empty())
+	assert_eq(Battle._gap(battle.arrow.path[-1], LYN_CELL), 1, "Heal reaches 1 tile")
+
+
+func test_clicking_a_hurt_ally_walks_there_and_opens_the_heal_forecast() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	assert_eq(Combat.distance(wil, lyn), 1)
+	assert_true(battle.heal_forecast.visible)
+	assert_eq(battle.heal_targets[battle.heal_target_index], lyn)
+	await battle._on_heal_confirmed()
+	assert_eq(lyn.current_hp, lyn.unit.max_hp())
+	assert_true(wil.has_acted)
+
+
+func test_cancelling_a_clicked_heal_goes_back_to_the_start_still_selected() -> void:
+	var wil := _wil_three_cells_away()
+	var start := wil.cell
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_SELECTED)
+	assert_eq(wil.cell, start)
+	assert_false(wil.has_moved)
+	assert_eq(lyn.current_hp, lyn.unit.max_hp() - 5, "nothing healed")
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()  # on its own cell: the unit menu
+	battle.unit_menu.option_selected.emit(&"wait")
+	assert_true(wil.has_acted)
+
+
+func test_a_clicked_heal_then_a_menu_heal_cancels_back_to_the_menu() -> void:
+	var wil := _wil_three_cells_away()
+	lyn.current_hp -= 5
+	await _click_lyn_with_wil(wil)
+	battle.cancel()
+	battle.cursor.set_cell(LYN_CELL + Vector2i.LEFT)
+	battle.confirm()
+	await wait_until(func() -> bool: return battle.state == Battle.State.UNIT_MENU, 3.0)
+	battle.unit_menu.option_selected.emit(&"staff")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.UNIT_MENU, "a normal heal still cancels to the menu")
+	assert_eq(wil.cell, LYN_CELL + Vector2i.LEFT, "the move is kept")
+
+
+func test_an_ally_at_full_hp_cant_be_clicked_to_heal() -> void:
+	var wil := _wil_three_cells_away()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_null(battle.healable_ally_at(LYN_CELL))
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_SELECTED, "nothing happens")
+	assert_eq(wil.cell, LYN_CELL + Vector2i(-3, 0))
+
+
+func test_an_enemy_is_never_a_heal_target() -> void:
+	var wil := _wil_three_cells_away()
+	bandit.current_hp -= 5
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_null(battle.healable_ally_at(bandit.cell))
+
+
+
+# --- Controls line ----------------------------------------------------------------
+
+
+func test_the_controls_line_follows_the_state() -> void:
+	assert_eq(battle.hint_text(), Battle.HINTS[Battle.State.FREE])
+	_select_lyn()
+	assert_string_contains(battle.hint_text(), Battle.ATTACK_CLICK_HINT)
+	assert_false(battle.hint_text().contains(Battle.HEAL_CLICK_HINT), "Lyn has no staff")
+	battle.cursor.set_cell(LYN_CELL)
+	battle.confirm()
+	assert_eq(battle.state, Battle.State.UNIT_MENU)
+	assert_string_contains(battle.hint_text(), "undo the move")
+	battle.cancel()
+	battle.state = Battle.State.TARGETING
+	assert_string_contains(battle.hint_text(), "Left/right: weapon")
+	battle.state = Battle.State.FREE
+
+
+func test_only_a_staff_user_is_told_it_can_click_to_heal() -> void:
+	var wil := _make_wil_a_healer()
+	battle.cursor.set_cell(wil.cell)
+	battle.confirm()
+	assert_string_contains(battle.hint_text(), Battle.HEAL_CLICK_HINT)
+	assert_false(battle.hint_text().contains(Battle.ATTACK_CLICK_HINT), "Heal alone can't attack")
+
+
+func test_the_controls_line_is_hidden_while_walking() -> void:
+	battle.state = Battle.State.MOVING
+	assert_eq(battle.hint_text(), "")
+	battle._process(0.0)
+	assert_false(battle.hint.visible)
+
+
+func test_the_controls_line_shows_dialogue_keys_during_dialogue() -> void:
+	battle._dialogue_up = true
+	battle.state = Battle.State.COMBAT
+	assert_eq(battle.hint_text(), Battle.DIALOGUE_HINT)
+	battle._dialogue_up = false
+
+
+func test_every_controls_line_fits_the_screen() -> void:
+	var font := battle.hint.get_theme_font(&"font")
+	var size := battle.hint.get_theme_font_size(&"font_size")
+	var both := "    ".join(["Z/click: move", Battle.ATTACK_CLICK_HINT, Battle.HEAL_CLICK_HINT, "X/right-click: cancel"])
+	for text: String in Battle.HINTS.values() + [Battle.DIALOGUE_HINT, Battle.POPUP_HINT, both]:
+		assert_lt(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, 640.0, text)
+
+
+# --- Music under the level-up screen ----------------------------------------------
+
+
+func test_music_ducks_for_level_ups_then_comes_back() -> void:
+	battle.music.volume_db = -3.0
+	battle._duck_music(true)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, -3.0 + Battle.MUSIC_DUCK_DB, 0.01)
+	battle._duck_music(false)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, -3.0, 0.01, "back to where it was, not to 0")
+
+
+func test_ducking_again_mid_fade_keeps_the_original_volume() -> void:
+	battle._duck_music(true)
+	battle._duck_music(false)
+	battle._duck_music(true)
+	battle._duck_music(false)
+	await wait_seconds(Battle.MUSIC_DUCK_SECONDS + 0.1)
+	assert_almost_eq(battle.music.volume_db, 0.0, 0.01)

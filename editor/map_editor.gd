@@ -1476,7 +1476,10 @@ func _fill_quotes(ref: UnitReference) -> void:
 			problem.add_theme_color_override("font_color", PROBLEM_COLOR)
 			quotes_box.add_child(problem)
 	death_quote_option.clear()
-	death_quote_option.add_item("None")
+	# A character's file can give a default; "None" here then means "use it".
+	var character := GameData.get_character(StringName(ref.character_id)) 			if ref != null and not ref.character_id.is_empty() else null
+	death_quote_option.add_item("Default (%s)" % character.death_quote
+			if character != null and not character.death_quote.is_empty() else "None")
 	var ids := dialogue_ids()
 	for id in ids:
 		death_quote_option.add_item(id)
@@ -2233,15 +2236,22 @@ func event_issue(event_id: String) -> String:
 	var problem := LevelState.event_problem(event)
 	if not problem.is_empty():
 		return problem
-	var has_dialogue := false
+	var does_something := not event_units(event_id).is_empty()
 	var known := dialogue_ids()
 	for step: Dictionary in event_steps(event_id):
 		if step["type"] == "dialogue":
-			has_dialogue = true
+			does_something = true
 			if not known.has(str(step["dialogue"])):
 				return "dialogue '%s' doesn't exist" % step["dialogue"]
-	if not has_dialogue and event_units(event_id).is_empty():
-		return "nothing happens: add units or a dialogue"
+		elif step["type"] == "objective":
+			does_something = true
+			var goal := Objective.new()
+			goal.win = Objective._conditions_from_json(step["win"], Objective.WIN)
+			var goal_problems := goal.validate(level.level_state)
+			if not goal_problems.is_empty():
+				return "the new goal: %s" % goal_problems[0]
+	if not does_something:
+		return "nothing happens: add units, a dialogue or a goal change"
 	return ""
 
 
@@ -2302,10 +2312,36 @@ func _move_step(event_id: String, index: int, delta: int) -> void:
 	_set_steps(event_id, steps)
 
 
-## Removes a dialogue step (the units step always stays).
+## Adds a goal step (at most one per event), starting as a rout.
+func _add_goal_step(event_id: String) -> void:
+	var steps := event_steps(event_id)
+	if steps.any(func(s: Dictionary) -> bool: return s["type"] == "objective"):
+		return
+	steps.append({"type": "objective", "win": [Objective.create("faction_defeated").toJson()]})
+	_set_steps(event_id, steps)
+
+
+## Sets goal step `index` to a fresh condition of `type_name`.
+func _set_step_goal(event_id: String, index: int, type_name: String) -> void:
+	var steps := event_steps(event_id)
+	steps[index]["win"] = [Objective.create(type_name).toJson()]
+	_set_steps(event_id, steps)
+
+
+## Sets the turn count of goal step `index` (a Survive goal).
+func _set_step_goal_turns(event_id: String, index: int, turns: int) -> void:
+	var steps := event_steps(event_id)
+	var condition: Dictionary = (steps[index]["win"] as Array)[0]
+	if int(condition.get("turns", 0)) == turns:
+		return
+	condition["turns"] = turns
+	_set_steps(event_id, steps)
+
+
+## Removes a dialogue or goal step (the units step always stays).
 func _remove_step(event_id: String, index: int) -> void:
 	var steps := event_steps(event_id)
-	if steps[index]["type"] != "dialogue":
+	if steps[index]["type"] == "spawn":
 		return
 	steps.remove_at(index)
 	_set_steps(event_id, steps)
@@ -2503,6 +2539,36 @@ func _refresh_events_panel() -> void:
 	_update_events_problems()
 
 
+## The win conditions a goal step can switch to: the ones set without clicking
+## cells on the map (Seize and Escape need their cells, so they're left out).
+const GOAL_STEP_TYPES: Array[String] = ["faction_defeated", "defeat_commander", "survive"]
+
+
+## A goal step's head: "Goal becomes: [type]" and, for Survive, its turn count.
+func _add_goal_step_controls(event_id: String, index: int, step: Dictionary,
+		head: HBoxContainer, step_ctrl: Dictionary) -> void:
+	var goal_label := Label.new()
+	goal_label.text = "Goal becomes:"
+	head.add_child(goal_label)
+	var condition: Dictionary = (step["win"] as Array)[0]
+	var option := OptionButton.new()
+	for type_name in GOAL_STEP_TYPES:
+		option.add_item(Objective.title_of(type_name))
+	option.selected = GOAL_STEP_TYPES.find(str(condition.get("type", "")))
+	option.item_selected.connect(func(i: int) -> void: _set_step_goal(event_id, index, GOAL_STEP_TYPES[i]))
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	step_ctrl[&"goal"] = option
+	head.add_child(option)
+	if condition.get("type") == "survive":
+		var turns := SpinBox.new()
+		turns.min_value = 1
+		turns.max_value = 99
+		turns.value = int(condition.get("turns", 1))
+		turns.value_changed.connect(func(v: float) -> void: _set_step_goal_turns(event_id, index, int(v)))
+		step_ctrl[&"turns"] = turns
+		head.add_child(turns)
+
+
 func _build_event_row(event_id: String) -> void:
 	var event: Variant = level.level_state.events[event_id]
 	var controls := {}
@@ -2575,6 +2641,8 @@ func _build_event_row(event_id: String) -> void:
 				step_ctrl[&"option"] = _dialogue_option(str(steps[i]["dialogue"]),
 						func(id: String) -> void: _set_step_dialogue(event_id, i, id))
 				head.add_child(step_ctrl[&"option"])
+			elif steps[i]["type"] == "objective":
+				_add_goal_step_controls(event_id, i, steps[i], head, step_ctrl)
 			else:
 				var arrive_label := Label.new()
 				arrive_label.text = "Units arrive"
@@ -2589,10 +2657,10 @@ func _build_event_row(event_id: String) -> void:
 				button.pressed.connect(_move_step.bind(event_id, i, move[2]))
 				step_ctrl[move[0]] = button
 				head.add_child(button)
-			if steps[i]["type"] == "dialogue":
+			if steps[i]["type"] != "spawn":
 				var remove_step := Button.new()
 				remove_step.text = "X"
-				remove_step.tooltip_text = "Remove this dialogue"
+				remove_step.tooltip_text = "Remove this step"
 				remove_step.pressed.connect(_remove_step.bind(event_id, i))
 				step_ctrl[&"remove"] = remove_step
 				head.add_child(remove_step)
@@ -2604,7 +2672,16 @@ func _build_event_row(event_id: String) -> void:
 		add_dialogue.tooltip_text = "A dialogue file (resources/dialogue) played over the map"
 		add_dialogue.pressed.connect(_add_dialogue_step.bind(event_id))
 		controls[&"add_dialogue"] = add_dialogue
-		row.add_child(add_dialogue)
+		var add_goal := Button.new()
+		add_goal.text = "+ Change goal"
+		add_goal.tooltip_text = "From this step on, the level is won a different way"
+		add_goal.disabled = steps.any(func(s: Dictionary) -> bool: return s["type"] == "objective")
+		add_goal.pressed.connect(_add_goal_step.bind(event_id))
+		controls[&"add_goal"] = add_goal
+		var add_line := HBoxContainer.new()
+		add_line.add_child(add_dialogue)
+		add_line.add_child(add_goal)
+		row.add_child(add_line)
 
 	var problem := Label.new()
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

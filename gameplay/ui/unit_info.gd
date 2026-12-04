@@ -78,6 +78,9 @@ var max_hp: int = 0
 var weapon_name: String = "--"
 ## Stats.FIELDS name -> value, e.g. {"hp": 16, "strength": 5, ...}.
 var stats: Dictionary = {}
+## Stats.FIELDS name -> growth rate in percent (Unit.growths), for player units
+## only; empty for everyone else, so screens leave the growths out.
+var growths: Dictionary = {}
 ## Inventory slots in order (Array of ItemInfo).
 var items: Array[ItemInfo] = []
 ## Whose side the unit is on; panels are tinted by it.
@@ -100,6 +103,8 @@ static func hp_color(current: int, maximum: int) -> Color:
 static func from_level_unit(node: LevelUnit) -> UnitInfo:
 	var info := from_unit(node.state.unit)
 	info.faction = node.reference.faction
+	if info.faction == UnitReference.Faction.PLAYER:
+		info.growths = node.state.unit.growths().to_dict()
 	if node.reference.is_character():
 		info.portrait = portrait_for(node.reference.character_id)
 	if info.portrait == null and node.sprite_frames != null \

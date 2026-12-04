@@ -56,8 +56,20 @@ func _show_files() -> void:
 		ids.append(id)
 		var s: Dictionary = summaries[slot]
 		labels[id] = "File %d   %s" % [slot + 1, "(empty)" if s.is_empty()
-				else "Chapter %d: %s   %s" % [s["chapter_index"] + 1, s["chapter_id"], s["saved_at"]]]
+				else "%s   %s" % [chapter_label(s["chapter_id"], s["chapter_index"]), s["saved_at"]]]
 	menu.open(ids, labels)
+
+
+## What a file shows for its chapter: "Prologue", or "Chapter N" with N taken
+## from a level_N id so it matches the level's name. Any other id falls back to
+## its place in the campaign.
+static func chapter_label(id: String, index: int) -> String:
+	if id == "prologue":
+		return "Prologue"
+	var number := id.trim_prefix("level_")
+	if number != id and number.is_valid_int():
+		return "Chapter %d" % number.to_int()
+	return "Chapter %d" % (index + 1)
 
 
 func _on_option(option_id: StringName) -> void:

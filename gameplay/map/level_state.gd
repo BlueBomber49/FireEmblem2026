@@ -60,8 +60,10 @@ static func fromJson(d: Dictionary) -> LevelState:
 const TRIGGER_TYPES: Array[String] = ["turn_start"]
 const EVENT_PHASES: Array[String] = ["enemy", "player"]
 ## "spawn": the units placed with the event's id arrive. "dialogue": a dialogue
-## file ("dialogue": "<id>") plays over the map.
-const ACTION_TYPES: Array[String] = ["spawn", "dialogue"]
+## file ("dialogue": "<id>") plays over the map. "objective": the level's win
+## conditions become "win" (a list, as in the level's objective); the lose list
+## stays as it was.
+const ACTION_TYPES: Array[String] = ["spawn", "dialogue", "objective"]
 
 
 ## Why `event` can't run, or "" when it's a valid event: a turn_start trigger
@@ -80,6 +82,10 @@ static func event_problem(event: Variant) -> String:
 			return "unknown action '%s'" % type
 		if type == "dialogue" and str((action as Dictionary).get("dialogue", "")).is_empty():
 			return "a dialogue step has no file"
+		if type == "objective":
+			var problem_text := Objective.win_list_problem((action as Dictionary).get("win"))
+			if not problem_text.is_empty():
+				return problem_text
 	return ""
 
 

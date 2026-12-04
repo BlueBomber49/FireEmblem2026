@@ -252,3 +252,14 @@ func test_event_actions_must_be_known_and_dialogue_needs_a_file() -> void:
 	assert_string_contains(LevelState.event_problem({"trigger": trigger, "actions": [{"type": "dialogue"}]}),
 			"no file")
 	assert_string_contains(LevelState.event_problem({"trigger": trigger, "actions": "spawn"}), "list")
+
+
+func test_a_goal_step_needs_valid_win_conditions() -> void:
+	var trigger := {"type": "turn_start", "turn": 2, "phase": "enemy"}
+	var event := func(action: Dictionary) -> Dictionary: return {"trigger": trigger, "actions": [action]}
+	assert_eq(LevelState.event_problem(event.call({"type": "objective", "win": [{"type": "defeat_commander"}]})), "")
+	assert_ne(LevelState.event_problem(event.call({"type": "objective"})), "", "no win list")
+	assert_ne(LevelState.event_problem(event.call({"type": "objective", "win": []})), "", "an empty win list")
+	assert_ne(LevelState.event_problem(event.call({"type": "objective", "win": [{"type": "turns_pass", "turns": 3}]})),
+			"", "a lose-only condition")
+	assert_ne(LevelState.event_problem(event.call({"type": "objective", "win": [{"type": "fly"}]})), "", "unknown")

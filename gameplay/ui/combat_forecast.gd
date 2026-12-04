@@ -73,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		confirmed.emit()
 	elif event.is_action_pressed(&"cancel"):
 		get_viewport().set_input_as_handled()
+		UiSound.play_cancel(self)
 		close()
 		cancelled.emit()
 

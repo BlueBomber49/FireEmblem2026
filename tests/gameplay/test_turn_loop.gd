@@ -492,6 +492,41 @@ func test_an_event_with_an_unknown_action_never_runs() -> void:
 	assert_string_contains(LevelState.event_problem(battle.level.level_state.events["odd"]), "dance")
 
 
+# --- Event steps: goal changes -----------------------------------------------------
+
+
+func test_a_goal_step_switches_to_defeat_commander_when_the_commander_arrives() -> void:
+	var battle := _battle_with_wave(1, "enemy", {"wave_1": {"commander": true}})
+	var state := battle.level.level_state
+	state.events["wave_1"]["actions"] = [{"type": "spawn"},
+			{"type": "objective", "win": [{"type": "defeat_commander"}]}]
+	battle.turn_loop.set_objective(Objective.fromJson({"win": [{"type": "faction_defeated", "faction": "enemy"}],
+			"lose": [{"type": "turns_pass", "turns": 9}]}))
+	_hold_still(battle)
+	watch_signals(battle.turn_loop)
+	assert_eq(state.objective.win_lines(state), PackedStringArray(["Rout the enemy"]), "a rout until then")
+	await battle.turn_loop.end_player_turn()
+	assert_eq(state.objective.win_lines(state), PackedStringArray(["Defeat the enemy commander"]))
+	assert_eq(state.objective.lose.size(), 1, "the lose list stays")
+	assert_signal_emitted(battle.turn_loop, "objective_changed")
+	assert_signal_not_emitted(battle.turn_loop, "finished", "the commander is alive")
+	for id in ["bandit", "brigand", "wave_2"]:
+		state.level_units[id].current_hp = 0
+	await battle.turn_loop.on_player_action_completed()
+	assert_signal_not_emitted(battle.turn_loop, "finished", "routing everyone else no longer wins")
+
+
+func test_a_goal_step_is_not_shown_as_a_step() -> void:
+	var battle := _battle_with_wave(2, "player")
+	battle.level.level_state.events["wave_1"]["actions"] = [{"type": "spawn"},
+			{"type": "objective", "win": [{"type": "survive", "turns": 8}]}]
+	_hold_still(battle)
+	var seen := _player_phase_steps(battle)
+	await battle.turn_loop.end_player_turn()
+	assert_eq(seen, [[{"type": "spawn", "ids": ["wave_1", "wave_2"]}]], "only the run-in plays")
+	assert_true(battle.level.level_state.objective.has_type("survive"))
+
+
 # --- Event steps: dialogue and run-ins ------------------------------------------------
 
 

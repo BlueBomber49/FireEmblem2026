@@ -1,8 +1,8 @@
 class_name RangeOverlay
 extends Node2D
-## Draws the cells a selected or hovered unit can move to (blue) and attack
-## (red), cycling through the battle pack's shimmer strips, a weapon's heal area
-## (flat green) between the two, and under them the enemy danger zone: a flat red fill with an outline, deeper red for marked
+## Draws the cells a selected or hovered unit can move to (blue), attack (red)
+## and heal (green: a staff's reach, or a weapon's heal area), cycling through
+## the battle pack's shimmer strips, and under them the enemy danger zone: a flat red fill with an outline, deeper red for marked
 ## enemies. It only draws; Battle decides which cells.
 
 ## 224x16 strips: 14 frames of 16 px, drawn in order as a loop.
@@ -31,10 +31,9 @@ const SEIZE_OUTLINE_ON_TOP := true
 const ESCAPE_FILL := Color(1.0, 0.8, 0.15, 0.55)
 const ESCAPE_OUTLINE := Color(1.0, 0.85, 0.2, 1.0)
 const DRAW_OUTLINES := true
-## Heal area: a flat green fill and outline like the danger zone's, so it reads
-## apart from seize's green shimmer.
-const HEAL_FILL := Color(0.2, 0.85, 0.3, 0.3)
-const HEAL_OUTLINE := Color(0.3, 1.0, 0.4, 0.7)
+## Heal reach: the 50% green shimmer, like blue and red. Seize uses the solid
+## green with a bright outline on top, so the two still read apart.
+const HEAL_SHEET := preload("res://assets/battle_pack/UI Elements/RangerFinderTile_Green_50%Opacity.png")
 
 ## cell -> true for each set. Both may be shown at once.
 var move_cells: Dictionary = {}
@@ -88,7 +87,7 @@ func set_escape_cells(cells: Array[Vector2i]) -> void:
 
 
 func _process(delta: float) -> void:
-	if move_cells.is_empty() and attack_cells.is_empty() and seize_cells.is_empty():
+	if move_cells.is_empty() and attack_cells.is_empty() and heal_cells.is_empty() and seize_cells.is_empty():
 		return
 	_time += delta
 	var next_frame := int(_time * FPS) % FRAME_COUNT
@@ -110,7 +109,8 @@ func _draw() -> void:
 	var region := Rect2(Vector2(frame * FRAME_SIZE.x, 0), FRAME_SIZE)
 	for cell in move_cells:
 		draw_texture_rect_region(MOVE_SHEET, _cell_rect(cell), region)
-	_draw_threat(heal_cells, HEAL_FILL, HEAL_OUTLINE)
+	for cell in heal_cells:
+		draw_texture_rect_region(HEAL_SHEET, _cell_rect(cell), region)
 	for cell in attack_cells:
 		draw_texture_rect_region(ATTACK_SHEET, _cell_rect(cell), region)
 	if SEIZE_OUTLINE_ON_TOP:

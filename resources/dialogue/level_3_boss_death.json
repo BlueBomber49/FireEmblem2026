@@ -1,0 +1,6 @@
+{
+	"id": "level_3_boss_death",
+	"lines": [
+		{ "portrait": "bandit", "name": "Bandit Lord", "side": "right", "text": "Should've... left this one... to the others..." }
+	]
+}

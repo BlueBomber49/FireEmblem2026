@@ -27,7 +27,10 @@ func _clear() -> void:
 func test_slots_start_empty() -> void:
 	assert_eq(SaveSlots.read(0), {})
 	assert_false(SaveSlots.has_any())
-	assert_eq(SaveSlots.summaries(), [{}, {}, {}] as Array[Dictionary])
+	var empty: Array[Dictionary] = []
+	for slot in SaveSlots.COUNT:
+		empty.append({})
+	assert_eq(SaveSlots.summaries(), empty)
 
 
 func test_a_slot_round_trips() -> void:

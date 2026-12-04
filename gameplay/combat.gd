@@ -39,6 +39,11 @@ class Strike:
 	var damage := 0
 	## The defender's HP once this strike has landed.
 	var hp_after := 0
+	## What this strike's heal-on-hit weapon restores, right after it lands:
+	## {"unit": LevelUnitState, "amount": int} per unit that actually gains HP.
+	## Already counted in every later strike's hp_after, so Battle applies
+	## exactly these amounts and never works them out again.
+	var heals: Array[Dictionary] = []
 
 
 # --- Fights ----------------------------------------------------------------------
@@ -98,10 +103,25 @@ static func resolve(attacker: LevelUnitState, defender: LevelUnitState,
 			strike.damage = side.damage * (CRIT_MULTIPLIER if strike.crit else 1)
 		hp[strike.defender] = maxi(0, hp[strike.defender] - strike.damage)
 		strike.hp_after = hp[strike.defender]
+		if strike.hit:
+			_add_area_heals(strike, hp, level_state)
 		strikes.append(strike)
 		if strike.hp_after == 0:
 			break
 	return strikes
+
+
+## A hit with a heal-on-hit weapon heals around its striker (area_heal) at once,
+## so the fight goes on with the healed HP. `hp` is resolve's running HP; healed
+## bystanders join it, so a double that lands twice caps their second heal right.
+static func _add_area_heals(strike: Strike, hp: Dictionary, level_state: LevelState) -> void:
+	var weapon := strike.attacker.unit.equipped_weapon()
+	for unit: LevelUnitState in area_heal(strike.attacker, level_state):
+		var before: int = hp.get(unit, unit.current_hp)
+		var after := mini(before + weapon.heal_amount, unit.unit.max_hp())
+		hp[unit] = after
+		if after > before:
+			strike.heals.append({"unit": unit, "amount": after - before})
 
 
 ## FE7 "true hit": the average of two rolls must be below the displayed hit.

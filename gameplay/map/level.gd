@@ -15,7 +15,7 @@ const SELECTED_TINT := Color(1.0, 1.0, 0.5)
 const ACTED_TINT := Color(0.55, 0.55, 0.55)
 ## Grass, sand and dirt fills: percent of cells that try for a decorated tile
 ## (a bush, flowers, a crab...). 0 = plain tiles only.
-const DECORATION_PERCENT := 5
+const DECORATION_PERCENT := 20
 ## A decorated cell keeps this many cells (in every direction, diagonals too)
 ## free of other decorations, so they never clump.
 const DECORATION_SPACING := 2
@@ -178,10 +178,12 @@ func _paint_layer(tile_layer: TileMapLayer, layer: MapLayer, terrain: TerrainTyp
 			var roll := cell_rng.randi_range(0, 99)
 			if roll < DECORATION_PERCENT and not _near_decoration(cell, decorated):
 				decorated.append(cell)
-				atlas_coords = Vector2i(5, 1) if roll % 2 == 0 else Vector2i(5, 2)
+				var decorations := TerrainType.DECORATED_FILLS
+				atlas_coords = decorations[roll % decorations.size()]
 			else:
-				# Two plain variants, half and half.
-				atlas_coords = Vector2i(1, 1) if roll < 50 else Vector2i(5, 0)
+				# The plain variants, in equal shares.
+				var plains := TerrainType.PLAIN_FILLS
+				atlas_coords = plains[int(roll * plains.size() / 100.0)]
 		tile_layer.set_cell(cell, source_id, atlas_coords)
 
 
