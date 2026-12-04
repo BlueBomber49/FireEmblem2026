@@ -58,7 +58,9 @@ const MELEE_SFX_2: AudioStream = preload("res://assets/audio/SFX/Sword Attack/Sw
 const MELEE_SFX_3: AudioStream = preload("res://assets/audio/SFX/Sword Attack/Sword Attack 6.wav")
 const MELEE_SFX_4: AudioStream = preload("res://assets/audio/SFX/Sword Attack/Sword Attack Short 1.wav")
 const RANGED_SFX: AudioStream = preload("res://assets/audio/SFX/shoot-arrow.mp3")
+const MAGIC_SFX: AudioStream = preload("res://assets/audio/SFX/fireball_sfx.mp3")
 const MISS_SFX: AudioStream = preload("res://assets/audio/SFX/whoosh-miss.mp3")
+const CRIT_SFX: AudioStream = preload("res://assets/audio/SFX/crit_hit.mp3")
 const BUTTON_PRESS: AudioStream = preload("res://assets/audio/SFX/button-press.wav")
 const HEAL_SFX: AudioStream = preload("res://assets/audio/SFX/heal_sfx.mp3")
 const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tscn")
@@ -910,11 +912,16 @@ func _play_strike(strike: Combat.Strike) -> void:
 
 func play_strike_sound_effect(strike: Combat.Strike) -> void:
 	if strike.hit:
-		match strike.attacker.unit.equipped_weapon().weapon_type:
-			Enums.WeaponType.BOW:
-				sound_effects.stream = RANGED_SFX
-			_:
-				sound_effects.stream = [MELEE_SFX_1, MELEE_SFX_2, MELEE_SFX_3, MELEE_SFX_4].pick_random()
+		if strike.crit:
+			sound_effects.stream = CRIT_SFX
+		else:
+			match strike.attacker.unit.equipped_weapon().weapon_type:
+				Enums.WeaponType.BOW:
+					sound_effects.stream = RANGED_SFX
+				Enums.WeaponType.ANIMA:
+					sound_effects.stream = MAGIC_SFX
+				_:
+					sound_effects.stream = [MELEE_SFX_1, MELEE_SFX_2, MELEE_SFX_3, MELEE_SFX_4].pick_random()
 	else:
 		sound_effects.stream = MISS_SFX
 	sound_effects.play()

@@ -3,7 +3,7 @@
 	"lines": [
 		{ "speaker": "fortuna", "text":"Help!" },
 		{ "name": "Bandit", "side":"right", "text":"Don't let her get away!", "portrait": "bandit"},
-		{ "speaker":"gerrard", "side":"right", "text":"Fortuna!  She's free!"},
-		{ "speaker":"adelard", "side":"left", "text":"She won't be for long, if we don't get over there!"},
+		{ "speaker":"gerrard", "side":"left", "text":"Fortuna!  She's free!"},
+		{ "speaker":"adelard", "side":"right", "text":"She won't be for long, if we don't get over there.  Come on!"},
 	]
 }

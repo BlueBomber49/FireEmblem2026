@@ -4,7 +4,7 @@
 	"type": "axe",
 	"might": 6,
 	"hit": 75,
-	"crit": 6,
+	"crit": 7,
 	"weight": 7,
 	"min_range": 1,
 	"max_range": 2
