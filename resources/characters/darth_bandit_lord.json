@@ -1,6 +1,6 @@
 {
-	"id": "bandit_lord_3",
-	"name": "Bandit Lord 3",
+	"id": "darth_bandit_lord",
+	"name": "Bandit Lord",
 	"class": "mage",
 	"level": 10,
 	"stats": {

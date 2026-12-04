@@ -1,6 +1,6 @@
 {
 	"id": "level_3_boss_death",
 	"lines": [
-		{ "portrait": "scarred_bandit_lord", "name": "Bandit Lord", "side": "right", "text": "I'm sorry... brother... I have failed you..." }
+		{ "speaker": "scarred_bandit_lord", "side": "right", "text": "I'm sorry... brother... I have failed you..." }
 	]
 }

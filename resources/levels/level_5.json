@@ -4396,8 +4396,8 @@
 				],
 				"strategy": "defensive"
 			},
-			"bandit_lord_3": {
-				"character": "bandit_lord_3",
+			"darth_bandit_lord": {
+				"character": "darth_bandit_lord",
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Wizard/Wizard_Red1.png",
 				"start_cell": [

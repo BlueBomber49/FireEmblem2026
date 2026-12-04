@@ -1,6 +1,6 @@
 {
 	"id": "level_5_boss_attack",
 	"lines": [
-		{ "portrait": "darth_bandit_lord", "name": "Bandit Lord", "side": "right", "text": "Behold!!!  The power of souls, unleashed!" }
+		{ "speaker": "darth_bandit_lord", "side": "right", "text": "Behold!!!  The power of souls, unleashed!" }
 	]
 }

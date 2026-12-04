@@ -7588,8 +7588,8 @@
 				],
 				"event": "wave_2"
 			},
-			"bandit_lord_2": {
-				"character": "bandit_lord_2",
+			"scarred_bandit_lord": {
+				"character": "scarred_bandit_lord",
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [

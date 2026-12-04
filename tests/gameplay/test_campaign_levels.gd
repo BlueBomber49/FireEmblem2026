@@ -53,9 +53,9 @@ func _chapter_problems(chapter: Campaign.Chapter) -> PackedStringArray:
 ## boss changes on purpose.
 const BOSS_DEATH_QUOTES := {
 	"level_2": {"bandit_lord": "level_2_dialogue_3"},
-	"level_3": {"bandit_lord_2": "level_3_boss_death"},
+	"level_3": {"scarred_bandit_lord": "level_3_boss_death"},
 	"level_4": {"arvess": "level_4_boss_death"},
-	"level_5": {"bandit_lord_3": "level_5_boss_death"},
+	"level_5": {"darth_bandit_lord": "level_5_boss_death"},
 }
 
 

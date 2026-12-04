@@ -1,6 +1,6 @@
 {
-	"id": "bandit_lord_2",
-	"name": "Bandit Lord 2",
+	"id": "scarred_bandit_lord",
+	"name": "Bandit Lord",
 	"class": "fighter",
 	"level": 3,
 	"stats": {

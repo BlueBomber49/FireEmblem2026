@@ -1,6 +1,6 @@
 {
 	"id": "level_5_boss_death",
 	"lines": [
-		{ "portrait": "darth_bandit_lord", "name": "Bandit Lord", "side": "right", "text": "No...  The plan...  It was supposed to... make us... unstoppable..." }
+		{ "speaker": "darth_bandit_lord", "side": "right", "text": "No...  The plan...  It was supposed to... make us... unstoppable..." }
 	]
 }
