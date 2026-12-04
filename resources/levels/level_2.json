@@ -7,6 +7,14 @@
 				"terrain": "dirt",
 				"verts": [
 					[
+						23,
+						-1
+					],
+					[
+						24,
+						-1
+					],
+					[
 						10,
 						9
 					],
@@ -6276,7 +6284,19 @@
 					0,
 					1
 				],
-				"strategy": "defensive"
+				"strategy": "defensive",
+				"quotes": [
+					{
+						"dialogue": "level_2_dialogue_4"
+					}
+				],
+				"death_quote": "level_2_dialogue_3",
+				"drops": [
+					{
+						"item": "strength_tonic",
+						"chance": 25
+					}
+				]
 			}
 		}
 	},

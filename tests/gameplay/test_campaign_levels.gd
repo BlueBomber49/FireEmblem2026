@@ -48,6 +48,47 @@ func _chapter_problems(chapter: Campaign.Chapter) -> PackedStringArray:
 	return problems
 
 
+## Level -> boss unit id -> its death quote. Re-placing a unit in the map editor
+## starts it fresh, which has dropped these before; update this list when a
+## boss changes on purpose.
+const BOSS_DEATH_QUOTES := {
+	"level_2": {"bandit_lord": "level_2_dialogue_3"},
+	"level_3": {"bandit_lord_2": "level_3_boss_death"},
+	"level_4": {"arvess": "level_4_boss_death"},
+	"level_5": {"bandit_lord_3": "level_5_boss_death"},
+}
+
+
+func test_every_boss_keeps_its_death_quote() -> void:
+	for level: String in BOSS_DEATH_QUOTES:
+		var state := LevelState.load_file("res://resources/levels/%s.json" % level)
+		for unit_id: String in BOSS_DEATH_QUOTES[level]:
+			assert_true(state.map_data.units.has(unit_id), "%s still has %s" % [level, unit_id])
+			if state.map_data.units.has(unit_id):
+				var ref: UnitReference = state.map_data.units[unit_id]
+				assert_eq(ref.death_quote, BOSS_DEATH_QUOTES[level][unit_id], "%s's %s death quote" % [level, unit_id])
+
+
+## A seize point nobody can stand on makes its chapter unwinnable (Chapter 2's
+## door had no floor under it, so it stayed impassable once opened).
+func test_every_seize_point_can_be_stood_on() -> void:
+	for chapter in Campaign.read().chapters:
+		var level := Level.new()
+		level.create_camera = false
+		level.level_path = chapter.level_path()
+		add_child_autofree(level)
+		var walker: LevelUnitState = null
+		for state: LevelUnitState in level.level_state.level_units.values():
+			if state.unit_ref.faction == UnitReference.Faction.PLAYER:
+				walker = state
+				break
+		for cell in level.level_state.objective.seize_cells():
+			if cell in level.level_state.map_data.doors:
+				level.open_door(cell)
+			assert_true(level.pathfinding.is_passable(walker, cell),
+					"chapter '%s': seize point %s can be stood on" % [chapter.id, cell])
+
+
 func test_the_campaign_reads_cleanly() -> void:
 	var campaign := Campaign.read()
 	assert_eq(campaign.errors, PackedStringArray())

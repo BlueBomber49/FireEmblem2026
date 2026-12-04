@@ -11,6 +11,12 @@ const STEP_TIME := 0.15
 const FADE_TIME := 0.3
 ## Seconds an arriving unit takes to run in from the next cell.
 const RUN_IN_TIME := 0.3
+## On a map bigger than the screen, the camera scrolls to keep the cursor this
+## many cells from the screen's edge, and may show up to CAMERA_MARGIN pixels
+## past the map's edge so edge rows aren't cut off.
+const CAMERA_EDGE_CELLS := 1
+const CAMERA_MARGIN := 16.0
+const CAMERA_SCROLL_TIME := 0.12
 const SELECTED_TINT := Color(1.0, 1.0, 0.5)
 const ACTED_TINT := Color(0.55, 0.55, 0.55)
 ## Grass, sand and dirt fills: percent of cells that try for a decorated tile
@@ -43,6 +49,7 @@ var selected: LevelUnit = null
 ## enemies look normal again on your turn (and yours while enemies act), as in FE.
 var acting_faction := UnitReference.Faction.PLAYER
 var moving := false
+var _camera_tween: Tween
 
 
 ## Character id -> Unit.save_state(): the army's progress from earlier chapters
@@ -281,6 +288,39 @@ func _setup_camera() -> void:
 	camera.position = (Vector2(bounds.position) + Vector2(bounds.size) / 2.0) * Vector2(tile_size)
 	add_child(camera)
 	camera.make_current()
+
+
+## Scrolls the camera, when the map is bigger than the screen, so `cell` stays
+## on screen with CAMERA_EDGE_CELLS of room around it. It never goes more than
+## CAMERA_MARGIN past the map's edge; a map that fits stays centred.
+func follow_cell(cell: Vector2i) -> void:
+	if camera == null or level_state == null:
+		return
+	var view := get_viewport_rect().size / camera.zoom
+	var bounds := level_state.map_data.bounds()
+	var tile := Vector2(tile_size)
+	var map_min := Vector2(bounds.position) * tile
+	var map_max := Vector2(bounds.end) * tile
+	var target := camera.position
+	var cell_min := Vector2(cell) * tile - tile * CAMERA_EDGE_CELLS
+	var cell_max := Vector2(cell + Vector2i.ONE) * tile + tile * CAMERA_EDGE_CELLS
+	for axis in 2:
+		if map_max[axis] - map_min[axis] <= view[axis]:
+			target[axis] = (map_min[axis] + map_max[axis]) / 2.0
+			continue
+		var half := view[axis] / 2.0
+		if cell_min[axis] < target[axis] - half:
+			target[axis] = cell_min[axis] + half
+		elif cell_max[axis] > target[axis] + half:
+			target[axis] = cell_max[axis] - half
+		target[axis] = clampf(target[axis], map_min[axis] - CAMERA_MARGIN + half,
+				map_max[axis] + CAMERA_MARGIN - half)
+	if target.is_equal_approx(camera.position):
+		return
+	if _camera_tween != null:
+		_camera_tween.kill()
+	_camera_tween = create_tween()
+	_camera_tween.tween_property(camera, "position", target, CAMERA_SCROLL_TIME)
 
 
 # --- Movement and selection ------------------------------------------------
