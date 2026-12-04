@@ -15,7 +15,7 @@ const SELECTED_TINT := Color(1.0, 1.0, 0.5)
 const ACTED_TINT := Color(0.55, 0.55, 0.55)
 ## Grass, sand and dirt fills: percent of cells that try for a decorated tile
 ## (a bush, flowers, a crab...). 0 = plain tiles only.
-const DECORATION_PERCENT := 15
+const DECORATION_PERCENT := 20
 ## A decorated cell keeps this many cells (in every direction, diagonals too)
 ## free of other decorations, so they never clump.
 const DECORATION_SPACING := 2
