@@ -12,7 +12,7 @@
 		{"speaker": "adelard", "side": "right", "face_outside": false, "text":"Ah!  Who are you?" },
 		{"speaker": "arvess", "side": "left", "face_outside": false, "text":"You're meddling in things you can hardly grasp, fools.  You never should have interfered." },
 		{"speaker": "leora", "side": "back_right", "face_outside": false, "text":"Excuse me?  We never should have interfered?  We wouldn't have gone anywhere if Rowland and Fortuna hadn't been kidnapped!" },
-		{"speaker": "adelard", "side": "left", "face_outside": false, "text":"You've been warned.  If you make it to the entrance... Lifedrinker awaits." },
+		{"speaker": "arvess", "side": "left", "face_outside": false, "text":"You've been warned.  If you make it to the entrance... Lifedrinker awaits." },
 		{"speaker": "gerrard", "side": "left", "face_outside": false, "text":"Lifedrinker awaits?  What does she mean by that?" },
 		{"speaker": "adelard", "side": "left", "face_outside": false, "text":"I guess we'll find out soon enough.  Let's go!" },
 
