@@ -11,12 +11,11 @@ extends Resource
 const TERRAIN_DIR := "res://resources/terrain/"
 ## Extra full-cell tiles available to these terrain atlases.
 const VARIED_FILL_TERRAINS := ["grass", "sand", "dirt"]
-const FILL_VARIANTS := [
-	Vector2i(1, 1),
-	Vector2i(5, 0),
-	Vector2i(5, 1),
-	Vector2i(5, 2),
-]
+## Full-cell tiles with nothing on them; Level picks between these.
+const PLAIN_FILLS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(5, 0)]
+## Full-cell tiles with a decoration (bush, flowers, crab...); how often they
+## show and how far apart is Level.DECORATION_PERCENT / DECORATION_SPACING.
+const DECORATED_FILLS: Array[Vector2i] = [Vector2i(5, 1), Vector2i(5, 2)]
 
 ## CornerMask -> atlas offset from `atlas_origin`.
 const DEFAULT_LAYOUT := {
@@ -76,7 +75,7 @@ func all_atlas_coords() -> Array[Vector2i]:
 		if not coords.has(c):
 			coords.append(c)
 	if id in VARIED_FILL_TERRAINS:
-		for c in FILL_VARIANTS:
+		for c in PLAIN_FILLS + DECORATED_FILLS:
 			if not coords.has(c):
 				coords.append(c)
 	return coords

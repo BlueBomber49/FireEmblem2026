@@ -13,6 +13,12 @@ const FADE_TIME := 0.3
 const RUN_IN_TIME := 0.3
 const SELECTED_TINT := Color(1.0, 1.0, 0.5)
 const ACTED_TINT := Color(0.55, 0.55, 0.55)
+## Grass, sand and dirt fills: percent of cells that try for a decorated tile
+## (a bush, flowers, a crab...). 0 = plain tiles only.
+const DECORATION_PERCENT := 20
+## A decorated cell keeps this many cells (in every direction, diagonals too)
+## free of other decorations, so they never clump.
+const DECORATION_SPACING := 2
 
 ## Loaded and built in _ready when set.
 @export_file("*.json") var level_path := ""
@@ -155,7 +161,13 @@ func repaint_layer(layer_name: String) -> void:
 func _paint_layer(tile_layer: TileMapLayer, layer: MapLayer, terrain: TerrainType) -> void:
 	var source_id := tiles.source_id_for(terrain)
 	var masks := layer.cell_masks()
-	for cell in masks:
+	# Cells in a fixed order, so which decoration wins a crowded spot is the
+	# same on every load.
+	var cells: Array = masks.keys()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var decorated: Array[Vector2i] = []
+	for cell: Vector2i in cells:
 		var mask: int = masks[cell]
 		var atlas_coords := terrain.atlas_coords(mask)
 		if mask == CornerMask.FILL and terrain.id in TerrainType.VARIED_FILL_TERRAINS:
@@ -164,15 +176,22 @@ func _paint_layer(tile_layer: TileMapLayer, layer: MapLayer, terrain: TerrainTyp
 			var cell_rng := RandomNumberGenerator.new()
 			cell_rng.seed = hash("%s:%s:%d:%d" % [layer.name, terrain.id, cell.x, cell.y])
 			var roll := cell_rng.randi_range(0, 99)
-			if roll < 42:
-				atlas_coords = Vector2i(1, 1)
-			elif roll < 84:
-				atlas_coords = Vector2i(5, 0)
-			elif roll < 91:
-				atlas_coords = Vector2i(5, 1)
+			if roll < DECORATION_PERCENT and not _near_decoration(cell, decorated):
+				decorated.append(cell)
+				var decorations := TerrainType.DECORATED_FILLS
+				atlas_coords = decorations[roll % decorations.size()]
 			else:
-				atlas_coords = Vector2i(5, 2)
+				# The plain variants, in equal shares.
+				var plains := TerrainType.PLAIN_FILLS
+				atlas_coords = plains[int(roll * plains.size() / 100.0)]
 		tile_layer.set_cell(cell, source_id, atlas_coords)
+
+
+func _near_decoration(cell: Vector2i, decorated: Array[Vector2i]) -> bool:
+	for other in decorated:
+		if absi(other.x - cell.x) <= DECORATION_SPACING and absi(other.y - cell.y) <= DECORATION_SPACING:
+			return true
+	return false
 
 
 func _build_walls(z: int) -> void:
