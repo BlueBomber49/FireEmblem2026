@@ -5979,32 +5979,6 @@
 				"strategy": "defensive",
 				"team": "archer"
 			},
-			"bandit_lord": {
-				"character": "bandit_lord",
-				"faction": "enemy",
-				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
-				"start_cell": [
-					23,
-					1
-				],
-				"facing": [
-					0,
-					1
-				],
-				"strategy": "stationary",
-				"quotes": [
-					{
-						"dialogue": "level_2_dialogue_4"
-					}
-				],
-				"death_quote": "level_2_dialogue_3",
-				"drops": [
-					{
-						"item": "strength_tonic",
-						"chance": 25
-					}
-				]
-			},
 			"fighter_1": {
 				"class": "fighter",
 				"name": "Fighter",
@@ -6289,6 +6263,20 @@
 				],
 				"strategy": "defensive",
 				"team": "top"
+			},
+			"bandit_lord": {
+				"character": "bandit_lord",
+				"faction": "enemy",
+				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/Thief/Thief_Red1.png",
+				"start_cell": [
+					23,
+					1
+				],
+				"facing": [
+					0,
+					1
+				],
+				"strategy": "defensive"
 			}
 		}
 	},
@@ -6317,9 +6305,10 @@
 				"cells": [
 					[
 						23,
-						1
+						-1
 					]
-				]
+				],
+				"name": "the door"
 			}
 		],
 		"lose": []

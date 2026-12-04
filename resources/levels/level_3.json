@@ -7590,7 +7590,6 @@
 			},
 			"bandit_lord_2": {
 				"character": "bandit_lord_2",
-				"death_quote": "level_3_boss_death",
 				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
@@ -7602,7 +7601,13 @@
 					1
 				],
 				"commander": true,
-				"event": "wave_3"
+				"event": "wave_3",
+				"quotes": [
+					{
+						"dialogue": "level_3_boss_attack"
+					}
+				],
+				"death_quote": "level_3_boss_death"
 			},
 			"cavalier_1": {
 				"class": "cavalier",

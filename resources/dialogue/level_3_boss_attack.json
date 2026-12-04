@@ -1,0 +1,6 @@
+{
+	"id": "level_3_boss_attack",
+	"lines": [
+		{ "portrait": "scarred_bandit_lord", "name": "Bandit Lord", "text":"I'll deal with you quickly!  You can't be allowed to proceed!" }
+	]
+}

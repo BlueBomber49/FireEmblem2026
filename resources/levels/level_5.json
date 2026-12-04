@@ -4409,7 +4409,12 @@
 					1
 				],
 				"strategy": "defensive",
-				"team": "boss"
+				"team": "boss",
+				"quotes": [
+					{
+						"dialogue": "level_5_boss_attack"
+					}
+				]
 			},
 			"knight_3": {
 				"class": "knight",

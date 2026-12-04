@@ -7,7 +7,7 @@
 		"hp": 24,
 		"strength": 8,
 		"magic": 0,
-		"skill": 2,
+		"skill": 3,
 		"speed": 5,
 		"luck": 1,
 		"defense": 3,
@@ -16,6 +16,6 @@
 		"movement": 5
 	},
 	"items": [
-		"steel_axe"
+		"steel_axe", "hand_axe"
 	]
 }

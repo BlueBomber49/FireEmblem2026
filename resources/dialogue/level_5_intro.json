@@ -1,6 +1,6 @@
 {
 	"id": "level_5_intro",
-	"background": "cutscene_background_1",
+	"background": "cutscene_background_2",
 	"music": "intense_cutscene",
 	"lines": [
 		{ "portrait": "bandit","name":"Guard", "side": "left", "face_outside": false, "text":"Sir!  Arvess has fallen!  They approach the inner sanctum!  What do we do?" },
@@ -8,6 +8,6 @@
 		{ "portrait": "bandit","name":"Guard", "side": "left", "face_outside": false, "text":"Sir?  Arvess was one of our best!  She could hardly be called incompetent." },
 		{"portrait": "darth_bandit_lord", "name": "Bandit Lord", "side": "right", "face_outside": false, "text":"I wasn't speaking of her, imbecile." },
 		{ "portrait": "bandit","name":"Guard", "side": "left", "face_outside": false, "text":"... oh." },
-		{"speaker": "", "side": "left", "face_outside": false, "text":"Let them come. They may breach our walls and kill as many of our pathetic guards as they like.  They will all fall in the end to my superior might and magic!" },
+		{"portrait": "darth_bandit_lord", "name": "Bandit Lord", "side": "right", "face_outside": false, "text":"Let them come. They may breach our walls and kill as many of our pathetic guards as they like.  They will all fall in the end to my superior might and magic!" },
 	]
 }
