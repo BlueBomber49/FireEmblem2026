@@ -808,7 +808,23 @@ func test_end_turn_refreshes_every_unit() -> void:
 func test_the_map_menu_offers_only_what_works() -> void:
 	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
 	battle.confirm()
-	assert_eq(battle.map_menu.options, [&"status", &"danger_zone", &"retry", &"end"] as Array[StringName])
+	assert_eq(battle.map_menu.options, [&"status", &"stat_guide", &"danger_zone", &"retry", &"end"] as Array[StringName])
+
+
+func test_map_menu_stat_guide_opens_and_closes_back_to_the_map() -> void:
+	battle.cursor.set_cell(LYN_CELL + Vector2i.RIGHT)
+	battle.confirm()
+	battle.map_menu.option_selected.emit(&"stat_guide")
+	assert_eq(battle.state, Battle.State.STAT_GUIDE)
+	assert_true(battle.stat_guide.visible)
+	assert_false(battle.terrain_panel.visible, "the panels step aside")
+	battle.cancel()
+	assert_eq(battle.state, Battle.State.FREE)
+	assert_false(battle.stat_guide.visible)
+
+
+func test_the_stat_guide_covers_every_stat() -> void:
+	assert_eq(StatGuide.ROWS.size(), Stats.FIELDS.size())
 
 
 func test_retry_asks_first_and_backing_out_returns_to_the_map_menu() -> void:

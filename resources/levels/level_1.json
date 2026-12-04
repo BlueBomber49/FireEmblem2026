@@ -5511,6 +5511,22 @@
 				"turn": 1.0,
 				"type": "turn_start"
 			}
+		},
+		"wave_5": {
+			"trigger": {
+				"type": "turn_start",
+				"turn": 3,
+				"phase": "player"
+			},
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"type": "dialogue",
+					"dialogue": "level_1_dialogue_4"
+				}
+			]
 		}
 	},
 	"objective": {
