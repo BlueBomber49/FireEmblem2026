@@ -84,8 +84,8 @@ static func _level_up(unit: Unit, roll: Callable) -> Dictionary:
 			up[field] = 1
 	if up.is_empty():
 		var fields := Stats.FIELDS.duplicate()
-		fields.erase("movement")
-		fields.erase("constitution")
+		fields.erase("&movement")
+		fields.erase("&constitution")
 		var field = fields.pick_random()
 		var value: int = unit.stats.get(field)
 		if value < int(caps.get(field)):

@@ -1,0 +1,7 @@
+{
+	"id": "level_1_dialogue_4",
+	"lines": [
+		{ "speaker": "leora", "side": "left", "text": "I've been training with knives, too.  If you ever want me to swap to one, you can equip it in the items menu, or I'll automatically equip it when I attack someone in melee range." },
+		{ "speaker": "leora", "side": "left", "text": "If someone gets the jump on me after using a bow, though, I won't be able to fight back up close." }
+	]
+}

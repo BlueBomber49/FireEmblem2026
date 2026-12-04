@@ -1,0 +1,10 @@
+{
+	"id": "prologue_dialogue_2",
+	"lines": [
+		{ "speaker": "rowland", "side": "left", "text": "Adelard, remind me why you always beat me in sparring?" },
+		{ "speaker": "adelard", "side": "right", "text": "It's because of the weapon triangle, Rowland.  Swords beat axes, axes beat lances, and lances beat swords.  Each weapon gets an advantage against a certain other type of weapon." },
+		{ "speaker": "rowland", "side": "left", "text": "Right.  So I should start training with lances.  But what about knives?" },
+		{ "speaker": "adelard", "side": "right", "text": "Knives lose to swords, axes, and lances, so that won't do you much good against me.  But they're great against magic users!" },
+		{ "speaker": "rowland", "side": "left", "text": "Got it.  Enough talk, let's go warm up!" },
+	]
+}

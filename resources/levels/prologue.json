@@ -1,26 +1,9 @@
 {
-	"events": {
-		"wave_1": {
-			"actions": [
-				{
-					"type": "spawn"
-				},
-				{
-					"dialogue": "prologue_dialogue",
-					"type": "dialogue"
-				}
-			],
-			"trigger": {
-				"phase": "enemy",
-				"turn": 1.0,
-				"type": "turn_start"
-			}
-		}
-	},
+	"version": 1,
 	"map_data": {
-		"doors": [],
 		"layers": {
 			"dirt": {
+				"z": 3,
 				"terrain": "dirt",
 				"verts": [
 					[
@@ -479,10 +462,10 @@
 						16,
 						13
 					]
-				],
-				"z": 3
+				]
 			},
 			"grass": {
+				"z": 1,
 				"terrain": "grass",
 				"verts": [
 					[
@@ -2333,10 +2316,10 @@
 						24,
 						18
 					]
-				],
-				"z": 1
+				]
 			},
 			"sand": {
+				"z": 4,
 				"terrain": "sand",
 				"verts": [
 					[
@@ -2555,10 +2538,10 @@
 						21,
 						18
 					]
-				],
-				"z": 4
+				]
 			},
 			"trees": {
+				"z": 2,
 				"terrain": "trees",
 				"verts": [
 					[
@@ -2789,10 +2772,10 @@
 						25,
 						15
 					]
-				],
-				"z": 2
+				]
 			},
 			"water": {
+				"z": 0,
 				"terrain": "water",
 				"verts": [
 					[
@@ -4331,105 +4314,140 @@
 						24,
 						16
 					]
-				],
-				"z": 0
+				]
 			}
 		},
+		"walls": [],
+		"doors": [],
+		"forts": [],
+		"chests": [],
 		"structures": {
 
 		},
 		"units": {
 			"adelard": {
 				"character": "rowland",
-				"facing": [
-					0,
-					1
-				],
 				"faction": "player",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Blue1.png",
 				"start_cell": [
 					8,
 					14
+				],
+				"facing": [
+					0,
+					1
 				]
 			},
 			"adelard_1": {
 				"character": "adelard",
-				"facing": [
-					0,
-					1
-				],
 				"faction": "player",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SwordFighter/SwordFighter_LongHair_Blue1.png",
 				"start_cell": [
 					13,
 					14
+				],
+				"facing": [
+					0,
+					1
 				]
 			},
 			"fighter_1": {
 				"class": "fighter",
-				"event": "wave_1",
-				"facing": [
-					0,
-					1
-				],
-				"faction": "enemy",
+				"level": 1,
 				"items": [
 					"iron_axe"
 				],
-				"level": 1,
+				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/AxeFighter/AxeFighter_ShortHair_Red1.png",
 				"start_cell": [
 					23,
 					3
-				]
-			},
-			"soldier_1": {
-				"class": "soldier",
-				"event": "wave_1",
+				],
 				"facing": [
 					0,
 					1
 				],
-				"faction": "enemy",
+				"event": "wave_1"
+			},
+			"soldier_1": {
+				"class": "soldier",
+				"name": "Soldier",
+				"level": 1,
 				"items": [
 					"iron_lance"
 				],
-				"level": 1,
-				"name": "Soldier",
+				"faction": "enemy",
 				"sprite_sheet": "res://assets/battle_pack/Sprite Sheets/SpearFighter/SpearFighter_ShortHair_Red1.png",
 				"start_cell": [
 					20,
 					2
-				]
-			},
-			"training_dummy_1": {
-				"class": "training_dummy",
+				],
 				"facing": [
 					0,
 					1
 				],
-				"faction": "enemy",
-				"items": [],
-				"level": 1,
+				"event": "wave_1"
+			},
+			"training_dummy_1": {
+				"class": "training_dummy",
 				"name": "Training Dummy",
+				"level": 1,
+				"items": [],
+				"faction": "enemy",
 				"sprite_sheet": "res://assets/map_sprites/training_dummy.png",
 				"start_cell": [
 					11,
 					8
 				],
+				"facing": [
+					0,
+					1
+				],
 				"strategy": "stationary"
 			}
+		}
+	},
+	"events": {
+		"wave_1": {
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"dialogue": "prologue_dialogue",
+					"type": "dialogue"
+				}
+			],
+			"trigger": {
+				"phase": "enemy",
+				"turn": 1.0,
+				"type": "turn_start"
+			}
 		},
-		"walls": []
+		"wave_2": {
+			"trigger": {
+				"type": "turn_start",
+				"turn": 1,
+				"phase": "player"
+			},
+			"actions": [
+				{
+					"type": "spawn"
+				},
+				{
+					"type": "dialogue",
+					"dialogue": "prologue_dialogue_2"
+				}
+			]
+		}
 	},
 	"objective": {
-		"lose": [],
 		"win": [
 			{
-				"faction": "enemy",
-				"type": "faction_defeated"
+				"type": "faction_defeated",
+				"faction": "enemy"
 			}
-		]
-	},
-	"version": 1
+		],
+		"lose": []
+	}
 }

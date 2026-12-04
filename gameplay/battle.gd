@@ -31,7 +31,7 @@ signal dialogue_shown(dialogue_id: StringName)
 signal quote_played(dialogue_id: String)
 
 enum State { FREE, UNIT_SELECTED, MOVING, UNIT_MENU, ITEM_MENU, TARGETING, COMBAT, MAP_MENU, STATUS,
-		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS, RETRY_CONFIRM }
+		TRADE_PICK, TRADING, SCENE, STAFF_TARGETING, CHAPTER_STATUS, RETRY_CONFIRM, STAT_GUIDE }
 
 const CURSOR_DIRECTIONS := {
 	&"ui_left": Vector2i.LEFT,
@@ -89,6 +89,7 @@ const CutsceneScene: PackedScene = preload("res://gameplay/cutscene/cutscene.tsc
 @onready var unit_panel: UnitPanel = %UnitPanel
 @onready var status_screen: StatusScreen = %StatusScreen
 @onready var chapter_status: ChapterStatus = %ChapterStatus
+@onready var stat_guide: StatGuide = %StatGuide
 @onready var phase_banner: PhaseBanner = %PhaseBanner
 @onready var end_screen: EndScreen = %EndScreen
 @onready var exp_popup: ExpPopup = %ExpPopup
@@ -115,6 +116,7 @@ const HINTS := {
 	State.TRADE_PICK: "Up/down or click: partner    Z: trade    X/right-click: back",
 	State.TRADING: "Z/click: pick an item, then where it goes    X/right-click: back",
 	State.CHAPTER_STATUS: "Z/X/click: close",
+	State.STAT_GUIDE: "Z/X/click: close",
 	State.COMBAT: "Hold Z: speed up",
 }
 ## Added to the UNIT_SELECTED line when the selected unit has a weapon / a staff
@@ -252,6 +254,7 @@ func _ready() -> void:
 	status_screen.cycle_requested.connect(_on_status_cycle)
 	status_screen.closed.connect(_on_status_closed)
 	chapter_status.closed.connect(_enter_free_state)
+	stat_guide.closed.connect(_enter_free_state)
 	cursor.moved.connect(_on_cursor_moved)
 	turn_loop.phase_changed.connect(_on_phase_changed)
 	# Before setup: a level can be over at once (no enemies), ending inside it.
@@ -459,7 +462,8 @@ func confirm() -> void:
 ## or close the map menu or the status screen. Each plays the cancel sound.
 func cancel() -> void:
 	if state in [State.UNIT_SELECTED, State.UNIT_MENU, State.TARGETING, State.STAFF_TARGETING,
-			State.TRADE_PICK, State.MAP_MENU, State.RETRY_CONFIRM, State.STATUS, State.CHAPTER_STATUS]:
+			State.TRADE_PICK, State.MAP_MENU, State.RETRY_CONFIRM, State.STATUS, State.CHAPTER_STATUS,
+			State.STAT_GUIDE]:
 		UiSound.play_cancel(self)  # the item and trade menus' back() plays their own
 	match state:
 		State.UNIT_SELECTED:
@@ -491,6 +495,9 @@ func cancel() -> void:
 			_on_status_closed()
 		State.CHAPTER_STATUS:
 			chapter_status.close()
+			_enter_free_state()
+		State.STAT_GUIDE:
+			stat_guide.close()
 			_enter_free_state()
 
 
@@ -1478,13 +1485,18 @@ func _open_map_menu() -> void:
 	_update_panels()
 
 
-## Status shows the chapter status page, Danger Zone toggles the enemy threat
+## Status shows the chapter status page, Stat Guide what each stat does, Danger Zone toggles the enemy threat
 ## and End ends the turn.
 func _on_map_menu_option(option_id: StringName) -> void:
 	match option_id:
 		&"status":
 			state = State.CHAPTER_STATUS
 			chapter_status.open(ChapterStatus.Info.from_level(level.level_state))
+			_update_panels()
+			return
+		&"stat_guide":
+			state = State.STAT_GUIDE
+			stat_guide.open()
 			_update_panels()
 			return
 		&"danger_zone":
